@@ -196,3 +196,20 @@ test('a token without a Binance market is scored from its stored closes and the 
   assert.equal(moves.get('ANSEM')!.d1, null);
   assert.ok(Math.abs(moves.get('ANSEM')!.d7! - (301 / 294 - 1)) < 1e-12);
 });
+
+test('a token on Robinhood Chain is looked up on CoinGecko by its contract there', async (t) => {
+  const db = walletWith([['robinhood', 'CASHCAT', 100]]);
+  noteContracts(db, [{ symbol: 'CASHCAT', chain: 'robinhood', address: '0xcashcat' }]);
+  const asked: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string | URL) => {
+    const { hostname, pathname } = new URL(url);
+    if (hostname !== 'api.coingecko.com') return new Response(JSON.stringify([]));
+    asked.push(pathname);
+    return new Response(JSON.stringify({ prices: history(150) }));
+  });
+
+  const config = loadConfig('config.example.json');
+  await refreshPriceHistories(db, config, createResolver(loadAssetRules()), 12 * 60 * 60 * 1000, Date.now(), 0);
+  assert.deepEqual(asked, ['/api/v3/coins/robinhood/contract/0xcashcat/market_chart']);
+  assert.equal(priceHistories(db).get('CASHCAT')!.points!.length, 150);
+});
