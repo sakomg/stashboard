@@ -155,16 +155,20 @@ test('price histories are fetched a few at a time through the day, new ones firs
   const config = loadConfig('config.example.json');
   const resolve = createResolver(loadAssetRules());
   const start = Date.UTC(2026, 10, 22, 10);
+  let added: string[] = [];
   const run = async (afterMs: number) => {
     asked = [];
-    await refreshPriceHistories(db, config, resolve, 12 * 60 * 60 * 1000, start + afterMs, 0);
+    added = await refreshPriceHistories(db, config, resolve, 12 * 60 * 60 * 1000, start + afterMs, 0);
     return asked;
   };
 
   assert.deepEqual(await run(0), ['0xansem', '0xyoung']);
+  assert.deepEqual(added, ['ANSEM', 'YOUNG'], 'histories fetched for the first time are named for scoring');
   assert.deepEqual(await run(60 * 60 * 1000), ['0xnowhere']);
+  assert.deepEqual(added, [], 'a coin CoinGecko does not know is not');
   assert.deepEqual(await run(2 * 60 * 60 * 1000), []);
   assert.deepEqual(await run(DAY_MS), ['0xansem', '0xyoung']);
+  assert.deepEqual(added, [], 'nor is a history fetched again');
 
   const stored = priceHistories(db);
   assert.equal(stored.get('ANSEM')!.points!.length, 300, 'only whole days are kept');

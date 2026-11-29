@@ -48,7 +48,7 @@ its neutral value and 80 at its overheated threshold:
 Under 30 is cold, 30 to 60 neutral, 60 to 80 warm, 80 and above overheated. A reading that does not exist for
 an asset (no perpetual contract, a short price history) hands its weight to the others; tokenized stocks use
 RSI and the average only. Tokens scored from CoinGecko have no futures readings either, and get a score once
-there is a weekly RSI, about 15 weeks after they started trading. A new one gets its heat within a day. Weights,
+there is a weekly RSI, about 15 weeks after they started trading. A new one gets its heat within a day, on the update that fetches its prices. Weights,
 thresholds and zones are set under `heat` in `config.json`.
 
 The Signals view says how much of the portfolio sits in each zone, and lists every scored asset with its

@@ -134,7 +134,8 @@ export function createCollection(ctx: Context, log: FastifyBaseLogger): Collecti
 
   const refreshHistories = async (): Promise<void> => {
     try {
-      await refreshPriceHistories(db, config, ctx.resolve, everyMs());
+      const added = await refreshPriceHistories(db, config, ctx.resolve, everyMs());
+      if (added.length > 0) await runSignals(db, config, ctx.resolve, new Set(added));
     } catch (err) {
       log.warn(err);
     }

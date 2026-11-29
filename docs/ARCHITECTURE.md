@@ -459,6 +459,9 @@ The thresholds and weights are in the [user guide](guide.md#heat-score). In addi
   Monday, so it asks CoinGecko nothing. Until the history is fetched again, a day since its last close is folded
   into today's. A coin CoinGecko does not know is asked again a day later; a 429 stops
   the batch. The batch waits for the category lookup so the two never ask CoinGecko at once.
+- A token whose history arrives for the first time is scored right after the batch, on its own, the way a new
+  account's assets are. Otherwise it would wait for the next signals run, up to `schedule.signalsMinutes` later.
+  A history fetched again waits for that run, so the batch adds a Binance request only when a token is new.
 - A token scored from CoinGecko has RSI and the 200-day average only, and needs two of them, so a score from a
   daily RSI alone is never shown. Its 24-hour change is left out of the estimate below.
 - The same daily candles give each asset's price change over 7 and 30 days, kept for the estimated changes

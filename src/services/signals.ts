@@ -134,12 +134,13 @@ export async function refreshPriceHistories(
   everyMs: number,
   now = Date.now(),
   pauseMs = COINGECKO_PAUSE_MS,
-): Promise<void> {
+): Promise<string[]> {
   const states = currentState(db, 'all');
   const contracts = contractsByAsset(states, tokenContracts(db), resolve);
-  if (contracts.size === 0) return;
+  if (contracts.size === 0) return [];
   const markets = await listMarkets();
-  const fetchedAt = new Map([...priceHistories(db)].map(([asset, history]) => [asset, history.fetchedAt]));
+  const stored = priceHistories(db);
+  const fetchedAt = new Map([...stored].map(([asset, history]) => [asset, history.fetchedAt]));
   const wanted = buildPortfolio(states, resolve).assets.filter(
     (a) => scorable(a) && contracts.has(a.key) && !findPair(a, markets).candles,
   );
@@ -149,6 +150,7 @@ export async function refreshPriceHistories(
     .slice(0, Math.ceil((wanted.length * everyMs) / HISTORY_EVERY_MS));
 
   let asked = false;
+  const added: string[] = [];
   for (const asset of due) {
     let points: PricePoint[] | null = null;
     for (const { platform, address } of contracts.get(asset.key) ?? []) {
@@ -158,7 +160,9 @@ export async function refreshPriceHistories(
       if (points?.length) break;
     }
     savePriceHistory(db, asset.key, points?.length ? points : null, new Date(now).toISOString());
+    if (points?.length && !stored.get(asset.key)?.points) added.push(asset.key);
   }
+  return added;
 }
 
 export async function runSignals(
