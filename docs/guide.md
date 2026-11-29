@@ -2,8 +2,8 @@
 
 ## The dashboard
 
-The top of the page is the net worth, the change over 24 hours, 7 and 30 days, the crypto Fear & Greed
-index, and the accounts as chips, largest first. A wallet or exchange added in between does not count as
+The top of the page is the net worth, the change over 24 hours, 7 and 30 days, the share held in stablecoins,
+the crypto Fear & Greed index, and the accounts as chips, largest first. A wallet or exchange added in between does not count as
 growth: a change compares only the accounts that were already there. Until the history reaches that far back
 for at least half of the portfolio, those changes are estimates marked **≈**: today's holdings at the prices
 of 24 hours, 7 or 30 days ago. Their help button says how much of the portfolio they cover. Where there is
