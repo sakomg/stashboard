@@ -61,6 +61,9 @@ function periodFact(label, days, key) {
   );
 }
 
+const stableShare = (data) =>
+  data.assets.filter((a) => a.category === 'Stablecoins').reduce((s, a) => s + a.value, 0) / data.netWorth;
+
 export function renderSummary() {
   const { data } = state;
   if (viewing) {
@@ -88,6 +91,9 @@ export function renderSummary() {
     periodFact('24 hours', 1, 'd1'),
     periodFact('7 days', 7, 'd7'),
     periodFact('30 days', 30, 'd30'),
+    ...(data.netWorth > 0
+      ? [h('div', {}, h('dt', {}, 'In stablecoins'), h('dd', {}, percent(stableShare(data))))]
+      : []),
     ...(data.fearGreed
       ? [
           h(

@@ -508,8 +508,9 @@ checked it with the server again whenever icons were drawn anew, and the icons w
 
 ## Sharing
 
-The share card is drawn on a canvas in the browser, 1200 × 675 at twice that resolution, from the same
-groups the allocation strip shows, grouped by any dimension. The logo, the font and every token logo come
+The share card is drawn on a canvas in the browser, 1200 wide at twice that resolution, from the same
+groups the allocation strip shows, grouped by any dimension. Its height follows the legend, so a card of three
+groups is shorter than one of nine and has no empty band at the bottom. The logo, the font and every token logo come
 from this origin, so the canvas stays exportable. It can be copied as an image (the clipboard gets the image
 as a pending promise, which Safari requires), downloaded, or handed to the system share sheet where the
 browser can share files.

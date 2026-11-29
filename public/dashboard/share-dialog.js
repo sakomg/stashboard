@@ -7,8 +7,9 @@ import { shareUrl } from './settings.js';
 import { $, state } from './state.js';
 
 const SHARE_WIDTH = 1200;
-const SHARE_HEIGHT = 675;
 const SHARE_SCALE = 2;
+const STRIP_HEIGHT = 64;
+const ROW_HEIGHT = 54;
 let shareTicket = 0;
 let shareBlob = null;
 
@@ -55,16 +56,22 @@ async function drawShareCard({ title, rows, sums, withAmounts }) {
   ]);
   if (ticket !== shareTicket) return;
 
+  const debt = withAmounts && hasDebt(sums.borrowed);
+  const top = withAmounts ? (debt ? 266 : 236) : 210;
+  const legendTop = top + STRIP_HEIGHT + 64;
+  const perColumn = Math.max(1, Math.ceil(rows.length / 2));
+  const shareHeight = legendTop + (perColumn - 1) * ROW_HEIGHT + 58;
+
   const canvas = $('share-canvas');
   canvas.width = SHARE_WIDTH * SHARE_SCALE;
-  canvas.height = SHARE_HEIGHT * SHARE_SCALE;
+  canvas.height = shareHeight * SHARE_SCALE;
   const ctx = canvas.getContext('2d');
   ctx.setTransform(SHARE_SCALE, 0, 0, SHARE_SCALE, 0, 0);
   const pad = 64;
   const inner = SHARE_WIDTH - 2 * pad;
 
   ctx.fillStyle = token('--ink');
-  ctx.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
+  ctx.fillRect(0, 0, SHARE_WIDTH, shareHeight);
 
   if (mark) ctx.drawImage(mark, pad, 50, 36, 36);
   ctx.font = `650 28px ${display}`;
@@ -80,20 +87,16 @@ async function drawShareCard({ title, rows, sums, withAmounts }) {
   ctx.font = `600 52px ${display}`;
   ctx.fillStyle = token('--bone');
   ctx.fillText(title, pad, 168);
-  let top = 210;
   if (withAmounts) {
     ctx.font = `400 24px ${body}`;
     ctx.fillStyle = token('--slate');
     ctx.fillText(`Net worth ${usd(sums.netWorth)}`, pad, 210);
-    top = 236;
-    if (hasDebt(sums.borrowed)) {
+    if (debt) {
       ctx.font = `400 20px ${body}`;
       ctx.fillText(breakdown(sums), pad, 240);
-      top = 266;
     }
   }
 
-  const height = 64;
   const gap = 4;
   const slices = rows.filter((r) => r.slice > 0);
   const usable = inner - gap * (slices.length - 1);
@@ -102,22 +105,20 @@ async function drawShareCard({ title, rows, sums, withAmounts }) {
     const x = pad + before * usable + i * gap;
     const width = i === slices.length - 1 ? pad + inner - x : Math.max(3, r.slice * usable);
     before += r.slice;
-    const left = i === 0 ? height / 2 : 6;
-    const right = i === slices.length - 1 ? height / 2 : 6;
+    const left = i === 0 ? STRIP_HEIGHT / 2 : 6;
+    const right = i === slices.length - 1 ? STRIP_HEIGHT / 2 : 6;
     ctx.fillStyle = r.color;
     ctx.beginPath();
-    ctx.roundRect(x, top, width, height, [left, right, right, left]);
+    ctx.roundRect(x, top, width, STRIP_HEIGHT, [left, right, right, left]);
     ctx.fill();
   });
 
   const columnGap = 64;
   const columnWidth = (inner - columnGap) / 2;
-  const perColumn = Math.max(1, Math.ceil(rows.length / 2));
-  const legendTop = top + height + 64;
   rows.forEach((r, i) => {
     const column = i < perColumn ? 0 : 1;
     const x = pad + column * (columnWidth + columnGap);
-    const y = legendTop + (i - column * perColumn) * 54;
+    const y = legendTop + (i - column * perColumn) * ROW_HEIGHT;
     const end = x + columnWidth;
 
     ctx.beginPath();

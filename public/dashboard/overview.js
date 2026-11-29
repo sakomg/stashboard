@@ -130,7 +130,6 @@ export function renderAllocation() {
   );
 
   const top = state.data.assets.filter((a) => a.value > 0).slice(0, 5);
-  const stable = state.data.assets.filter((a) => a.category === 'Stablecoins').reduce((s, a) => s + a.value, 0);
   $('allocation-notes').replaceChildren(
     h('h3', {}, 'Largest positions'),
     h(
@@ -145,8 +144,6 @@ export function renderAllocation() {
         ),
       ),
     ),
-    h('h3', {}, 'Held in stablecoins'),
-    h('p', { class: 'stable num' }, state.data.netWorth ? percent(stable / state.data.netWorth) : '—'),
   );
 }
 

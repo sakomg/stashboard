@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The share held in stablecoins is with the changes at the top of the page, next to Fear & Greed, instead of
+  under the largest positions. A share image is as tall as its legend, with no empty band at the bottom.
 - Tokens Binance does not list get a heat score too. A token in a wallet is scored from CoinGecko's daily prices
   of its contract, so a meme that shares its ticker with another coin is not mixed up with it. The score has RSI
   and the 200-day average, without the futures readings, and shows once there are about 15 weeks of prices. A new
