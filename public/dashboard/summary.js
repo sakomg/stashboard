@@ -91,9 +91,12 @@ export function renderSummary() {
     periodFact('24 hours', 1, 'd1'),
     periodFact('7 days', 7, 'd7'),
     periodFact('30 days', 30, 'd30'),
-    ...(data.netWorth > 0
-      ? [h('div', {}, h('dt', {}, 'In stablecoins'), h('dd', {}, percent(stableShare(data))))]
-      : []),
+    h(
+      'div',
+      {},
+      h('dt', {}, 'In stablecoins'),
+      h('dd', {}, data.netWorth > 0 ? percent(stableShare(data)) : h('span', { class: 'num muted' }, '—')),
+    ),
     ...(data.fearGreed
       ? [
           h(
