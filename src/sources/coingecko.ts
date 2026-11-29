@@ -25,6 +25,7 @@ const PLATFORMS: Record<string, string> = {
   abstract: 'abstract',
   ink: 'ink',
   zora: 'zora-network',
+  robinhood: 'robinhood',
 };
 
 export const coingeckoPlatform = (chain: string): string | null => PLATFORMS[chain] ?? null;
