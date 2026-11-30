@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Heat is recomputed as often as `schedule.signalsMinutes` says, every four hours by default. With hourly
+  updates it came every five hours.
 - The share held in stablecoins is with the changes at the top of the page, next to Fear & Greed, instead of
   under the largest positions. A share image is as tall as its legend, with no empty band at the bottom.
 - Tokens Binance does not list get a heat score too. A token in a wallet is scored from CoinGecko's daily prices

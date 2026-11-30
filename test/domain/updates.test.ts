@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DAY_SHARE, DEFI_SHARE, planUpdates } from '../../src/domain/updates.ts';
+import { DAY_SHARE, DEFI_SHARE, planUpdates, signalsDue } from '../../src/domain/updates.ts';
 
 const DAY = 24 * 60;
 
@@ -39,4 +39,28 @@ test('without wallets read by Zerion only the one-minute pause remains, and an u
 
 test('even far too many wallets for the key get one update a day', () => {
   assert.equal(planUpdates(100, 200, 0).gapMinutes, DAY);
+});
+
+function signalRuns(gapMinutes: number, signalsMinutes: number): number[] {
+  const gapMs = gapMinutes * 60_000;
+  const drift = [0, -3000, 2000, -1500, 2500, -2000];
+  let signalsAt = 0;
+  const runs = [0];
+  for (let i = 1; i * gapMinutes <= DAY; i++) {
+    const startedAt = i * gapMs + drift[i % drift.length]!;
+    if (!signalsDue(startedAt - signalsAt, signalsMinutes * 60_000, gapMs)) continue;
+    signalsAt = startedAt;
+    runs.push(Math.round(startedAt / 60_000));
+  }
+  return runs;
+}
+
+test('signals are recomputed in the update nearest their interval, even when updates start a few seconds early', () => {
+  assert.deepEqual(signalRuns(60, 240), [0, 240, 480, 720, 960, 1200, 1440]);
+  assert.deepEqual(signalRuns(25, 240).slice(0, 4), [0, 250, 500, 750]);
+  assert.deepEqual(signalRuns(10, 240).slice(0, 4), [0, 240, 480, 720]);
+});
+
+test('updates further apart than the signals interval recompute signals every time', () => {
+  assert.deepEqual(signalRuns(360, 240), [0, 360, 720, 1080, 1440]);
 });
