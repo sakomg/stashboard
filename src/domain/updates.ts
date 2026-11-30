@@ -24,3 +24,6 @@ export function planUpdates(dayLimit: number | null, evm: number, solana: number
   const runsPerDay = Math.max(1, Math.floor((budget - defiPerDay) / wallets));
   return { gapMinutes: Math.max(MIN_GAP_MINUTES, roundUp(DAY_MINUTES / runsPerDay)), defiEveryMinutes };
 }
+
+export const signalsDue = (elapsedMs: number, signalsMs: number, gapMs: number): boolean =>
+  elapsedMs >= signalsMs - gapMs / 2;

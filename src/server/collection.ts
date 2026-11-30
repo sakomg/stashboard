@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger } from 'fastify';
 import { fetchMissingCategories, loadLearned } from '../services/categories.ts';
-import { planUpdates, type UpdatePlan } from '../domain/updates.ts';
+import { planUpdates, signalsDue, type UpdatePlan } from '../domain/updates.ts';
 import { runCollection, updateGate, type ProgressEvent, type UpdateGate } from '../services/collector.ts';
 import { fetchMissingLogos, noteLogos } from '../services/logos.ts';
 import { notifyPeople, pushSubject, type NotifyOptions } from '../services/notify.ts';
@@ -113,10 +113,11 @@ export function createCollection(ctx: Context, log: FastifyBaseLogger): Collecti
       else Object.assign(entry, { state: event.ok ? 'done' : 'failed', note: event.note ?? null });
     };
 
-  const refreshSignals = async (): Promise<void> => {
-    if (Date.now() - Number(getSetting(db, SIGNALS_AT) ?? 0) < config.schedule.signalsMinutes * 60_000) return;
+  const refreshSignals = async (startedAt: number): Promise<void> => {
+    const elapsedMs = startedAt - Number(getSetting(db, SIGNALS_AT) ?? 0);
+    if (!signalsDue(elapsedMs, config.schedule.signalsMinutes * 60_000, everyMs())) return;
     await runSignals(db, config, ctx.resolve);
-    setSetting(db, SIGNALS_AT, String(Date.now()));
+    setSetting(db, SIGNALS_AT, String(startedAt));
   };
 
   const signalsFor = async (accountId: number): Promise<void> => {
@@ -197,12 +198,13 @@ export function createCollection(ctx: Context, log: FastifyBaseLogger): Collecti
 
   const collect = (): Promise<void> => {
     fullRun ??= enqueue(async () => {
-      lastStartedAt = Date.now();
-      setSetting(db, LAST_FULL_RUN, String(lastStartedAt));
+      const startedAt = Date.now();
+      lastStartedAt = startedAt;
+      setSetting(db, LAST_FULL_RUN, String(startedAt));
       await runCollection(db, config, track(true), { defiEveryMs: plan().defiEveryMinutes * 60_000 });
       rememberLimit();
       if (progress) progress.phase = 'signals';
-      await refreshSignals();
+      await refreshSignals(startedAt);
       void notify();
       void refreshLogos();
       void refreshCategories().then(refreshHistories);
@@ -268,7 +270,7 @@ export function createCollection(ctx: Context, log: FastifyBaseLogger): Collecti
       if (Date.now() - lastStartedAt >= everyMs()) void collect();
       else {
         arm();
-        void refreshSignals()
+        void refreshSignals(Date.now())
           .then(refreshLogos)
           .catch((err: unknown) => log.error(err));
       }

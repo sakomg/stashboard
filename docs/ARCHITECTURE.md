@@ -82,8 +82,13 @@ accounts, until their part is saved; after the accounts it reports the signals p
 `startsIn` estimates how long until the first one does: the accounts still ahead of it, times the average time
 an account has taken in this run (3 seconds until one has finished).
 
-After the balances, signals are recomputed when the last full run of them (`signals_at` in `settings`) is older
-than `schedule.signalsMinutes`. Logos and
+After the balances, signals are recomputed in the update that starts nearest to `schedule.signalsMinutes` after
+the update that last recomputed them: when the time between the two starts is at least `schedule.signalsMinutes`
+less half the gap between updates. `signals_at` in `settings` keeps that start, not the end of the recompute.
+Measured from the end, a minute or so after the start, the update four hours later fell short by those seconds,
+and with hourly updates heat was recomputed every five hours instead of four. Updates also start a few seconds
+early or late, so a strict four hours from start to start would miss now and then; half a gap of slack picks the
+nearest update either way. Logos and
 categories of newly seen assets are fetched in the background: they are cosmetic and never hold up an update.
 
 ### How often
