@@ -12,6 +12,7 @@ export const SOURCES = {
     href: 'https://www.binance.com/en/support/faq/introduction-to-binance-futures-funding-rates-360033525031',
   },
   openInterest: { label: 'Wikipedia: open interest', href: 'https://en.wikipedia.org/wiki/Open_interest' },
+  averageCost: { label: 'Wikipedia: average cost method', href: 'https://en.wikipedia.org/wiki/Average_cost_method' },
   fearGreed: {
     label: 'alternative.me: Fear & Greed Index',
     href: 'https://alternative.me/crypto/fear-and-greed-index/',
@@ -71,6 +72,11 @@ export const HELP = {
     title: 'Open interest',
     text: 'The number of futures contracts still open. When it grows while the price rises, new leverage is coming in.',
     source: SOURCES.openInterest,
+  },
+  entry: {
+    title: 'Average entry',
+    text: 'The average price of what you hold now, each coin at its price when it arrived. Coins an account held when you added it count at the price of that day. Selling, or moving coins between your accounts, leaves it as it is.',
+    source: SOURCES.averageCost,
   },
   heat: {
     title: 'Heat',

@@ -118,13 +118,16 @@ interface SnapshotValue {
   accountId: number;
   status: 'ok' | 'error';
   symbol: string | null;
+  quantity: number | null;
+  price: number | null;
   value: number | null;
 }
 
 export function snapshotValues(db: DatabaseSync, userId: number): SnapshotValue[] {
   return db
     .prepare(
-      `SELECT sa.snapshot_id AS snapshotId, sa.account_id AS accountId, sa.status, h.symbol, SUM(h.value_usd) AS value
+      `SELECT sa.snapshot_id AS snapshotId, sa.account_id AS accountId, sa.status, h.symbol,
+              SUM(h.quantity) AS quantity, MAX(h.price) AS price, SUM(h.value_usd) AS value
          FROM snapshot_accounts sa
          JOIN accounts a ON a.id = sa.account_id
          LEFT JOIN holdings h ON h.snapshot_id = sa.snapshot_id AND h.account_id = sa.account_id

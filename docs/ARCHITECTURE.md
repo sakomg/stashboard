@@ -165,6 +165,30 @@ days (half a day for the 24-hour one), there is no estimate. The page shows an e
 saying what it covers and when the change from history takes over. It leaves out deposits, withdrawals and trades,
 which the change from history includes.
 
+### Average entry
+
+Positions give each asset the average price of what is held now. No trades are read: it comes from the same walk
+over the person's snapshots that the history chart makes, with a failed account carried forward. At each snapshot
+the asset's quantity is summed over all of the person's accounts, so coins moved from one account to another
+change nothing, and it is priced the way the merged portfolio prices it, from the accounts read in that snapshot
+before those carried forward with older prices. Growth is a purchase at that price, and a fall is a sale at the
+average, which leaves the average as it was: the moving-average cost method. Growth without a price waits for the
+next snapshot that has one. Stablecoins have no average entry, and neither has an asset only borrowed or no longer
+held.
+
+Quantities also jump without a trade. A withdrawal leaves the exchange before it reaches the wallet, positions in
+protocols come from Zerion's earlier answer for hours after the tokens left the wallet (see How often), and an
+Earn wallet that could not be read is missing for an update. Taken as they come, each would sell at the average
+and buy back at the market. So a change undone within a day cancels out: coins that come back within a day of
+leaving return at the average they left at, and coins that leave within a day of arriving take their own price
+with them, latest first. A change that stays for a day is a trade. A sale and a purchase back within a day
+therefore keep the old average.
+
+What an account held when it was added counts at the price of its first read, so the average is exact only for
+what was bought since. The quantity of an asset held through wrappers is a sum (see Assets and categories), so
+swapping ETH for wstETH reads as a small sale and swapping back as a small purchase. `/api/portfolio` walks every
+snapshot of the person each time it is asked, as `/api/history` does.
+
 ## Sources
 
 ### Exchanges

@@ -16,8 +16,11 @@ Below, five views, and a sixth when friends share the server:
 
 - **Overview**: allocation as a strip with a legend, grouped by category, asset, chain, account or kind, the
   largest positions, and the history chart.
-- **Positions**: every asset with its quantity, price, value, share, changes and heat. RSI and funding are in Signals. Select an
-  asset to see every account, chain and protocol it is held in. Click its category to change it.
+- **Positions**: every asset with its quantity, price, average entry, value, share, changes and heat. RSI and funding are in Signals. Select an
+  asset to see every account, chain and protocol it is held in. Click its category to change it. The average
+  entry is the average price of what you hold now, each coin at its price when it arrived. What an account held
+  when you added it counts at the price of that day. Selling, or moving coins between your accounts, leaves it as
+  it is. Stablecoins have none.
 - **Signals**: the heat of the portfolio and of each asset.
 - **DeFi**: positions in protocols, net of loans. The tab shows only when there are any.
 - **Accounts**: every wallet and exchange, with its status and warnings, to rename or remove. The key button of
