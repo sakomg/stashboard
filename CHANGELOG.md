@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Positions show the average entry of each asset: the average price of what you hold now, each coin at its
+  price on the update it arrived. What an account held when it was added counts at the price of that day.
+  Selling, or moving coins between your own accounts, leaves it as it is.
 - Heat is recomputed as often as `schedule.signalsMinutes` says, every four hours by default. With hourly
   updates it came every five hours.
 - The share held in stablecoins is with the changes at the top of the page, next to Fear & Greed, instead of

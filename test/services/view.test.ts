@@ -93,6 +93,39 @@ test('portfolio view merges accounts, flags the stale one and hides full address
   assert.deepEqual(view.changes, { d1: null, d7: null, d30: null });
 });
 
+test('the average entry follows purchases across accounts, not moves between them', () => {
+  const db = openDb(mkdtempSync(join(tmpdir(), 'stashboard-test-')));
+  const a = addWallet(db, ADMIN_ID, '0x52908400098527886E0F7030069857D2E4169EE7');
+  const b = addWallet(db, ADMIN_ID, '0x8617E340B3D01FA5F11F306F4090FD50E238070D');
+  const read = (outcomes: [number, Holding[] | null][]) => {
+    const snapshot = startSnapshot(db);
+    for (const [id, holdings] of outcomes) {
+      saveOutcome(
+        db,
+        snapshot,
+        id,
+        holdings ? { status: 'ok', holdings, warnings: [] } : { status: 'error', error: 'down' },
+      );
+    }
+    finishSnapshot(db, snapshot);
+  };
+  read([
+    [a.id, [holding('ETH', 1, 2000)]],
+    [b.id, [holding('USDC', 500, 1)]],
+  ]);
+  read([
+    [a.id, null],
+    [b.id, [holding('ETH', 1, 3000), holding('USDC', 500, 1)]],
+  ]);
+  read([
+    [a.id, []],
+    [b.id, [holding('ETH', 2, 3200), holding('USDC', 500, 1)]],
+  ]);
+  const entries = new Map(portfolioView(db, ADMIN_ID, resolve).assets.map((x) => [x.key, x.entry]));
+  assert.equal(entries.get('ETH'), 2500);
+  assert.equal(entries.get('USDC'), null);
+});
+
 test('24 hours, 7 and 30 days are estimated from prices only until history reaches that far', () => {
   const db = openDb(mkdtempSync(join(tmpdir(), 'stashboard-test-')));
   const wallet = addWallet(db, ADMIN_ID, '0x52908400098527886E0F7030069857D2E4169EE7');

@@ -1,9 +1,49 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { priceChange } from '../../src/domain/indicators.ts';
-import { coveredSince, estimateChange, historyChange } from '../../src/domain/portfolio.ts';
+import { averageEntries, coveredSince, estimateChange, historyChange } from '../../src/domain/portfolio.ts';
 
 const flat = (category: string) => category === 'Stablecoins';
+
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
+const at = (hours: number, ...assets: [string, number, number | null][]) => ({
+  time: hours * HOUR,
+  assets: assets.map(([key, quantity, price]) => ({ key, quantity, price })),
+});
+
+test('purchases average at their own prices, and a sale leaves the average', () => {
+  const entries = averageEntries([at(0, ['ETH', 1, 1000]), at(48, ['ETH', 2, 4000]), at(96, ['ETH', 1, 5000])], DAY);
+  assert.deepEqual([...entries], [['ETH', 2500]]);
+});
+
+test('coins that leave and come back within a day keep their average', () => {
+  const back = averageEntries([at(0, ['ETH', 1, 1000]), at(48), at(50, ['ETH', 1, 3000])], DAY);
+  assert.equal(back.get('ETH'), 1000);
+  const later = averageEntries([at(0, ['ETH', 1, 1000]), at(48), at(80, ['ETH', 1, 3000])], DAY);
+  assert.equal(later.get('ETH'), 3000);
+});
+
+test('coins counted twice for a moment leave the average as it was', () => {
+  const entries = averageEntries(
+    [at(0, ['ETH', 2, 1000]), at(48, ['ETH', 4, 3000]), at(49, ['ETH', 2, 3100]), at(100, ['ETH', 2, 3200])],
+    DAY,
+  );
+  assert.equal(entries.get('ETH'), 1000);
+});
+
+test('growth without a price waits for the next priced update', () => {
+  const entries = averageEntries([at(0, ['ETH', 1, 1000]), at(48, ['ETH', 2, null]), at(49, ['ETH', 2, 3000])], DAY);
+  assert.equal(entries.get('ETH'), 2000);
+});
+
+test('nothing held, or only borrowed, has no average', () => {
+  const entries = averageEntries(
+    [at(0, ['ETH', 1, 1000], ['BTC', -1, 50000]), at(48, ['BTC', -1, 60000]), at(96, ['BTC', -1, 60000])],
+    DAY,
+  );
+  assert.deepEqual([...entries], []);
+});
 
 test('a price change compares the last close with the one so many days before', () => {
   const closes = [100, 90, 80, 70, 60, 50, 40, 30, 120];

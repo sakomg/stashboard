@@ -14,7 +14,8 @@ runs on your own server, needs only free API keys, and never asks for anything t
 - **One net worth** across Binance, Bybit, OKX, Gate and BingX, wallets on any EVM chain, Solana and TON,
   positions in DeFi protocols, and perpetuals on Lighter and Aster.
 - **Allocation** by category, asset, chain, account or kind, with every place an asset is held.
-- **History** of the whole portfolio, and changes over 24 hours, 7 and 30 days.
+- **History** of the whole portfolio, changes over 24 hours, 7 and 30 days, and the average entry of each
+  asset since you added its accounts.
 - **Heat signals**: RSI, funding, distance from the 200-day average and open interest blended into one score
   per asset, with each reading explained and sourced, and a notice when a holding turns overheated or cold.
 - **Board** for friends on one server: everyone's portfolio by net worth, without names, to open and look through.

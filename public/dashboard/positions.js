@@ -11,6 +11,7 @@ const COLUMNS = [
   ['key', 'Asset', '', (a) => a.key],
   ['quantity', 'Quantity', 'optional', (a) => a.quantity],
   ['price', 'Price', 'optional', (a) => a.price],
+  ['entry', 'Avg entry', 'optional', (a) => a.entry, HELP.entry],
   ['value', 'Value', '', (a) => a.value],
   ['share', 'Share', 'optional', (a) => a.share],
   ['change1d', '24 h', '', (a) => a.change1d],
@@ -119,6 +120,7 @@ export function renderPositions() {
         ),
         h('td', { class: 'num optional' }, units(a.quantity)),
         h('td', { class: 'num optional' }, price(a.price)),
+        h('td', { class: 'num optional' }, price(a.entry)),
         h('td', { class: 'num' }, money(a.value)),
         h(
           'td',
