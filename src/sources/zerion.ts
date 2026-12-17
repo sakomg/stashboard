@@ -99,7 +99,7 @@ interface ZerionCall {
   onWait?: (note: string) => void;
 }
 
-async function zerionGet<T>(url: string, apiKey: string, call: ZerionCall = {}): Promise<T> {
+export async function zerionGet<T>(url: string, apiKey: string, call: ZerionCall = {}): Promise<T> {
   const headers = { authorization: `Basic ${Buffer.from(`${apiKey}:`).toString('base64')}` };
   for (let attempt = 0; ; attempt++) {
     const now = Date.now();

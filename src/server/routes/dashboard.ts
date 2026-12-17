@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { withBasis } from '../../services/basis.ts';
 import { boardHistory, boardPortfolio, boardView } from '../../services/board.ts';
 import { CLIENTS, EXCHANGE_KINDS } from '../../services/exchanges.ts';
 import { vapidKeys } from '../../services/notify.ts';
@@ -43,7 +44,12 @@ export function registerDashboardRoutes(
   const NOT_ON_BOARD = 'This portfolio is not on the board';
 
   app.get('/api/portfolio', async (request) => ({
-    ...portfolioView(ctx.db, request.userId, ctx.resolveFor(request.userId)),
+    ...withBasis(
+      ctx.db,
+      request.userId,
+      portfolioView(ctx.db, request.userId, ctx.resolveFor(request.userId)),
+      ctx.resolveFor(request.userId),
+    ),
     ...(await page(request.userId)),
     progress: progressOf(request.userId),
     zerion: zerionQuota(),

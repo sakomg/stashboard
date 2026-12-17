@@ -39,15 +39,15 @@ interface Reply<T> {
   result: T;
 }
 
-const hostOf = (keys: ExchangeKeys): string => keys.host ?? BYBIT_HOSTS[0]!;
+export const hostOf = (keys: ExchangeKeys): string => keys.host ?? BYBIT_HOSTS[0]!;
 
-async function bybitPublic<T>(host: string, path: string): Promise<T> {
+export async function bybitPublic<T>(host: string, path: string): Promise<T> {
   const reply = await getJson<Reply<T>>(`https://${host}${path}`);
   if (reply.retCode !== 0) throw new BybitError(host, reply.retCode, reply.retMsg);
   return reply.result;
 }
 
-async function bybitSigned<T>(
+export async function bybitSigned<T>(
   keys: ExchangeKeys,
   path: string,
   params: Record<string, string> = {},

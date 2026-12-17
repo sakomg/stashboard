@@ -8,3 +8,4 @@ export * from './backups.ts';
 export * from './push.ts';
 export * from './users.ts';
 export * from './vault.ts';
+export * from './lots.ts';

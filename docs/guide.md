@@ -16,11 +16,15 @@ Below, five views, and a sixth when friends share the server:
 
 - **Overview**: allocation as a strip with a legend, grouped by category, asset, chain, account or kind, the
   largest positions, and the history chart.
-- **Positions**: every asset with its quantity, price, average entry, value, share, changes and heat. RSI and funding are in Signals. Select an
+- **Positions**: every asset with its quantity, price, average cost, value, share, changes and heat. RSI and funding are in Signals. Select an
   asset to see every account, chain and protocol it is held in. Click its category to change it. The average
-  entry is the average price of what you hold now, each coin at its price when it arrived. What an account held
-  when you added it counts at the price of that day. Selling, or moving coins between your accounts, leaves it as
-  it is. Stablecoins have none.
+  cost is what you paid on average for the coins you hold now, from your trades and transfers on EVM and TON
+  wallets and Bybit. Select it to see every record, leave one out, set a price, add a record by hand, or read
+  trades now. Coins the records do not explain are listed as held without a record, and you can set their price.
+  Until every coin has a priced record, the share covered is shown next to the average. Where there are no
+  records, the average entry stands in, marked **≈**: each coin at its price when it arrived, and what an account
+  held when you added it at the price of that day. Selling, or moving coins between your accounts, leaves either
+  as it is. Stablecoins have none.
 - **Signals**: the heat of the portfolio and of each asset.
 - **DeFi**: positions in protocols, net of loans. The tab shows only when there are any.
 - **Accounts**: every wallet and exchange, with its status and warnings, to rename or remove. The key button of

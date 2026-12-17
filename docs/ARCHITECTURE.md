@@ -10,14 +10,16 @@ src/
   main.ts          entry point: builds the server, starts the schedule and backups, listens
   lib/             config loading and JSON over HTTP with safe error text
   domain/          pure logic, no I/O: addresses, exchange balances and prices, asset rules, portfolio maths,
-                   heat score, indicators, notification texts, types
+                   average cost, explorer links, heat score, indicators, notification texts, types
   storage/         SQLite: schema and migrations, one module per concern, and the vault for secrets
   sources/         one client per external API: Binance, Bybit, OKX, Gate, BingX, Zerion, Lighter, Aster,
-                   TonAPI, Hedera, market data, Fear & Greed, Web Push
+                   TonAPI, Hedera, market data, Fear & Greed, Web Push, and readers of Zerion, Bybit and
+                   TonAPI history
   services/        processes that combine them: collection, signals, categories, logos, exchanges, shares, views,
-                   the board, notifications
+                   the board, notifications, average cost and the sync of trade records
   auth/            password hashing, TOTP, attempt limiting, the setup QR code
-  server/          HTTP: context, access control, static files, the collection schedule, routes by area
+  server/          HTTP: context, access control, static files, the collection and record schedules, routes by
+                   area
   cli/             console commands: check, collect, auth-reset, demo
 public/
   common/          served to every page: core components (ui.js) and base, component and sign-in styles
@@ -188,6 +190,57 @@ What an account held when it was added counts at the price of its first read, so
 what was bought since. The quantity of an asset held through wrappers is a sum (see Assets and categories), so
 swapping ETH for wstETH reads as a small sale and swapping back as a small purchase. `/api/portfolio` walks every
 snapshot of the person each time it is asked, as `/api/history` does.
+
+The average entry is the fallback of the average cost below: Positions show it, marked `≈`, for an asset with no
+priced trade record.
+
+### Average cost
+
+Positions give each asset the average price paid for what is held now, from real records: trades, transfers,
+conversions and records added by hand. EVM wallets are read through Zerion's transactions, TON wallets through
+TonAPI's events, and Bybit through its execution, deposit, withdrawal and convert history. Other accounts are not
+read yet.
+
+- **Method.** Moving average cost, as for the average entry. A purchase moves the average by its quantity. A sale
+  or a send takes coins out at the current average and leaves it unchanged.
+- **Swaps into the same asset.** A trade whose two sides resolve to one asset, such as ETH into aEthWETH on an Aave
+  deposit, ETH into WETH, or back, is neutral: it neither sells nor buys.
+- **Unknown prices.** A record without a price counts in the quantity but not in the average. The share of held
+  coins that has a priced record is shown next to the average.
+- **Moves between own accounts.** A send and a receive of the same asset within a day and within 2% in quantity
+  pair up and are neutral.
+- **Coins without a record.** Holdings beyond what the records explain are shown in the dialog as held without a
+  record, with a field to set their price. Setting it adds an `opening` record dated now.
+- **Edits.** Any record can be left out of the average or repriced. A repriced synced record keeps the source
+  price, and the price can be reset to it. Records added by hand can be removed; synced ones cannot, because the
+  next sync would bring them back.
+- **Links.** A record from an EVM or TON wallet links to its transaction on the chain's explorer. Exchange records
+  have no public transaction and no link. A chain missing from `src/domain/explorers.ts` shows no link.
+- **Privacy.** The average and the records are attached only in `/api/portfolio`. The board and shared links go
+  through `portfolioView` without them.
+
+Records are read once a day, when no balance update is running, for everyone; the first check is two minutes
+after start. **Read trades now** in the dialog reads the person's own accounts on demand, at most once every ten
+minutes.
+
+- **Zerion** gets a twentieth of its daily allowance per sync, split between EVM wallets, at least two pages each.
+  A long history is read over several days; the cursor carries on.
+- **Bybit** is read in 7-day windows from two years back, deposits and withdrawals in 30-day windows. Older trades
+  need a record by hand. Fees are folded into a trade only when they are paid in the coin received.
+- **TonAPI** prices come from its rate chart, nearest of 200 points over the span of the events. Stablecoins count
+  at a dollar. A token TonAPI has no chart for stays without a price until one is set.
+
+Zerion's gas fees are not counted. Binance, OKX, Gate, BingX, Solana and Hedera are not read: adding one is a new
+`LotStream` in `src/sources/` and a case in `streamsFor` in `src/services/lot-sync.ts`.
+
+| Route                        | Use                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `GET /api/assets/:key/lots`  | Records of one asset, the average, coins without a record                 |
+| `POST /api/assets/:key/lots` | Add a record by hand, or price coins without a record (`kind: "opening"`) |
+| `PATCH /api/lots/:id`        | `skipped`, `price` (null resets to the source), `note`                    |
+| `DELETE /api/lots/:id`       | Remove a record added by hand                                             |
+| `GET /api/lots/sync`         | Sync state of the person's own accounts                                   |
+| `POST /api/lots/sync`        | Read the person's own accounts now                                        |
 
 ## Sources
 
@@ -913,6 +966,8 @@ and `PRAGMA user_version` records how many have run.
 | `zerion_cache`       | The last Zerion answer per wallet and kind of read                                                             |
 | `push_subscriptions` | Each device that gets notifications: its push service URL, its keys and whose it is                            |
 | `notified`           | Per person and topic, the start of the episode they were last notified of                                      |
+| `basis_lots`         | Trade records; a sync rewrites what the source says, never `skipped`, `set_price` or `note`                    |
+| `basis_sync`         | Per account and source: the history cursor, the last good sync and the last error                              |
 
 A snapshot holds one person's reads in a run, or one account read on its own, and `snapshot_accounts` says
 which accounts. Runs before per-person snapshots hold everyone's reads in one. Migration 11 brought people in: the single owner and their hidden-amounts setting became person 1,

@@ -3,6 +3,7 @@ import { colorOf } from './colors.js';
 import { openCategory } from './dialogs.js';
 import { change, money, percent, price, units } from './format.js';
 import { heatBadge } from './heat.js';
+import { basisCell } from './lots.js';
 import { HELP } from './help.js';
 import { TYPES, chainLogo, chainName, isExchange, kindLogo, logo } from './logos.js';
 import { $, DUST_USD, firstRead, hasBalances, state, viewing } from './state.js';
@@ -11,7 +12,7 @@ const COLUMNS = [
   ['key', 'Asset', '', (a) => a.key],
   ['quantity', 'Quantity', 'optional', (a) => a.quantity],
   ['price', 'Price', 'optional', (a) => a.price],
-  ['entry', 'Avg entry', 'optional', (a) => a.entry, HELP.entry],
+  ['entry', 'Avg cost', 'optional', (a) => (a.basis ? a.basis.price : a.entry), HELP.basis],
   ['value', 'Value', '', (a) => a.value],
   ['share', 'Share', 'optional', (a) => a.share],
   ['change1d', '24 h', '', (a) => a.change1d],
@@ -120,7 +121,7 @@ export function renderPositions() {
         ),
         h('td', { class: 'num optional' }, units(a.quantity)),
         h('td', { class: 'num optional' }, price(a.price)),
-        h('td', { class: 'num optional' }, price(a.entry)),
+        h('td', { class: 'num optional' }, basisCell(a)),
         h('td', { class: 'num' }, money(a.value)),
         h(
           'td',
