@@ -33,6 +33,7 @@ const checkNumber = (message, zero) => (value) => {
 
 export function basisCell(a) {
   const basis = a.basis;
+  const stable = a.category === 'Stablecoins';
   const estimated = basis?.price == null;
   const value = estimated ? a.entry : basis.price;
   const content = [
@@ -46,11 +47,11 @@ export function basisCell(a) {
     {
       type: 'button',
       class: 'basis-cell',
-      title: 'Show the records behind the average',
-      'aria-label': `${a.key}: average cost. Show its records`,
+      title: stable ? 'Show the records' : 'Show the records behind the average',
+      'aria-label': stable ? `${a.key}: show its records` : `${a.key}: average cost. Show its records`,
       onclick: (e) => {
         e.stopPropagation();
-        void openLots(a.key);
+        void openLots(a.key, stable);
       },
     },
     ...content,
@@ -108,7 +109,7 @@ function priceEditor(lot, cell) {
   input.focus();
 }
 
-function lotRow(lot, key) {
+function lotRow(lot, key, stable) {
   const [from, to] = lot.side === 'out' ? [lot.symbol, lot.counter] : [lot.counter, lot.symbol];
   const neutral = lot.paired || lot.sameAsset;
   const what = lot.paired
@@ -145,7 +146,7 @@ function lotRow(lot, key) {
   );
   return h(
     'tr',
-    { class: lot.skipped || neutral ? 'lot-muted' : '' },
+    { class: neutral || (lot.skipped && !stable) ? 'lot-muted' : '' },
     h('td', {}, day(lot.time)),
     h(
       'td',
@@ -178,39 +179,40 @@ function lotRow(lot, key) {
       lot.note && h('span', { class: 'muted lot-note' }, lot.note),
     ),
     h('td', { class: 'num' }, quantity),
-    priceCell,
+    !stable && priceCell,
     h('td', {}, lot.account ?? h('span', { class: 'muted' }, 'You')),
-    h(
-      'td',
-      {},
+    !stable &&
       h(
-        'span',
-        { class: 'lot-count' },
-        lot.manual &&
-          iconButton('trash-2', 'Remove this record', () =>
-            change(() => api(`/api/lots/${lot.id}`, { method: 'DELETE' })),
-          ),
+        'td',
+        {},
         h(
-          'label',
-          {
-            class: 'check',
-            title: lot.paired
-              ? 'A move between your accounts never counts'
-              : lot.sameAsset
-                ? 'A swap into the same asset, such as a deposit to Aave, never counts'
-                : 'Count this record',
-          },
-          h('input', {
-            type: 'checkbox',
-            checked: !lot.skipped,
-            disabled: neutral,
-            'aria-label': `Count this record of ${key}`,
-            onchange: (e) => void patch(lot.id, { skipped: !e.target.checked }),
-          }),
-          h('span', { class: 'box', 'aria-hidden': 'true' }, icon('check')),
+          'span',
+          { class: 'lot-count' },
+          lot.manual &&
+            iconButton('trash-2', 'Remove this record', () =>
+              change(() => api(`/api/lots/${lot.id}`, { method: 'DELETE' })),
+            ),
+          h(
+            'label',
+            {
+              class: 'check',
+              title: lot.paired
+                ? 'A move between your accounts never counts'
+                : lot.sameAsset
+                  ? 'A swap into the same asset, such as a deposit to Aave, never counts'
+                  : 'Count this record',
+            },
+            h('input', {
+              type: 'checkbox',
+              checked: !lot.skipped,
+              disabled: neutral,
+              'aria-label': `Count this record of ${key}`,
+              onchange: (e) => void patch(lot.id, { skipped: !e.target.checked }),
+            }),
+            h('span', { class: 'box', 'aria-hidden': 'true' }, icon('check')),
+          ),
         ),
       ),
-    ),
   );
 }
 
@@ -375,7 +377,7 @@ function matches(lot) {
   );
 }
 
-function lotsTable(lots, key) {
+function lotsTable(lots, key, stable) {
   return h(
     'div',
     { class: 'places-card lots-table' },
@@ -388,10 +390,13 @@ function lotsTable(lots, key) {
         h(
           'tr',
           {},
-          ...['Date', 'Record', 'Quantity', 'Price', 'Account', 'Count'].map((t) => h('th', { scope: 'col' }, t)),
+          ...(stable
+            ? ['Date', 'Record', 'Quantity', 'Account']
+            : ['Date', 'Record', 'Quantity', 'Price', 'Account', 'Count']
+          ).map((t) => h('th', { scope: 'col' }, t)),
         ),
       ),
-      h('tbody', {}, ...lots.map((lot) => lotRow(lot, key))),
+      h('tbody', {}, ...lots.map((lot) => lotRow(lot, key, stable))),
     ),
   );
 }
@@ -459,7 +464,9 @@ function recordsPart(detail, key) {
     const n = activeFilters();
     toggleText.textContent = n > 0 ? `Filters (${n})` : 'Filters';
     list.replaceChildren(
-      lots.length > 0 ? lotsTable(lots, key) : h('p', { class: 'muted lots-none' }, 'No records match the filters.'),
+      lots.length > 0
+        ? lotsTable(lots, key, detail.stable)
+        : h('p', { class: 'muted lots-none' }, 'No records match the filters.'),
     );
   };
   const toolbar = h(
@@ -490,8 +497,9 @@ function draw() {
   if (!shown) return;
   const { key, detail, sync } = shown;
   const { basis } = detail;
-  const summary = detail.stable
-    ? [h('p', { class: 'muted' }, 'Stablecoins count at a dollar, so they have no average cost.')]
+  const records = h('div', { class: 'lots-records' }, ...recordsPart(detail, key).filter(Boolean));
+  const parts = detail.stable
+    ? [records]
     : [
         h(
           'p',
@@ -507,13 +515,10 @@ function draw() {
                 : `Records with a price cover ${units(basis.priced)} of the ${units(basis.held)} ${key} you hold (${percent(basis.covered)}).`,
           ),
         ),
+        detail.untracked ? untrackedRow(detail) : null,
+        records,
+        syncLine(sync),
       ];
-  const parts = [
-    ...summary,
-    detail.untracked && !detail.stable ? untrackedRow(detail) : null,
-    h('div', { class: 'lots-records' }, ...recordsPart(detail, key).filter(Boolean)),
-    syncLine(sync),
-  ];
   const body = $('lots-body');
   const tableTop = body.querySelector('.lots-table')?.scrollTop ?? 0;
   const dialogTop = dialog.scrollTop;
@@ -539,12 +544,17 @@ async function render() {
     return;
   }
   if (key !== current) return;
-  $('lots-title').textContent = `${key} · average cost`;
+  showKind(key, detail.stable);
   shown = { key, detail, sync };
   draw();
 }
 
-async function openLots(key) {
+function showKind(key, stable) {
+  $('lots-title').textContent = `${key} · ${stable ? 'records' : 'average cost'}`;
+  form.hidden = stable;
+}
+
+async function openLots(key, stable) {
   current = key;
   side = 'in';
   shown = null;
@@ -556,7 +566,7 @@ async function openLots(key) {
   showAdd(false);
   renderSide();
   $('lots-body').replaceChildren(h('p', { class: 'muted' }, 'Loading…'));
-  $('lots-title').textContent = `${key} · average cost`;
+  showKind(key, stable);
   dialog.showModal();
   await render();
 }

@@ -25,7 +25,7 @@ Below, five views, and a sixth when friends share the server:
   Until every coin has a priced record, the share covered is shown next to the average. Where there are no
   records, the average entry stands in, marked **≈**: each coin at its price when it arrived, and what an account
   held when you added it at the price of that day. Selling, or moving coins between your accounts, leaves either
-  as it is. Stablecoins have none.
+  as it is. Stablecoins have none, and selecting theirs only lists the records.
 - **Signals**: the heat of the portfolio and of each asset.
 - **DeFi**: positions in protocols, net of loans. The tab shows only when there are any.
 - **Accounts**: every wallet and exchange, with its status and warnings, to rename or remove. The key button of
