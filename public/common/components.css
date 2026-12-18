@@ -690,6 +690,7 @@ th .help-wrap {
   place-items: center;
   width: 18px;
   height: 18px;
+  margin: 0;
   border-radius: 5px;
   background: var(--raised);
   box-shadow: inset 0 0 0 1px var(--slate);
