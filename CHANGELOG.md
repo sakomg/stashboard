@@ -5,8 +5,8 @@
 - Positions show the average cost of each asset from your trades and transfers on EVM wallets, TON wallets and
   Bybit. Selecting it opens every record: leave one out, set its price, or add one by hand. Coins the records do
   not explain are listed with a field for their price. Records are read once a day, and **Read trades now** reads
-  your own accounts at once. Where there are no records, the average entry from balance history stands in,
-  marked ≈. A wallet record links to its transaction on the chain's explorer.
+  your own accounts at once, up to once an hour. Where there are no records, the average entry from balance
+  history stands in, marked ≈. A wallet record links to its transaction on the chain's explorer.
 - Hedera wallets. Paste an account ID such as `0.0.10985916`, with or without its checksum, and Stashboard reads
   its HBAR, the staking reward not yet paid out, and the tokens SaucerSwap has vetted, priced by SaucerSwap. No
   key is needed.

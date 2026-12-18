@@ -2,7 +2,7 @@ import { h, help, icon, skeleton } from '/common/ui.js';
 import { api } from './api.js';
 import { openAdd } from './dialogs.js';
 import { showBanner } from './feedback.js';
-import { MASK, ago, change, inTime, joinNames, money, moneyRound, percent, usd } from './format.js';
+import { MASK, ago, change, inMinutes, inTime, joinNames, money, moneyRound, percent, usd } from './format.js';
 import { HELP, SOURCES, fearGreedTone } from './help.js';
 import { kindLogo, kindLogoSpec } from './logos.js';
 import { groups } from './overview.js';
@@ -114,10 +114,6 @@ export function renderSummary() {
 
 let gateTimer;
 
-const inMinutes = (at) => {
-  const minutes = Math.max(1, Math.ceil((at - Date.now()) / 60_000));
-  return minutes < 90 ? `${minutes} min` : `${Math.ceil(minutes / 60)} h`;
-};
 const startsIn = (ms) =>
   ms < 10_000
     ? 'Update starts in a few seconds'

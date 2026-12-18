@@ -47,3 +47,8 @@ export function inTime(ms) {
 
 export const joinNames = (names) =>
   names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+
+export const inMinutes = (at) => {
+  const minutes = Math.max(1, Math.ceil((at - Date.now()) / 60_000));
+  return minutes < 90 ? `${minutes} min` : `${Math.ceil(minutes / 60)} h`;
+};

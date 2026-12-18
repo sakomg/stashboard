@@ -2,7 +2,7 @@ import { validate } from '/common/checks.js';
 import { h, icon, iconButton, segmented, select } from '/common/ui.js';
 import { api } from './api.js';
 import { setError } from './dialogs.js';
-import { ago, joinNames, percent, price, units } from './format.js';
+import { ago, inMinutes, joinNames, percent, price, units } from './format.js';
 import { $, actions, viewing } from './state.js';
 
 const RECORD = {
@@ -306,7 +306,9 @@ function syncLine(sync) {
         class: 'button',
         type: 'button',
         disabled: !sync.gate.allowed || reading,
-        title: sync.gate.reason ?? 'Read new trades now',
+        title: sync.gate.allowed
+          ? 'Read new trades now'
+          : `${sync.gate.reason}${sync.gate.availableAt ? `. Available again in ${inMinutes(sync.gate.availableAt)}` : ''}.`,
         onclick: readTrades,
       },
       icon('refresh-cw'),
