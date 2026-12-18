@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { loadConfig } from '../../src/lib/config.ts';
 import { allotPages, syncLots, zerionSharePages, type LotSyncEvent } from '../../src/services/lot-sync.ts';
+import { resetHederaState } from '../../src/sources/hedera.ts';
 import { resetZerionQuota, zerionTiming } from '../../src/sources/zerion.ts';
 import {
   ADMIN_ID,
@@ -21,6 +22,7 @@ import {
 const original = globalThis.fetch;
 beforeEach(() => {
   resetZerionQuota();
+  resetHederaState();
   Object.assign(zerionTiming, { minIntervalMs: 0, slowIntervalMs: 0, retryPausesMs: [0, 0, 0] });
 });
 afterEach(() => {
@@ -94,7 +96,7 @@ test('each person’s wallets are read in turn, and one failing wallet leaves th
   assert.equal(listLots(db, ADMIN_ID).length, 1, 'a second sync writes no duplicates');
 });
 
-const zerionPage = (hash: string) =>
+const zerionPage = (hash: string, symbol = 'ETH', price = 2000) =>
   new Response(
     JSON.stringify({
       data: [
@@ -104,12 +106,74 @@ const zerionPage = (hash: string) =>
             operation_type: 'trade',
             hash,
             mined_at: '2026-01-01T00:00:00Z',
-            transfers: [{ fungible_info: { symbol: 'ETH' }, direction: 'in', quantity: { float: 1 }, price: 2000 }],
+            transfers: [{ fungible_info: { symbol }, direction: 'in', quantity: { float: 1 }, price }],
           },
         },
       ],
     }),
   );
+
+const SOLANA = 'So11111111111111111111111111111111111111112';
+
+test('Solana wallets are read through Zerion within its share, and Hedera accounts from the mirror node', async () => {
+  const db = openDb(mkdtempSync(join(tmpdir(), 'stashboard-test-')));
+  const evm = addWallet(db, ADMIN_ID, GOOD);
+  const sol = addWallet(db, ADMIN_ID, SOLANA);
+  const hedera = addWallet(db, ADMIN_ID, '0.0.111');
+  const zerion: string[] = [];
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = new URL(String(input));
+    if (url.host === 'api.zerion.io') {
+      zerion.push(url.pathname);
+      return url.pathname.includes(SOLANA) ? zerionPage('sig', 'SOL', 150) : zerionPage('0x1');
+    }
+    if (url.pathname === '/tokens') {
+      return new Response(
+        JSON.stringify([{ id: '0.0.1456986', symbol: 'HBAR', decimals: 8, priceUsd: 0.2, dueDiligenceComplete: true }]),
+      );
+    }
+    if (url.pathname.startsWith('/tokens/prices/')) {
+      return new Response(JSON.stringify([{ timestampSeconds: 1_767_225_600, avgUsd: 0.25 }]));
+    }
+    return new Response(
+      JSON.stringify({
+        transactions: [
+          {
+            transaction_id: '0.0.9-1767225600-1',
+            consensus_timestamp: '1767225600.000000001',
+            result: 'SUCCESS',
+            charged_tx_fee: 0,
+            transfers: [
+              { account: '0.0.111', amount: 400_000_000 },
+              { account: '0.0.9', amount: -400_000_000 },
+            ],
+            token_transfers: [],
+            staking_reward_transfers: [],
+          },
+        ],
+        links: { next: null },
+      }),
+    );
+  }) as typeof fetch;
+
+  await syncLots(db, config, () => {}, { now: () => '2026-02-01T00:00:00.000Z' });
+
+  assert.deepEqual(
+    listLots(db, ADMIN_ID)
+      .map((l) => [l.accountId, l.source, l.symbol, l.quantity, l.price])
+      .sort((a, b) => Number(a[0]) - Number(b[0])),
+    [
+      [evm.id, 'zerion', 'ETH', 1, 2000],
+      [sol.id, 'zerion', 'SOL', 1, 150],
+      [hedera.id, 'hedera', 'HBAR', 4, 0.25],
+    ],
+  );
+  assert.deepEqual(zerion, [`/v1/wallets/${GOOD}/transactions/`, `/v1/wallets/${SOLANA}/transactions/`]);
+  assert.deepEqual(
+    lotSyncStates(db, [hedera.id]).map((s) => [s.source, s.caughtUp]),
+    [['hedera', true]],
+  );
+});
 
 test('manual syncs share a hundredth of the Zerion day, and once it is spent EVM wallets wait for the daily sync', async () => {
   const db = openDb(mkdtempSync(join(tmpdir(), 'stashboard-test-')));

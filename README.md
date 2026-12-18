@@ -16,7 +16,7 @@ money.
   Hedera, positions in DeFi protocols, and perpetuals on Lighter and Aster.
 - **Allocation** by category, asset, chain, account or kind, with every place an asset is held.
 - **History** of the whole portfolio, changes over 24 hours, 7 and 30 days, and the average cost of each
-  asset from trades on EVM and TON wallets and Bybit, with records to correct or add by hand.
+  asset from trades on EVM, Solana, TON and Hedera wallets and Bybit, with records to correct or add by hand.
 - **Heat signals**: RSI, funding, distance from the 200-day average and open interest blended into one score
   per asset, with each reading explained and sourced, and a notice when a holding turns overheated or cold.
 - **Board** for friends on one server: everyone's portfolio by net worth, without names, to open and look through.

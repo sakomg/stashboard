@@ -80,7 +80,7 @@ export const HELP = {
   },
   basis: {
     title: 'Average cost',
-    text: 'What you paid on average for the coins you hold now, from your trades and transfers on EVM and TON wallets and Bybit. Select it to see every record, leave one out, set a price, or add a record by hand. Until every coin has a priced record, the share covered is shown next to it. A value marked ≈ is estimated from balance history instead.',
+    text: 'What you paid on average for the coins you hold now, from your trades and transfers on EVM, Solana, TON and Hedera wallets and Bybit. Select it to see every record, leave one out, set a price, or add a record by hand. Until every coin has a priced record, the share covered is shown next to it. A value marked ≈ is estimated from balance history instead.',
     source: SOURCES.averageCost,
   },
   heat: {

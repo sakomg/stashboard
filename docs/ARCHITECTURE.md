@@ -197,9 +197,9 @@ priced trade record.
 ### Average cost
 
 Positions give each asset the average price paid for what is held now, from real records: trades, transfers,
-conversions and records added by hand. EVM wallets are read through Zerion's transactions, TON wallets through
-TonAPI's events, and Bybit through its execution, deposit, withdrawal and convert history. Other accounts are not
-read yet.
+conversions and records added by hand. EVM and Solana wallets are read through Zerion's transactions, TON wallets
+through TonAPI's events, Hedera accounts through the mirror node's transactions, and Bybit through its execution,
+deposit, withdrawal and convert history. Other accounts are not read yet.
 
 - **Method.** Moving average cost, as for the average entry. A purchase moves the average by its quantity. A sale
   or a send takes coins out at the current average and leaves it unchanged.
@@ -219,8 +219,9 @@ read yet.
 - **Edits.** Any record can be left out of the average or repriced. A repriced synced record keeps the source
   price, and the price can be reset to it. Records added by hand can be removed; synced ones cannot, because the
   next sync would bring them back.
-- **Links.** A record from an EVM or TON wallet links to its transaction on the chain's explorer. Exchange records
-  have no public transaction and no link. A chain missing from `src/domain/explorers.ts` shows no link.
+- **Links.** A record from a wallet links to its transaction on the chain's explorer: Solscan for Solana,
+  Tonviewer for TON, HashScan for Hedera. Exchange records have no public transaction and no link. A chain missing
+  from `src/domain/explorers.ts` shows no link.
 - **Privacy.** The average and the records are attached only in `/api/portfolio`. The board and shared links go
   through `portfolioView` without them.
 
@@ -239,7 +240,7 @@ removed while it was being read.
   least two pages. When that would exceed the share, the wallets least recently synced get their pages and the
   rest wait for the next day, so the sync never eats into the 90% that balance updates plan with. A long history
   is read over several days; the cursor carries on. Later passes ask for transactions since an hour before the
-  newest one seen.
+  newest one seen. Solana wallets share it with EVM wallets.
 - **Bybit** is read in 7-day windows from two years back, deposits and withdrawals in 30-day windows. Older trades
   need a record by hand. Fees are folded into a trade only when they are paid in the coin received. Once caught up,
   trades are read again from ten minutes back and transfers from three days back. A withdrawal still pending holds
@@ -251,9 +252,17 @@ removed while it was being read.
   skipped, and the cursor stays below it so it is read once it completes. Prices come from the rate chart, nearest
   of 200 points over the span of the events. Stablecoins count at a dollar. A token TonAPI has no chart for stays
   without a price until one is set.
+- **Hedera** transactions come from the public mirror node, 100 a page, newest first until the start, then only
+  those after the newest seen. A transaction and its child records, as in a swap through a contract, make one set
+  of records: a trade when the account both gave and got something. The fee the account paid is taken out of its
+  HBAR, so a token transfer leaves no HBAR record, and less than 0.0001 HBAR, which spam sends to many accounts,
+  is left out. A staking reward paid out with a transaction is a reward record of its own. Tokens SaucerSwap has
+  not vetted are left out, as in the balance. Prices are SaucerSwap's daily average, HBAR through WHBAR, from the
+  day nearest the record within two days; USDC and USDT count at a dollar. SaucerSwap has HBAR prices from early
+  2023, so older records stay without a price until one is set.
 
-Zerion's gas fees are not counted. Binance, OKX, Gate, BingX, Solana and Hedera are not read: adding one is a new
-`LotStream` in `src/sources/` and a case in `streamsFor` in `src/services/lot-sync.ts`.
+Zerion's gas fees are not counted. Binance, OKX, Gate and BingX are not read: adding one is a new `LotStream` in
+`src/sources/` and a case in `streamsFor` in `src/services/lot-sync.ts`.
 
 | Route                        | Use                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------- |

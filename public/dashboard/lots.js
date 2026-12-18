@@ -286,7 +286,7 @@ function syncLine(sync) {
     return h(
       'p',
       { class: 'muted lots-sync' },
-      'Trades are read from EVM and TON wallets and Bybit. Add one to read its history.',
+      'Trades are read from EVM, Solana, TON and Hedera wallets and Bybit. Add one to read its history.',
     );
   }
   return h(
