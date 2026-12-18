@@ -18,10 +18,10 @@ Below, five views, and a sixth when friends share the server:
   largest positions, and the history chart.
 - **Positions**: every asset with its quantity, price, average cost, value, share, changes and heat. RSI and funding are in Signals. Select an
   asset to see every account, chain and protocol it is held in. Click its category to change it. The average
-  cost is what you paid on average for the coins you hold now, from your trades and transfers on EVM and TON
-  wallets and Bybit. Select it to see every record, leave one out, set a price, add a record by hand, or read
-  trades now. Coins the records do not explain are listed as held without a record, and you can set their price
-  once every account has been read.
+  cost is what you paid on average for the coins you hold now, from your trades and transfers on EVM, Solana, TON
+  and Hedera wallets and Bybit. Select it to see every record, leave one out, set a price, add a record by hand,
+  or read trades now. Coins the records do not explain are listed as held without a record, and you can set their
+  price once every account has been read.
   Until every coin has a priced record, the share covered is shown next to the average. Where there are no
   records, the average entry stands in, marked **≈**: each coin at its price when it arrived, and what an account
   held when you added it at the price of that day. Selling, or moving coins between your accounts, leaves either

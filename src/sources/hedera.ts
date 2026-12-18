@@ -1,10 +1,10 @@
 import { getJson, HttpError } from '../lib/http.ts';
 import type { CollectResult, ContractHint, Holding } from '../domain/types.ts';
 
-const MIRROR = 'https://mainnet.mirrornode.hedera.com';
-const SAUCERSWAP = 'https://api.saucerswap.finance/tokens';
-const HBAR = '0.0.0';
-const TINYBARS = 1e8;
+export const MIRROR = 'https://mainnet.mirrornode.hedera.com';
+export const SAUCERSWAP = 'https://api.saucerswap.finance/tokens';
+export const HBAR = '0.0.0';
+export const TINYBARS = 1e8;
 
 const LIST_REUSE_MS = 5 * 60_000;
 let listed: { tokens: Map<string, Vetted>; at: number } | null = null;
@@ -16,17 +16,19 @@ export function resetHederaState(): void {
 interface ListedToken {
   id: string;
   symbol: string;
+  decimals?: number;
   priceUsd: number | null;
   dueDiligenceComplete: boolean;
 }
 
-interface Vetted {
+export interface Vetted {
   symbol: string;
+  decimals: number | null;
   price: number | null;
   contract: string | null;
 }
 
-async function vettedTokens(): Promise<Map<string, Vetted>> {
+export async function vettedTokens(): Promise<Map<string, Vetted>> {
   if (listed && Date.now() - listed.at < LIST_REUSE_MS) return listed.tokens;
   const rows = (await getJson<ListedToken[]>(SAUCERSWAP)).filter((t) => t.dueDiligenceComplete || t.id === HBAR);
   const symbolOf = (t: ListedToken): string => (t.symbol === 'HBAR' && t.id !== HBAR ? 'WHBAR' : t.symbol);
@@ -35,7 +37,12 @@ async function vettedTokens(): Promise<Map<string, Vetted>> {
   const tokens = new Map(
     rows.map((t) => [
       t.id,
-      { symbol: symbolOf(t), price: t.priceUsd, contract: shared.get(symbolOf(t)) === 1 ? t.id : null },
+      {
+        symbol: symbolOf(t),
+        decimals: t.decimals ?? null,
+        price: t.priceUsd,
+        contract: shared.get(symbolOf(t)) === 1 ? t.id : null,
+      },
     ]),
   );
   listed = { tokens, at: Date.now() };
