@@ -118,6 +118,10 @@
   font-size: 13px;
 }
 
+.lots-list {
+  min-width: 0;
+}
+
 .lots-none {
   margin: 0;
   padding: 12px 0;
@@ -135,8 +139,19 @@
   background: var(--surface);
 }
 
+.lots-table th,
+.lots-table td {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
 .lots-table td {
   vertical-align: middle;
+}
+
+.lots-table td:nth-child(2) {
+  min-width: 150px;
+  white-space: normal;
 }
 
 .lots-table th:nth-child(-n + 3),
@@ -153,15 +168,15 @@
   opacity: 0.5;
 }
 
-.lot-what {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.lot-tail {
+  white-space: nowrap;
 }
 
 .lot-link {
   display: inline-grid;
   place-items: center;
+  margin-left: 6px;
+  vertical-align: -2px;
   color: var(--slate);
   opacity: 0.7;
 }
@@ -243,11 +258,28 @@
 }
 
 .lot-price .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   padding: 1px 6px;
   border: 1px solid var(--line);
   border-radius: 6px;
   font-size: 11px;
   color: var(--slate);
+}
+
+.lot-price .tag:has(.icon-button) {
+  padding-right: 2px;
+}
+
+.lot-price .tag .icon-button {
+  width: 16px;
+  height: 16px;
+}
+
+.lot-price .tag .icon {
+  width: 11px;
+  height: 11px;
 }
 
 .lots-untracked {
@@ -275,6 +307,10 @@
 }
 
 .lots-sync ul {
+  display: flex;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  gap: 4px 18px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -323,8 +359,6 @@
     margin-top: 0;
   }
 
-  .lots-table th:nth-child(3),
-  .lots-table td:nth-child(3),
   .lots-table th:nth-child(4),
   .lots-table td:nth-child(4) {
     display: table-cell;
@@ -332,6 +366,8 @@
 
   .lots-table th:nth-child(1),
   .lots-table td:nth-child(1),
+  .lots-table th:nth-child(3),
+  .lots-table td:nth-child(3),
   .lots-table th:nth-child(5),
   .lots-table td:nth-child(5),
   .lots-table .lot-icon-space {
@@ -345,8 +381,19 @@
 
   .lots-table th:nth-child(2),
   .lots-table td:nth-child(2) {
+    min-width: 0;
     padding-left: 12px;
     white-space: normal;
+  }
+
+  .lot-price {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    justify-items: end;
+  }
+
+  .lot-price .tag {
+    grid-column: 1 / -1;
   }
 
   .lots-table th:last-child,
