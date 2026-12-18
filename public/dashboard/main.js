@@ -2,6 +2,7 @@ import './backup.js';
 import './people.js';
 import './settings.js';
 import './share-dialog.js';
+import './snow.js';
 import './views.js';
 import { h, skeleton } from '/common/ui.js';
 import { renderAccounts } from './accounts.js';

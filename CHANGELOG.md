@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- From December to February, snow falls behind the top of the page, unless the system asks for less motion.
 - Positions show the average cost of each asset from your trades and transfers on EVM wallets, TON wallets and
   Bybit. Selecting it opens every record: leave one out, set its price, or add one by hand. Coins the records do
   not explain are listed with a field for their price. Records are read once a day, and **Read trades now** reads

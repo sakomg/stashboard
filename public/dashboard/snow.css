@@ -1,0 +1,101 @@
+.snow {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 560px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.snow-flake {
+  position: absolute;
+  top: -40px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  opacity: 0;
+  animation: snow-fall var(--fall) linear var(--delay) infinite;
+  will-change: transform, opacity;
+}
+
+.snow-flake > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: snow-sway var(--sway) ease-in-out var(--delay) infinite alternate;
+}
+
+.snow-flake svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 1.5px rgb(214 228 245 / 0.45)) drop-shadow(0 0 8px rgb(150 185 230 / 0.2));
+  animation: snow-tumble var(--tumble) ease-in-out var(--delay) infinite alternate;
+}
+
+.snow-flake.far svg {
+  filter: blur(0.5px);
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+
+  12%,
+  62% {
+    opacity: var(--alpha);
+  }
+
+  100% {
+    transform: translate3d(var(--drift), 560px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes snow-sway {
+  from {
+    transform: translateX(calc(var(--swing) * -1)) rotate(-16deg);
+  }
+
+  to {
+    transform: translateX(var(--swing)) rotate(16deg);
+  }
+}
+
+@keyframes snow-tumble {
+  from {
+    transform: perspective(160px) rotateX(-42deg) rotateY(24deg);
+  }
+
+  to {
+    transform: perspective(160px) rotateX(42deg) rotateY(-24deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .snow-flake:nth-of-type(2n) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}
+
+@media print {
+  .snow {
+    display: none;
+  }
+}
