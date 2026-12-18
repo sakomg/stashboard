@@ -69,13 +69,15 @@
   font-size: 13px;
 }
 
-.lots-filter-toggle {
+.lots-filter-toggle,
+.lots-add-toggle {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 
-.lots-filter-toggle .icon {
+.lots-filter-toggle .icon,
+.lots-add-toggle .icon {
   width: 15px;
   height: 15px;
 }
@@ -327,6 +329,16 @@
   gap: 12px;
   padding: 14px 0 0;
   border-top: 1px solid var(--line);
+}
+
+.lots-add-toggle {
+  justify-self: start;
+  font-size: 13px;
+}
+
+.lots-add-fields {
+  display: grid;
+  gap: 12px;
 }
 
 .lots-fields {
