@@ -2,7 +2,7 @@ import { validate } from '/common/checks.js';
 import { h, icon, iconButton, segmented, select } from '/common/ui.js';
 import { api } from './api.js';
 import { setError } from './dialogs.js';
-import { ago, joinNames, percent, price, units } from './format.js';
+import { ago, inMinutes, joinNames, percent, price, units } from './format.js';
 import { $, actions, viewing } from './state.js';
 
 const RECORD = {
@@ -119,22 +119,27 @@ function lotRow(lot, key) {
     lot.counter && !neutral && ['trade', 'convert'].includes(lot.kind)
       ? ` ${lot.side === 'in' ? 'with' : 'for'} ${lot.counter}`
       : '';
+  const label = `${what}${counter}`;
+  const cut = label.lastIndexOf(' ');
+  const quantity = `${lot.side === 'out' ? '−' : ''}${units(lot.quantity)}`;
   const priceCell = h(
     'td',
     { class: 'num' },
     h(
       'span',
       { class: 'lot-price' },
-      lot.side === 'in' ? price(lot.price) : h('span', { class: 'muted' }, '—'),
       lot.setPrice !== null &&
         lot.side === 'in' &&
-        h('span', { class: 'tag', title: `Set by you. The source said ${price(lot.sourcePrice)}` }, 'set'),
+        h(
+          'span',
+          { class: 'tag', title: `Set by you. The source said ${price(lot.sourcePrice)}` },
+          'set',
+          !lot.manual && iconButton('x', 'Use the price from the source', () => void patch(lot.id, { price: null })),
+        ),
+      lot.side === 'in' ? price(lot.price) : h('span', { class: 'muted' }, '—'),
       lot.side === 'in' && !neutral
         ? iconButton('pencil', 'Set the price', () => priceEditor(lot, priceCell))
         : h('span', { class: 'lot-icon-space', 'aria-hidden': 'true' }),
-      lot.setPrice !== null &&
-        !lot.manual &&
-        iconButton('x', 'Use the price from the source', () => void patch(lot.id, { price: null })),
     ),
   );
   return h(
@@ -144,28 +149,34 @@ function lotRow(lot, key) {
     h(
       'td',
       {},
-      h(
-        'span',
-        { class: 'lot-what' },
-        `${what}${counter}`,
-        lot.link &&
-          h(
-            'a',
-            {
-              class: 'lot-link',
-              href: lot.link,
-              target: '_blank',
-              rel: 'noopener noreferrer',
-              title: 'Open the transaction',
-              'aria-label': `Open the transaction of ${day(lot.time)}`,
-            },
-            icon('external-link'),
-          ),
-      ),
-      h('span', { class: 'muted lot-when' }, day(lot.time)),
+      lot.link
+        ? h(
+            'span',
+            {},
+            label.slice(0, cut + 1),
+            h(
+              'span',
+              { class: 'lot-tail' },
+              label.slice(cut + 1),
+              h(
+                'a',
+                {
+                  class: 'lot-link',
+                  href: lot.link,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  title: 'Open the transaction',
+                  'aria-label': `Open the transaction of ${day(lot.time)}`,
+                },
+                icon('external-link'),
+              ),
+            ),
+          )
+        : h('span', {}, label),
+      h('span', { class: 'muted lot-when' }, `${day(lot.time)} · ${quantity}`),
       lot.note && h('span', { class: 'muted lot-note' }, lot.note),
     ),
-    h('td', { class: 'num' }, `${lot.side === 'out' ? '−' : ''}${units(lot.quantity)}`),
+    h('td', { class: 'num' }, quantity),
     priceCell,
     h('td', {}, lot.account ?? h('span', { class: 'muted' }, 'You')),
     h(
@@ -306,7 +317,9 @@ function syncLine(sync) {
         class: 'button',
         type: 'button',
         disabled: !sync.gate.allowed || reading,
-        title: sync.gate.reason ?? 'Read new trades now',
+        title: sync.gate.allowed
+          ? 'Read new trades now'
+          : `${sync.gate.reason}${sync.gate.availableAt ? `. Available again in ${inMinutes(sync.gate.availableAt)}` : ''}.`,
         onclick: readTrades,
       },
       icon('refresh-cw'),

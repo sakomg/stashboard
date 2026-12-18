@@ -13,6 +13,7 @@ interface SyncProgress {
 interface LotGate {
   allowed: boolean;
   reason: string | null;
+  availableAt: number | null;
 }
 
 export interface LotSync {
@@ -28,7 +29,7 @@ const SYNCED_AT = 'basis_synced_at';
 const DAY_MS = 24 * 60 * 60_000;
 const CHECK_EVERY_MS = 15 * 60_000;
 const FIRST_CHECK_MS = 2 * 60_000;
-const MANUAL_GAP_MS = 10 * 60_000;
+const MANUAL_GAP_MS = 60 * 60_000;
 
 export function createLotSync(ctx: Context, collection: Collection, log: FastifyBaseLogger): LotSync {
   let progress: SyncProgress | null = null;
@@ -103,10 +104,14 @@ export function createLotSync(ctx: Context, collection: Collection, log: Fastify
     sync,
     read,
     gate(userId) {
-      if (ctx.demo) return { allowed: false, reason: 'Demo data. Sync is off' };
+      if (ctx.demo) return { allowed: false, reason: 'Demo data. Sync is off', availableAt: null };
       if (!running && recent(userId))
-        return { allowed: false, reason: 'Synced a moment ago. Try again in a few minutes' };
-      return { allowed: true, reason: null };
+        return {
+          allowed: false,
+          reason: 'Trades were read less than an hour ago',
+          availableAt: manualAt.get(userId)! + MANUAL_GAP_MS,
+        };
+      return { allowed: true, reason: null, availableAt: null };
     },
     start() {
       if (ctx.demo) return;

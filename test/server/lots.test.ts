@@ -279,7 +279,10 @@ test('reading trades answers once the accounts are read, then waits out the gap'
   const state = (await call('GET', '/api/lots/sync', kate)).json();
   assert.equal(state.running, false);
   assert.equal(state.gate.allowed, false);
-  assert.equal((await call('POST', '/api/lots/sync', kate, {})).statusCode, 429);
+  assert.ok(state.gate.availableAt > Date.now() + 59 * 60_000, 'a press holds the next one for an hour');
+  const again = await call('POST', '/api/lots/sync', kate, {});
+  assert.equal(again.statusCode, 429);
+  assert.equal(again.json().error, 'Trades were read less than an hour ago');
 });
 
 test('reading trades during a sync that covers the person follows it instead of starting another', async () => {

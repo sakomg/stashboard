@@ -225,14 +225,14 @@ read yet.
   through `portfolioView` without them.
 
 Records are read once a day, when no balance update is running, for everyone; the first check is two minutes after
-start. **Read trades now** in the dialog reads the person's own accounts on demand, at most once every ten
-minutes. The request is answered once those accounts are read, and the dialog redraws then, so the page polls
-nothing. A press while a sync is reading the person's accounts follows it instead of starting another, and a sync
-of other people's accounts is waited out first. The redraw waits while a field in the dialog has focus. Each
-reader returns what it found together with the cursor it reached, and when a page fails it returns the pages
-before it with the cursor at the failed page and the error, so the next sync carries on from there and nothing
-paid for is read twice. The sync saves records and cursor per stream, keeps the time of the last good sync on a
-failure, and skips an account removed while it was being read.
+start. **Read trades now** in the dialog reads the person's own accounts on demand, at most once an hour. The
+request is answered once those accounts are read, and the dialog redraws then, so the page polls nothing. A press
+while a sync is reading the person's accounts follows it instead of starting another, and a sync of other people's
+accounts is waited out first. The redraw waits while a field in the dialog has focus. Each reader returns what it
+found together with the cursor it reached, and when a page fails it returns the pages before it with the cursor at
+the failed page and the error, so the next sync carries on from there and nothing paid for is read twice. The sync
+saves records and cursor per stream, keeps the time of the last good sync on a failure, and skips an account
+removed while it was being read.
 
 - **Zerion** gets a twentieth of its daily allowance for the daily sync and a hundredth, all presses together, for
   manual syncs; the manual share spent is kept in `settings` per UTC day. Within a share every wallet gets at
