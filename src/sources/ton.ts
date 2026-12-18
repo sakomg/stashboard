@@ -20,7 +20,7 @@ export function resetTonState(): void {
 
 type OnWait = (note: string) => void;
 
-async function tonGet<T>(path: string, apiKey: string, onWait?: OnWait): Promise<T> {
+export async function tonGet<T>(path: string, apiKey: string, onWait?: OnWait): Promise<T> {
   const headers: Record<string, string> = apiKey ? { authorization: `Bearer ${apiKey}` } : {};
   for (let attempt = 0; ; attempt++) {
     const wait = lastRequestAt + tonTiming.minIntervalMs - Date.now();

@@ -78,6 +78,11 @@ export const HELP = {
     text: 'The average price of what you hold now, each coin at its price when it arrived. Coins an account held when you added it count at the price of that day. Selling, or moving coins between your accounts, leaves it as it is.',
     source: SOURCES.averageCost,
   },
+  basis: {
+    title: 'Average cost',
+    text: 'What you paid on average for the coins you hold now, from your trades and transfers on EVM and TON wallets and Bybit. Select it to see every record, leave one out, set a price, or add a record by hand. Until every coin has a priced record, the share covered is shown next to it. A value marked ≈ is estimated from balance history instead.',
+    source: SOURCES.averageCost,
+  },
   heat: {
     title: 'Heat',
     text: "Stashboard's own score from 0 (cold) to 100 (overheated). It blends RSI, funding, the price against its 200-day average and open interest. It describes market conditions and is not advice.",

@@ -2,7 +2,7 @@ import { h, help, icon, skeleton } from '/common/ui.js';
 import { api } from './api.js';
 import { openAdd } from './dialogs.js';
 import { showBanner } from './feedback.js';
-import { MASK, ago, change, inTime, money, moneyRound, percent, usd } from './format.js';
+import { MASK, ago, change, inTime, joinNames, money, moneyRound, percent, usd } from './format.js';
 import { HELP, SOURCES, fearGreedTone } from './help.js';
 import { kindLogo, kindLogoSpec } from './logos.js';
 import { groups } from './overview.js';
@@ -255,9 +255,6 @@ function renderSources() {
     },
   ]);
 }
-
-const joinNames = (names) =>
-  names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
 function renderNotices() {
   const groups = new Map();

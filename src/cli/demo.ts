@@ -5,6 +5,7 @@ import { ADMIN_ID, addWallet, openDb, saveSignals, type Account } from '../stora
 import { heatScore, type Readings } from '../domain/heat.ts';
 import type { HoldingType } from '../domain/types.ts';
 import { seal, vaultKey } from '../storage/vault.ts';
+import { seedDemoLots } from './demo-lots.ts';
 
 process.env.DATA_DIR ??= 'data-demo';
 process.env.CONFIG_PATH ??= 'config.example.json';
@@ -229,6 +230,7 @@ saveSignals(
     return heat ? [{ asset, time: new Date(now - 40 * 60_000).toISOString(), pair: `${asset}USDT`, ...heat }] : [];
   }),
 );
+seedDemoLots(db, ADMIN_ID, { exchange, wallet: ledger.id }, now);
 db.close();
 
 console.log(`Demo data written to ${dir}. Nothing in it is real, and the demo does not call any balance API.`);

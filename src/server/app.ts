@@ -2,18 +2,21 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { registerAccess } from './access.ts';
 import { createCollection, type Collection } from './collection.ts';
 import type { Context } from './context.ts';
+import { createLotSync, type LotSync } from './lots.ts';
 import { registerAccountRoutes } from './routes/accounts.ts';
 import { registerAuthRoutes } from './routes/auth.ts';
 import { registerDashboardRoutes } from './routes/dashboard.ts';
+import { registerLotRoutes } from './routes/lots.ts';
 import { registerPushRoutes } from './routes/push.ts';
 import { registerShareRoutes } from './routes/shares.ts';
 import { registerUserRoutes } from './routes/users.ts';
 import { buildStamp, registerStatic, staticFiles } from './static.ts';
 
-export function createApp(ctx: Context): { app: FastifyInstance; collection: Collection } {
+export function createApp(ctx: Context): { app: FastifyInstance; collection: Collection; lots: LotSync } {
   const app = Fastify({ logger: { level: 'warn' }, trustProxy: process.env.TRUST_PROXY === '1' });
   const files = staticFiles(ctx.root);
   const collection = createCollection(ctx, app.log);
+  const lots = createLotSync(ctx, collection, app.log);
 
   registerAccess(app, ctx, files);
   registerStatic(app, ctx, files);
@@ -23,5 +26,6 @@ export function createApp(ctx: Context): { app: FastifyInstance; collection: Col
   registerShareRoutes(app, ctx);
   registerPushRoutes(app, ctx, collection);
   registerUserRoutes(app, ctx);
-  return { app, collection };
+  registerLotRoutes(app, ctx, lots);
+  return { app, collection, lots };
 }

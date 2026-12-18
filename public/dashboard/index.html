@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/common/base.css" />
     <link rel="stylesheet" href="/common/components.css" />
     <link rel="stylesheet" href="/dashboard/dashboard.css" />
+    <link rel="stylesheet" href="/dashboard/lots.css" />
   </head>
   <body data-state="loading">
     <header class="top">
@@ -353,6 +354,31 @@
           <button class="button primary" type="submit">Save</button>
         </footer>
       </form>
+    </dialog>
+
+    <dialog class="dialog lots-dialog" id="lots-dialog" aria-labelledby="lots-title">
+      <div class="lots-panel">
+        <header>
+          <h2 id="lots-title">Average cost</h2>
+          <button class="icon-button" type="button" data-close aria-label="Close" title="Close">
+            <svg class="icon" aria-hidden="true"><use href="#x"></use></svg>
+          </button>
+        </header>
+        <div class="lots-body" id="lots-body"></div>
+        <p class="form-error" id="lots-error" role="alert" hidden></p>
+        <form id="lots-form" class="lots-add" novalidate>
+          <h3>Add a record by hand</h3>
+          <div id="lots-side"></div>
+          <div class="lots-fields">
+            <label><span>Date</span><input name="date" type="date" /></label>
+            <label><span>Quantity</span><input name="quantity" inputmode="decimal" autocomplete="off" /></label>
+            <label><span>Price per coin, $</span><input name="price" inputmode="decimal" autocomplete="off" /></label>
+            <label><span>Note</span><input name="note" autocomplete="off" /></label>
+          </div>
+          <p class="form-error" id="lots-form-error" role="alert" hidden></p>
+          <footer><button class="button primary" type="submit">Add record</button></footer>
+        </form>
+      </div>
     </dialog>
 
     <dialog class="drawer" id="account" aria-labelledby="account-title">
