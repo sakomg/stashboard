@@ -3,6 +3,7 @@ import { h, icon, iconButton, segmented, select } from '/common/ui.js';
 import { api } from './api.js';
 import { setError } from './dialogs.js';
 import { ago, inMinutes, joinNames, percent, price, units } from './format.js';
+import { logo } from './logos.js';
 import { $, actions, viewing } from './state.js';
 
 const RECORD = {
@@ -550,7 +551,7 @@ async function render() {
 }
 
 function showKind(key, stable) {
-  $('lots-title').textContent = `${key} · ${stable ? 'records' : 'average cost'}`;
+  $('lots-title').replaceChildren(logo('token', key), h('span', {}, `${key} · ${stable ? 'records' : 'average cost'}`));
   form.hidden = stable;
 }
 
