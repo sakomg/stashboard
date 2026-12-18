@@ -367,16 +367,26 @@
         <div class="lots-body" id="lots-body"></div>
         <p class="form-error" id="lots-error" role="alert" hidden></p>
         <form id="lots-form" class="lots-add" novalidate>
-          <h3>Add a record by hand</h3>
-          <div id="lots-side"></div>
-          <div class="lots-fields">
-            <label><span>Date</span><input name="date" type="date" /></label>
-            <label><span>Quantity</span><input name="quantity" inputmode="decimal" autocomplete="off" /></label>
-            <label><span>Price per coin, $</span><input name="price" inputmode="decimal" autocomplete="off" /></label>
-            <label><span>Note</span><input name="note" autocomplete="off" /></label>
+          <button
+            class="link lots-add-toggle"
+            type="button"
+            id="lots-add-toggle"
+            aria-expanded="false"
+            aria-controls="lots-add-fields"
+          >
+            Add a record by hand
+          </button>
+          <div class="lots-add-fields" id="lots-add-fields" hidden>
+            <div id="lots-side"></div>
+            <div class="lots-fields">
+              <label><span>Date</span><input name="date" type="date" /></label>
+              <label><span>Quantity</span><input name="quantity" inputmode="decimal" autocomplete="off" /></label>
+              <label><span>Price per coin, $</span><input name="price" inputmode="decimal" autocomplete="off" /></label>
+              <label><span>Note</span><input name="note" autocomplete="off" /></label>
+            </div>
+            <p class="form-error" id="lots-form-error" role="alert" hidden></p>
+            <footer><button class="button primary" type="submit">Add record</button></footer>
           </div>
-          <p class="form-error" id="lots-form-error" role="alert" hidden></p>
-          <footer><button class="button primary" type="submit">Add record</button></footer>
         </form>
       </div>
     </dialog>

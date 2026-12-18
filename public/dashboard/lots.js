@@ -17,6 +17,7 @@ const RECORD = {
 const COVERED = 0.995;
 const dialog = $('lots-dialog');
 const form = $('lots-form');
+const addToggle = $('lots-add-toggle');
 let current = null;
 let side = 'in';
 let reading = false;
@@ -552,11 +553,18 @@ async function openLots(key) {
   setError('lots-form-error', null);
   form.reset();
   form.elements.namedItem('date').value = today();
+  showAdd(false);
   renderSide();
   $('lots-body').replaceChildren(h('p', { class: 'muted' }, 'Loading…'));
   $('lots-title').textContent = `${key} · average cost`;
   dialog.showModal();
   await render();
+}
+
+function showAdd(open) {
+  $('lots-add-fields').hidden = !open;
+  addToggle.setAttribute('aria-expanded', String(open));
+  addToggle.replaceChildren('Add a record by hand', icon(open ? 'chevron-up' : 'chevron-down'));
 }
 
 function renderSide() {
@@ -576,6 +584,7 @@ function renderSide() {
   );
 }
 
+addToggle.addEventListener('click', () => showAdd(addToggle.getAttribute('aria-expanded') !== 'true'));
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const show = (message) => setError('lots-form-error', message);
