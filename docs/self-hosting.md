@@ -169,14 +169,15 @@ holds no key that reaches them. Add them to `config.json`, with a token of your 
 If you run a project with partners, add your part of it as `"share": 0.5`: the tab then counts that part of the
 project's `own` figures as yours.
 
-The project then sends a report once a minute. Everything in it is optional, and amounts are in dollars:
+The project then sends a report once a minute. Everything in it is optional, and amounts are in dollars. `day`,
+`month` and `quarter` are realized profit over 24 hours, 30 and 90 days:
 
 ```sh
 curl https://your-host/api/projects/my-bot/report \
   -H 'Authorization: Bearer THE_TOKEN' -H 'Content-Type: application/json' \
   -d '{ "problem": null, "lastTradeAt": "2026-12-27T11:32:00Z",
         "day": { "total": 12.5, "own": 8 }, "month": { "total": 310, "own": 190 },
-        "capital": { "total": 5000, "own": 3000 } }'
+        "quarter": { "total": 870, "own": 540 }, "capital": { "total": 5000, "own": 3000 } }'
 ```
 
 With `telegram` set, a message comes when a project has not reported for five minutes, when a `problem` lasts five

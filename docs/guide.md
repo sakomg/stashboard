@@ -136,9 +136,10 @@ opens once three people with accounts are on it, so nobody can tell whose the on
 
 ## Projects
 
-If the server watches your own bots, the admin has a Projects tab: whether each one works, when it last traded, its
-realized profit over 24 hours and 30 days, and its capital. The large figure is your own share, the small one the whole
-project. The name opens the project's own dashboard. [Self-hosting](self-hosting.md#projects) says how to add one.
+If the server watches your own bots, the admin has a Projects tab: whether each one works, when it last traded,
+its realized profit over 24 hours, 30 and 90 days, and its capital. The large figure is your own share, the small
+one the whole project. The name opens the project's own dashboard. [Self-hosting](self-hosting.md#projects) says
+how to add one.
 
 ## Free-tier limits
 

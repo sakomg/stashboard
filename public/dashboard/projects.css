@@ -33,7 +33,7 @@
   border-bottom: 0;
 }
 
-.projects-table + p {
+#projects .table-wrap + p {
   margin-top: 16px;
   font-size: 13.5px;
 }

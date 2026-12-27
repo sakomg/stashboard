@@ -751,7 +751,8 @@ token. Reports are pushed rather than pulled so that taking over Stashboard give
   time. A body is at most 4 KB and `domain/projects.ts` keeps only the fields it knows. Reading is for the admin alone,
   and the answer never carries a token. The tab is hidden for everyone else and while `projects` is empty.
 - **What is kept.** `project_reports` holds the last report of each project, when it came, since when it has had a
-  problem and the alert that was sent. There is no history.
+  problem and the alert that was sent. There is no history. A stored report is read through the same parser, so a
+  figure added since reads as empty until the project sends it.
 - **Alerts.** `server/project-watch.ts` checks every 30 seconds. Silence and a lasting problem both count after five
   minutes, so a restart or a reconnect is not news. Silence is counted only once Stashboard itself has been up that
   long. An alert is noted after Telegram took it, so a failed one is tried again, and a project is called back only on a

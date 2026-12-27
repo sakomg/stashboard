@@ -252,6 +252,7 @@ const reportDemoProjects = (): void => {
     lastTradeAt: ago(4),
     day: { total: 86.4, own: 51.2 },
     month: { total: 1_940.75, own: 1_122.3 },
+    quarter: { total: 5_312.4, own: 3_068.9 },
     capital: { total: 24_800, own: 13_100 },
   });
   saveReport(db, 'grid-bot', {
@@ -259,6 +260,7 @@ const reportDemoProjects = (): void => {
     lastTradeAt: ago(95),
     day: { total: -12.85, own: null },
     month: { total: 214.1, own: null },
+    quarter: { total: 1_087.6, own: null },
     capital: { total: 5_300, own: null },
   });
 };

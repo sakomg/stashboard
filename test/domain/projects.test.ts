@@ -24,6 +24,7 @@ test('a report keeps what it knows and leaves the rest empty', () => {
     lastTradeAt: null,
     day: { total: 5, own: 2 },
     month: { total: null, own: null },
+    quarter: { total: null, own: null },
     capital: { total: null, own: null },
   });
 });
@@ -63,10 +64,11 @@ test('messages say what happened, for how long, and when it last traded', () => 
 });
 
 test('a share takes its part of own, or of the whole without a split', () => {
-  const report = parseReport({ day: { total: 10, own: 6 }, month: { total: -8 } });
+  const report = parseReport({ day: { total: 10, own: 6 }, month: { total: -8 }, quarter: { total: 30, own: 18 } });
   assert.equal(ownedBy(1, report), report);
   const half = ownedBy(0.5, report);
   assert.deepEqual(half.day, { total: 10, own: 3 });
   assert.deepEqual(half.month, { total: -8, own: -4 });
+  assert.deepEqual(half.quarter, { total: 30, own: 9 });
   assert.deepEqual(half.capital, { total: null, own: null });
 });

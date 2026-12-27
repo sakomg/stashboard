@@ -37,6 +37,7 @@ function sum(rows, key) {
 const figures = (read) => [
   h('td', { class: 'num' }, figure(read('day'), signed)),
   h('td', { class: 'num' }, figure(read('month'), signed)),
+  h('td', { class: 'num' }, figure(read('quarter'), signed)),
   h('td', { class: 'num' }, figure(read('capital'), plain)),
 ];
 
@@ -62,27 +63,32 @@ function renderProjects() {
   const { projects } = state;
   $('projects').replaceChildren(
     h(
-      'table',
-      { class: 'projects-table' },
+      'div',
+      { class: 'table-wrap' },
       h(
-        'thead',
-        {},
+        'table',
+        { class: 'projects-table' },
         h(
-          'tr',
+          'thead',
           {},
-          h('th', { scope: 'col', class: 'left' }, 'Project'),
-          h('th', { scope: 'col' }, '24 hours'),
-          h('th', { scope: 'col' }, '30 days'),
-          h('th', { scope: 'col' }, 'Capital'),
+          h(
+            'tr',
+            {},
+            h('th', { scope: 'col', class: 'left' }, 'Project'),
+            h('th', { scope: 'col' }, '24 hours'),
+            h('th', { scope: 'col' }, '30 days'),
+            h('th', { scope: 'col' }, '90 days'),
+            h('th', { scope: 'col' }, 'Capital'),
+          ),
         ),
+        h('tbody', {}, ...projects.map(projectRow)),
+        projects.length > 1 &&
+          h(
+            'tfoot',
+            {},
+            h('tr', {}, h('th', { scope: 'row', class: 'left' }, 'Together'), ...figures((key) => sum(projects, key))),
+          ),
       ),
-      h('tbody', {}, ...projects.map(projectRow)),
-      projects.length > 1 &&
-        h(
-          'tfoot',
-          {},
-          h('tr', {}, h('th', { scope: 'row', class: 'left' }, 'Together'), ...figures((key) => sum(projects, key))),
-        ),
     ),
     h(
       'p',
