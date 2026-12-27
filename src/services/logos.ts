@@ -14,6 +14,7 @@ const TYPES: Record<string, string> = {
   'image/webp': 'webp',
   'image/gif': 'gif',
   'image/svg+xml': 'svg',
+  'image/x-icon': 'ico',
 };
 const MAX_BYTES = 512 * 1024;
 const RETRY_MS = 6 * 60 * 60 * 1000;
@@ -57,12 +58,18 @@ export function sniffImage(bytes: Buffer): string | null {
   if (bytes.subarray(0, 4).toString('latin1') === 'GIF8') return 'image/gif';
   if (bytes.subarray(0, 4).toString('latin1') === 'RIFF' && bytes.subarray(8, 12).toString('latin1') === 'WEBP')
     return 'image/webp';
+  if (bytes.subarray(0, 4).equals(Buffer.from([0, 0, 1, 0]))) return 'image/x-icon';
   const head = bytes.subarray(0, 512).toString('utf8').trimStart().toLowerCase();
   if (head.startsWith('<svg') || (head.startsWith('<?xml') && head.includes('<svg'))) return 'image/svg+xml';
   return null;
 }
 
-async function download(url: string): Promise<{ bytes: Buffer; type: string } | null> {
+interface Image {
+  bytes: Buffer;
+  type: string;
+}
+
+export async function downloadImage(url: string): Promise<Image | null> {
   for (let attempt = 0; ; attempt++) {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(8_000), redirect: 'follow' });
@@ -74,6 +81,32 @@ async function download(url: string): Promise<{ bytes: Buffer; type: string } | 
       if (attempt >= 1) throw err;
     }
   }
+}
+
+function writeLogo(kind: LogoKind, key: string, image: Image): string {
+  const file = `${kind}-${createHash('sha1').update(key).digest('hex').slice(0, 16)}.${TYPES[image.type]}`;
+  mkdirSync(dirOf(), { recursive: true });
+  writeFileSync(join(dirOf(), file), image.bytes);
+  return file;
+}
+
+export function storeLogo(
+  db: DatabaseSync,
+  { kind, key, name, url }: { kind: LogoKind; key: string; name: string; url: string | null },
+  image: Image | null,
+  now: number,
+  keepOld = false,
+): void {
+  const triedAt = new Date(now).toISOString();
+  if (!image && keepOld) {
+    db.prepare('UPDATE logos SET tried_at = ? WHERE kind = ? AND key = ?').run(triedAt, kind, key);
+    return;
+  }
+  const file = image && writeLogo(kind, key, image);
+  db.prepare(
+    `INSERT OR REPLACE INTO logos (kind, key, name, source_url, file, media_type, tried_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).run(kind, key, name, url, file, image?.type ?? null, triedAt);
 }
 
 async function coingeckoLogos(apiKey: string, symbols: string[]): Promise<Map<string, string>> {
@@ -140,7 +173,6 @@ export async function fetchMissingLogos(
     }
   }
 
-  mkdirSync(dirOf(), { recursive: true });
   const save = db.prepare(
     `INSERT INTO logos (kind, key, source_url, file, media_type, tried_at) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT (kind, key) DO UPDATE SET source_url = excluded.source_url, file = excluded.file,
@@ -157,11 +189,9 @@ export async function fetchMissingLogos(
     let saved: { url: string; file: string; type: string } | null = null;
     for (const url of candidates) {
       try {
-        const image = await download(url);
+        const image = await downloadImage(url);
         if (!image) continue;
-        const file = `${w.kind}-${createHash('sha1').update(w.key).digest('hex').slice(0, 16)}.${TYPES[image.type]}`;
-        writeFileSync(join(dirOf(), file), image.bytes);
-        saved = { url, file, type: image.type };
+        saved = { url, file: writeLogo(w.kind, w.key, image), type: image.type };
         break;
       } catch {}
     }
@@ -191,16 +221,27 @@ export function logoFile(db: DatabaseSync, kind: string, key: string): { path: s
   return row ? { path: join(dirOf(), row.file), type: row.media_type } : null;
 }
 
+const versionOf = (r: Row): string => createHash('sha1').update(`${r.source_url}\n${r.file}`).digest('hex').slice(0, 8);
+
+export function logoVersions(
+  db: DatabaseSync,
+  kind: LogoKind,
+): Map<string, { name: string | null; triedAt: string | null; version: string | null }> {
+  const rows = db.prepare('SELECT * FROM logos WHERE kind = ?').all(kind) as unknown as Row[];
+  return new Map(
+    rows.map((r) => [r.key, { name: r.name, triedAt: r.tried_at, version: r.file ? versionOf(r) : null }]),
+  );
+}
+
 export function logoIndex(
   db: DatabaseSync,
   only?: Set<string>,
 ): { available: Record<string, string>; chains: Record<string, string> } {
   const rows = db.prepare('SELECT kind, key, name, source_url, file FROM logos').all() as unknown as Row[];
-  const version = (r: Row): string => createHash('sha1').update(`${r.source_url}\n${r.file}`).digest('hex').slice(0, 8);
   const wanted = (r: Row): boolean => !only || only.has(`${r.kind}/${r.key}`);
   return {
     available: Object.fromEntries(
-      rows.filter((r) => r.file && wanted(r)).map((r) => [`${r.kind}/${r.key}`, version(r)]),
+      rows.filter((r) => r.file && wanted(r)).map((r) => [`${r.kind}/${r.key}`, versionOf(r)]),
     ),
     chains: Object.fromEntries(rows.filter((r) => r.kind === 'chain' && r.name).map((r) => [r.key, r.name!])),
   };

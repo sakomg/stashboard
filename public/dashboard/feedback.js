@@ -3,7 +3,7 @@ import { $, actions, state } from './state.js';
 
 export function showTip(event, title, text) {
   const tip = $('tip');
-  tip.replaceChildren(h('b', {}, title), text);
+  tip.replaceChildren(...[title && h('b', {}, title), text].flat().filter(Boolean));
   tip.hidden = false;
   const { width } = tip.getBoundingClientRect();
   tip.style.left = `${Math.min(event.clientX + 14, window.innerWidth - width - 8)}px`;

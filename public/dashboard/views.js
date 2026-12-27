@@ -1,5 +1,5 @@
 import { defiGroups } from './defi.js';
-import { chart } from './overview.js';
+import { resizeHistory } from './overview.js';
 import { $, DUST_USD, busy, state, viewing } from './state.js';
 
 const TITLES = {
@@ -27,7 +27,7 @@ function showView(id, focus = false) {
   document.body.dataset.view = state.view;
   $('page-title').textContent = TITLES[state.view];
   for (const view of VIEWS) $(`view-${view}`).hidden = view !== state.view;
-  if (state.view === 'overview') chart?.resize();
+  if (state.view === 'overview') resizeHistory();
 }
 
 export function renderCounts() {

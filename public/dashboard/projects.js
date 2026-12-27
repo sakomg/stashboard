@@ -1,6 +1,7 @@
 import { h } from '/common/ui.js';
 import { api } from './api.js';
 import { ago, dash, money } from './format.js';
+import { logo } from './logos.js';
 import { $, state } from './state.js';
 
 const REFRESH_MS = 60_000;
@@ -48,7 +49,7 @@ const projectRow = (row) =>
     h(
       'td',
       { class: 'left' },
-      h('a', { href: row.url, target: '_blank', rel: 'noopener' }, row.name),
+      h('a', { href: row.url, target: '_blank', rel: 'noopener' }, logo('project', row.id, row.name), row.name),
       h(
         'div',
         { class: `project-note project-${row.status}` },
@@ -105,6 +106,7 @@ export async function loadProjects() {
   } catch {
     return;
   }
+  for (const { id, logo } of state.projects) if (logo) state.logos.set(`project/${id}`, logo);
   renderProjects();
   const troubled = state.projects.filter((p) => p.status === 'problem' || p.status === 'silent').length;
   const count = document.querySelector('[data-count="projects"]');

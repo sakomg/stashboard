@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
 import { logoFile } from '../services/logos.ts';
 import { getShare, shareHasLogo } from '../services/shares.ts';
+import { getUser } from '../storage/index.ts';
 import type { Context } from './context.ts';
 
 export type Access = 'session' | 'signin' | 'setup' | 'public';
@@ -147,6 +148,9 @@ const ICONS = [
   'activity',
   'layers',
   'bot',
+  'arrow-down-left',
+  'arrow-up-right',
+  'arrow-right-left',
 ];
 
 const LOGO_POLICY = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
@@ -172,7 +176,9 @@ export function registerStatic(app: FastifyInstance, ctx: Context, files: Static
   app.get('/healthz', async () => ({ ok: true }));
 
   app.get<{ Params: { kind: string; key: string } }>('/logo/:kind/:key', async (request, reply) => {
-    const logo = logoFile(ctx.db, request.params.kind, request.params.key);
+    const { kind, key } = request.params;
+    const allowed = kind !== 'project' || getUser(ctx.db, request.userId)?.admin;
+    const logo = allowed ? logoFile(ctx.db, kind, key) : null;
     if (!logo) return reply.code(404).header('Cache-Control', 'no-store').send({ error: 'No logo' });
     reply.header('Content-Security-Policy', LOGO_POLICY);
     reply.type(logo.type).header('Cache-Control', 'private, max-age=604800');

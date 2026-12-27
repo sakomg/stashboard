@@ -179,6 +179,10 @@ in `/api/portfolio` come from the same steps, so the two agree.
   accounts' records are read past that time and show no transfer: then the balance was unread, not gone. The sums keep
   both sides, so a period that starts in between has no false growth. Marks of one direction closer than a sixtieth of
   the range are one, and points with a mark survive the thinning.
+- **Badges.** They stand in one row above the plot, HTML over the chart, with a dashed line down to a ring on the
+  curve. The arrows are the ones wallets use for receiving and sending, in one neutral colour, since red and green mean
+  the market here. Badges that would touch become one, with both arrows when money went both ways. Each is a button, so
+  its amount can be reached by keyboard and touch.
 - **Percentage.** The market's part over the money that was there: the starting value plus each movement weighted by
   the part of the period it was in (the Modified Dietz method). Without movements that is the plain change. When that
   base is not positive, or the loss is larger than it, there is no change from history.
@@ -786,6 +790,10 @@ token. Reports are pushed rather than pulled so that taking over Stashboard give
   minutes, so a restart or a reconnect is not news. Silence is counted only once Stashboard itself has been up that
   long. An alert is noted after Telegram took it, so a failed one is tried again, and a project is called back only on a
   fresh report without a problem.
+- **Logos.** `services/project-logos.ts` opens the project's `url` and takes the sharpest icon its page names, then the
+  usual places (`/apple-touch-icon.png`, `/favicon.svg`, `/favicon.ico`). `logo` in `config.json` names an image
+  instead. Icons are kept with the other logos and served to the admin only, asked for again after a week, or after six
+  hours when none was found, and an old one stays while the site is down.
 - **Figures.** `own` is the admin's share and `total` the whole project, with clients. The page shows `own` first and
   `total` under it when they differ, and falls back to `total` when a project has no split. A project run with partners
   has a `share` in `config.json`: `ownedBy` takes that part of `own` (or of `total` without a split) when the page reads
@@ -985,6 +993,9 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   column names of Positions and Signals stick under the header. The history chart is resized when the overview is
   shown, because a chart drawn while hidden has no size. A tab's count is what its view lists: DeFi counts its cards,
   one per protocol and chain worth at least a dollar, from the same grouping that draws them.
+- **Footer.** It names where the data comes from and links to the guide, the changelog and the source. It sits at the
+  bottom of the window when a view is short. The account rows beside the allocation spread to the height of that column,
+  so both end level.
 - **Progress.** While an update runs, the page asks `/api/progress` every second and shows each account's state in its
   row and the account being read next to the view's title. Until the first of their own accounts is read, the line
   says when it starts ("Update starts in about 40 s"). A row is drawn again only when what it shows changes, so the

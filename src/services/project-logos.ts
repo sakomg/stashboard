@@ -1,0 +1,66 @@
+import type { DatabaseSync } from 'node:sqlite';
+import type { Project } from '../lib/config.ts';
+import { downloadImage, logoVersions, storeLogo } from './logos.ts';
+
+const KIND = 'project';
+const RETRY_MS = 6 * 60 * 60 * 1000;
+const REFRESH_MS = 7 * 24 * 60 * 60 * 1000;
+const PAGE_CHARS = 200_000;
+const USUAL_PLACES = ['/apple-touch-icon.png', '/favicon.svg', '/favicon.ico'];
+
+const attribute = (tag: string, name: string): string | null => {
+  const found = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(tag);
+  return found ? (found[1] ?? found[2] ?? found[3] ?? '').replaceAll('&amp;', '&') : null;
+};
+
+export function iconLinks(html: string, page: string): string[] {
+  const icons: { url: string; rank: number }[] = [];
+  for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) {
+    const rel = (attribute(tag, 'rel') ?? '').toLowerCase().split(/\s+/);
+    const href = attribute(tag, 'href');
+    const touch = rel.includes('apple-touch-icon');
+    if (!href || !(touch || rel.includes('icon')) || !URL.canParse(href, page)) continue;
+    const url = new URL(href, page);
+    if (!/^https?:$/.test(url.protocol)) continue;
+    const vector = attribute(tag, 'type') === 'image/svg+xml' || url.pathname.endsWith('.svg');
+    const size = Number.parseInt(attribute(tag, 'sizes') ?? '', 10) || 0;
+    icons.push({ url: url.href, rank: vector ? 10_000 : touch ? 1_000 + size : size });
+  }
+  return icons.sort((a, b) => b.rank - a.rank).map((i) => i.url);
+}
+
+async function candidates({ url, logo }: Project): Promise<string[]> {
+  if (logo) return [logo];
+  let linked: string[] = [];
+  let page = url;
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(8_000), headers: { accept: 'text/html' } });
+    page = response.url || url;
+    linked = iconLinks((await response.text()).slice(0, PAGE_CHARS), page);
+  } catch {}
+  return [...new Set([...linked, ...USUAL_PLACES.map((path) => new URL(path, page).href)])];
+}
+
+export async function fetchProjectLogos(db: DatabaseSync, projects: Project[], now = Date.now()): Promise<void> {
+  const known = logoVersions(db, KIND);
+  await Promise.all(
+    projects.map(async (project) => {
+      const origin = project.logo ?? project.url;
+      const saved = known.get(project.id);
+      const same = saved?.name === origin;
+      const age = now - Date.parse(saved?.triedAt ?? '');
+      if (same && age < (saved?.version ? REFRESH_MS : RETRY_MS)) return;
+      for (const url of await candidates(project)) {
+        const image = await downloadImage(url).catch(() => null);
+        if (!image) continue;
+        storeLogo(db, { kind: KIND, key: project.id, name: origin, url }, image, now);
+        return;
+      }
+      storeLogo(db, { kind: KIND, key: project.id, name: origin, url: null }, null, now, same);
+    }),
+  );
+}
+
+export function projectLogos(db: DatabaseSync): Map<string, string> {
+  return new Map([...logoVersions(db, KIND)].flatMap(([id, { version }]) => (version ? [[id, version]] : [])));
+}

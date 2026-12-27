@@ -10,6 +10,7 @@ import {
   type ProjectStatus,
 } from '../domain/projects.ts';
 import type { Project } from '../lib/config.ts';
+import { projectLogos } from './project-logos.ts';
 import { noteAlerted, reportOf } from '../storage/index.ts';
 
 const digest = (text: string): Buffer => createHash('sha256').update(text).digest();
@@ -24,18 +25,21 @@ interface ProjectRow {
   id: string;
   name: string;
   url: string;
+  logo: string | null;
   status: ProjectStatus;
   receivedAt: string | null;
   report: ProjectReport | null;
 }
 
 export function projectsView(db: DatabaseSync, projects: Project[], now = new Date()): ProjectRow[] {
+  const logos = projectLogos(db);
   return projects.map(({ id, name, url, share }) => {
     const reported = reportOf(db, id);
     return {
       id,
       name,
       url,
+      logo: logos.get(id) ?? null,
       status: statusOf(reported, now.getTime()),
       receivedAt: reported?.receivedAt ?? null,
       report: reported && ownedBy(share, reported.report),

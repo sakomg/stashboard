@@ -122,8 +122,8 @@ off.
 Every update adds a point to the history. An account joins the history when it is first read, so accounts
 added one at a time show as steps in the chart.
 
-A triangle on the chart marks money that came in (pointing up) or left (pointing down), and hovering it gives the
-amount. Under the chart, the change over the chosen period is split into the market, deposits and withdrawals, and
+The badges above the chart mark money that came in (arrow down) or left (arrow up), each with a line to its point on
+the chart. Hovering or tapping one gives the amount. Close ones share a badge. Under the chart, the change over the chosen period is split into the market, deposits and withdrawals, and
 accounts added. Trades and moves between your own accounts are none of these. Money that comes back within a day has
 no mark. **≈** says the amount comes from the change in balances and no transfer record confirms it. Bybit transfers
 appear after its history is read, once a day, or when you press **Read trades now** in an asset's records.
