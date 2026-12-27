@@ -258,6 +258,7 @@ const MIGRATIONS = [
      problem_since TEXT,
      alerted       TEXT
    );`,
+  `ALTER TABLE price_changes ADD COLUMN d90 REAL;`,
 ];
 
 export function migrate(db: DatabaseSync, target = MIGRATIONS.length): void {

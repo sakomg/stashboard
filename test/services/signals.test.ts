@@ -92,6 +92,7 @@ test('signals can be computed for some assets only, with the 24-hour change from
   assert.deepEqual([...moves.keys()], ['ETH']);
   assert.equal(moves.get('ETH')!.d1, -0.025);
   assert.ok(Math.abs(moves.get('ETH')!.d7! - (1299 / 1292 - 1)) < 1e-12);
+  assert.ok(Math.abs(moves.get('ETH')!.d90! - (1299 / 1209 - 1)) < 1e-12);
 });
 
 const DAY_MS = 24 * 60 * 60 * 1000;

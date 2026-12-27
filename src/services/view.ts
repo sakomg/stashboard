@@ -19,7 +19,7 @@ import { COINGECKO_EXCHANGES, logoIndex, type Wanted } from './logos.ts';
 import { averageEntries, buildPortfolio, coveredSince, estimateChange, historyChange } from '../domain/portfolio.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const ESTIMATE_MAX_AGE_MS = { d1: 12 * 60 * 60 * 1000, d7: 2 * DAY_MS, d30: 2 * DAY_MS };
+const ESTIMATE_MAX_AGE_MS = { d1: 12 * 60 * 60 * 1000, d7: 2 * DAY_MS, d30: 2 * DAY_MS, d90: 2 * DAY_MS };
 const short = (a: string): string => (a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);
 const valueOf = (s: AccountState): number => s.holdings.reduce((sum, h) => sum + h.value, 0);
 const ratio = (now: number, then: number | undefined): number | null =>
@@ -33,7 +33,7 @@ export function portfolioView(db: DatabaseSync, userId: number, resolve: (symbol
     const snapshot = snapshotAt(db, new Date(now.getTime() - days * DAY_MS));
     return snapshot ? currentState(db, userId, snapshot.id) : null;
   };
-  const [then1, then7, then30] = [past(1), past(7), past(30)];
+  const [then1, then7, then30, then90] = [past(1), past(7), past(30), past(90)];
   const [d1, d7] = [then1, then7].map((then) => (then ? buildPortfolio(then, resolve) : null));
   const priceThen = (p: typeof d1, key: string): number | undefined =>
     p?.assets.find((a) => a.key === key)?.price ?? undefined;
@@ -54,7 +54,12 @@ export function portfolioView(db: DatabaseSync, userId: number, resolve: (symbol
   );
   const hints = exchangeHints(db);
   const entries = entryPrices(db, userId, resolve);
-  const changes = { d1: changeSince(then1), d7: changeSince(then7), d30: changeSince(then30) };
+  const changes = {
+    d1: changeSince(then1),
+    d7: changeSince(then7),
+    d30: changeSince(then30),
+    d90: changeSince(then90),
+  };
   const moves = priceChangesSince(db, new Date(now.getTime() - ESTIMATE_MAX_AGE_MS.d7).toISOString());
   const estimate = (key: keyof typeof changes) =>
     changes[key] === null
@@ -77,7 +82,7 @@ export function portfolioView(db: DatabaseSync, userId: number, resolve: (symbol
     ),
     netWorth: portfolio.netWorth,
     changes,
-    estimates: { d1: estimate('d1'), d7: estimate('d7'), d30: estimate('d30') },
+    estimates: { d1: estimate('d1'), d7: estimate('d7'), d30: estimate('d30'), d90: estimate('d90') },
     assets: portfolio.assets.map((a) => ({
       ...a,
       change1d: a.price === null ? null : ratio(a.price, priceThen(d1, a.key)),

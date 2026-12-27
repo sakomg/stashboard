@@ -90,7 +90,7 @@ test('portfolio view merges accounts, flags the stale one and hides full address
   );
   assert.equal(view.sources[0]!.address, '0x5290…9EE7');
   assert.equal(view.assets[0]!.key, 'ETH');
-  assert.deepEqual(view.changes, { d1: null, d7: null, d30: null });
+  assert.deepEqual(view.changes, { d1: null, d7: null, d30: null, d90: null });
 });
 
 test('the average entry follows purchases across accounts, not moves between them', () => {
@@ -126,7 +126,7 @@ test('the average entry follows purchases across accounts, not moves between the
   assert.equal(entries.get('USDC'), null);
 });
 
-test('24 hours, 7 and 30 days are estimated from prices only until history reaches that far', () => {
+test('24 hours, 7, 30 and 90 days are estimated from prices only until history reaches that far', () => {
   const db = openDb(mkdtempSync(join(tmpdir(), 'stashboard-test-')));
   const wallet = addWallet(db, ADMIN_ID, '0x52908400098527886E0F7030069857D2E4169EE7');
   const snapshot = startSnapshot(db);
@@ -137,7 +137,7 @@ test('24 hours, 7 and 30 days are estimated from prices only until history reach
   });
   finishSnapshot(db, snapshot);
   const now = new Date();
-  savePriceChanges(db, [{ asset: 'ETH', time: now.toISOString(), d1: 0.1, d7: 0.1, d30: null }]);
+  savePriceChanges(db, [{ asset: 'ETH', time: now.toISOString(), d1: 0.1, d7: 0.1, d30: null, d90: 0.375 }]);
 
   const view = portfolioView(db, ADMIN_ID, resolve, now);
   assert.equal(view.changes.d1, null);
@@ -146,6 +146,9 @@ test('24 hours, 7 and 30 days are estimated from prices only until history reach
   assert.ok(view.estimates.d7);
   assert.ok(Math.abs(view.estimates.d7.change - (2000 / 1900 - 1)) < 1e-12);
   assert.equal(view.estimates.d30, null);
+  assert.equal(view.changes.d90, null);
+  assert.ok(view.estimates.d90);
+  assert.ok(Math.abs(view.estimates.d90.change - (2000 / 1700 - 1)) < 1e-12);
 
   const halfDay = portfolioView(db, ADMIN_ID, resolve, new Date(now.getTime() + 13 * 60 * 60 * 1000));
   assert.equal(halfDay.estimates.d1, null, 'a 24-hour change goes stale within half a day');
