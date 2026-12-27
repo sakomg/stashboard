@@ -83,6 +83,14 @@ export function parseReport(body: unknown): ProjectReport {
   };
 }
 
+const LOGO = /^data:image\/[a-z+.-]+;base64,([A-Za-z0-9+/]+={0,2})$/;
+
+export function reportedLogo(body: unknown): Buffer | null {
+  const logo = record(body)?.logo;
+  const data = typeof logo === 'string' ? LOGO.exec(logo)?.[1] : undefined;
+  return data ? Buffer.from(data, 'base64') : null;
+}
+
 const since = (iso: string, now: number): number => now - Date.parse(iso);
 
 export function statusOf(project: ReportedProject | null, now: number): ProjectStatus {

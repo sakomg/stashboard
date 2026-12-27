@@ -47,12 +47,23 @@ test('a project reports with its token, and the admin sees it without the token'
   assert.ok(!seen.body.includes(TOKEN));
 });
 
+test('the logo in a report is served to the admin alone', async () => {
+  const { app, db, report, read } = server();
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
+  const logo = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+  assert.equal((await report('bot', TOKEN, { logo })).statusCode, 200);
+  assert.ok((await read(ADMIN_ID)).json()[0].logo);
+  const cookie = `stashboard_session=${createSession(db, ADMIN_ID, 60_000)}`;
+  assert.equal((await app.inject({ url: '/logo/project/bot', headers: { cookie } })).body, svg);
+  assert.notEqual((await app.inject({ url: '/logo/project/bot' })).statusCode, 200);
+});
+
 test('a wrong token, an unknown project and a malformed report are refused', async () => {
   const { report } = server();
   assert.equal((await report('bot', 'b'.repeat(32), {})).statusCode, 401);
   assert.equal((await report('other', TOKEN, {})).statusCode, 401);
   assert.equal((await report('bot', TOKEN, { day: 5 })).statusCode, 400);
-  assert.equal((await report('bot', TOKEN, { problem: 'x'.repeat(5000) })).statusCode, 413);
+  assert.equal((await report('bot', TOKEN, { problem: 'x'.repeat(17_000) })).statusCode, 413);
 });
 
 test('friends and strangers do not see projects', async () => {

@@ -166,14 +166,16 @@ holds no key that reaches them. Add them to `config.json`, with a token of your 
 "telegram": { "botToken": "…", "chatId": "…" }
 ```
 
-The tab shows the icon of the site at `url`. If the site has none, or the server cannot open it, name an image with
-`"logo": "https://…"`. Without either, the first letters of the name stand in.
+The tab shows the image named as `"logo": "https://…"` here, or else the `logo` the project sends in its report, or
+else the icon of the site at `url`. Without any, the first letters of the name stand in. A site behind a password has
+no icon Stashboard can read, so such a project sends its own.
 
 If you run a project with partners, add your part of it as `"share": 0.5`: the tab then counts that part of the
 project's `own` figures as yours.
 
 The project then sends a report once a minute. Everything in it is optional, and amounts are in dollars. `day`,
-`month` and `quarter` are realized profit over 24 hours, 30 and 90 days:
+`month` and `quarter` are realized profit over 24 hours, 30 and 90 days. `logo` is a small image as a data URI, such as
+`data:image/svg+xml;base64,…`, and the whole report is at most 16 KB:
 
 ```sh
 curl https://your-host/api/projects/my-bot/report \

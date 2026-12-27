@@ -1,8 +1,10 @@
+import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Project } from '../lib/config.ts';
-import { downloadImage, logoVersions, storeLogo } from './logos.ts';
+import { downloadImage, logoVersions, sniffImage, storeLogo } from './logos.ts';
 
 const KIND = 'project';
+const REPORTED = 'report:';
 const RETRY_MS = 6 * 60 * 60 * 1000;
 const REFRESH_MS = 7 * 24 * 60 * 60 * 1000;
 const PAGE_CHARS = 200_000;
@@ -47,6 +49,7 @@ export async function fetchProjectLogos(db: DatabaseSync, projects: Project[], n
     projects.map(async (project) => {
       const origin = project.logo ?? project.url;
       const saved = known.get(project.id);
+      if (!project.logo && saved?.name?.startsWith(REPORTED)) return;
       const same = saved?.name === origin;
       const age = now - Date.parse(saved?.triedAt ?? '');
       if (same && age < (saved?.version ? REFRESH_MS : RETRY_MS)) return;
@@ -59,6 +62,14 @@ export async function fetchProjectLogos(db: DatabaseSync, projects: Project[], n
       storeLogo(db, { kind: KIND, key: project.id, name: origin, url: null }, null, now, same);
     }),
   );
+}
+
+export function keepReportedLogo(db: DatabaseSync, project: Project, bytes: Buffer, now = Date.now()): void {
+  const type = sniffImage(bytes);
+  if (project.logo || !type) return;
+  const name = REPORTED + createHash('sha1').update(bytes).digest('hex');
+  if (logoVersions(db, KIND).get(project.id)?.name === name) return;
+  storeLogo(db, { kind: KIND, key: project.id, name, url: name }, { bytes, type }, now);
 }
 
 export function projectLogos(db: DatabaseSync): Map<string, string> {

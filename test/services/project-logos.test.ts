@@ -6,8 +6,9 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { reportedLogo } from '../../src/domain/projects.ts';
 import { logoFile } from '../../src/services/logos.ts';
-import { fetchProjectLogos, iconLinks, projectLogos } from '../../src/services/project-logos.ts';
+import { fetchProjectLogos, iconLinks, keepReportedLogo, projectLogos } from '../../src/services/project-logos.ts';
 import { openDb } from '../../src/storage/index.ts';
 
 const HOUR = 60 * 60 * 1000;
@@ -59,4 +60,29 @@ test('a project gets the icon of its site, keeps it while the site is down, and 
   asked.length = 0;
   await fetchProjectLogos(db, [{ ...bot, logo: `${url}favicon.svg` }], start + 8 * 24 * HOUR);
   assert.deepEqual(asked, ['/favicon.svg']);
+});
+
+test('the logo in a report wins over the site, and the one in the config over both', async () => {
+  process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'stashboard-test-'));
+  const db = openDb(process.env.DATA_DIR);
+  const bot = { id: 'bot', name: 'Bot', url: 'http://127.0.0.1:1/', logo: null, token: 'a'.repeat(32), share: 1 };
+  const logo = `data:image/svg+xml;base64,${Buffer.from(SVG).toString('base64')}`;
+  assert.equal(reportedLogo({ logo })?.toString(), SVG);
+  for (const other of [null, 'https://bot.example/logo.svg', 'data:text/html,<p>', 7]) {
+    assert.equal(reportedLogo({ logo: other }), null);
+  }
+
+  keepReportedLogo(db, bot, Buffer.from('<p>not an image</p>'));
+  assert.equal(projectLogos(db).size, 0);
+  keepReportedLogo(db, bot, Buffer.from(SVG));
+  const version = projectLogos(db).get('bot');
+  assert.ok(version);
+  await fetchProjectLogos(db, [bot], Date.now() + 30 * 24 * HOUR);
+  assert.equal(projectLogos(db).get('bot'), version, 'the site is not asked');
+  keepReportedLogo(
+    db,
+    { ...bot, logo: 'https://bot.example/logo.svg' },
+    Buffer.from(SVG.replace('></svg>', '> </svg>')),
+  );
+  assert.equal(projectLogos(db).get('bot'), version);
 });
