@@ -6,6 +6,7 @@ export interface Project {
   name: string;
   url: string;
   token: string;
+  share: number;
 }
 
 export interface Config {
@@ -64,7 +65,11 @@ function projectList(raw: unknown): Project[] {
   if (!Array.isArray(raw)) throw new Error('config: projects must be a list');
   const projects = raw.map((item, i) => {
     const src = obj(item);
-    const project = { id: str(src.id), name: str(src.name), url: str(src.url), token: str(src.token) };
+    const { share = 1 } = src;
+    if (typeof share !== 'number' || !(share > 0 && share <= 1)) {
+      throw new Error(`config: projects[${i}].share must be above 0 and at most 1`);
+    }
+    const project = { id: str(src.id), name: str(src.name), url: str(src.url), token: str(src.token), share };
     const path = `projects[${i}]`;
     if (!/^[a-z0-9-]{1,32}$/.test(project.id)) {
       throw new Error(`config: ${path}.id must be 1 to 32 lower-case letters, digits or dashes`);

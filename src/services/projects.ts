@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import {
+  ownedBy,
   recoveredMessage,
   statusOf,
   troubleMessage,
@@ -29,7 +30,7 @@ interface ProjectRow {
 }
 
 export function projectsView(db: DatabaseSync, projects: Project[], now = new Date()): ProjectRow[] {
-  return projects.map(({ id, name, url }) => {
+  return projects.map(({ id, name, url, share }) => {
     const reported = reportOf(db, id);
     return {
       id,
@@ -37,7 +38,7 @@ export function projectsView(db: DatabaseSync, projects: Project[], now = new Da
       url,
       status: statusOf(reported, now.getTime()),
       receivedAt: reported?.receivedAt ?? null,
-      report: reported?.report ?? null,
+      report: reported && ownedBy(share, reported.report),
     };
   });
 }
