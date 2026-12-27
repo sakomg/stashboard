@@ -34,6 +34,7 @@ export function registerDashboardRoutes(
       collectEveryMinutes: collection.everyMinutes,
       loginEnabled: ctx.auth.claimed,
       me: me && { name: me.name, admin: me.admin },
+      projects: Boolean(me?.admin) && ctx.config.projects.length > 0,
       pushKey: vapidKeys(ctx.db).publicKey,
     };
   };

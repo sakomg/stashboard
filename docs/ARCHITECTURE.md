@@ -742,6 +742,23 @@ open. It is Web Push, sent by the server itself: no third-party service and no n
   switch says to add it first. Signing out unsubscribes the device, and a reset sign-in drops every device of
   that person. A browser that never answers the subscription is given 20 seconds.
 
+## Projects
+
+The admin's own bots and services, listed in `config.json`, report to `POST /api/projects/:id/report` with a bearer
+token. Reports are pushed rather than pulled so that taking over Stashboard gives no way into the projects.
+
+- **Access.** The report route needs no session, only the project's token, compared as SHA-256 digests in constant
+  time. A body is at most 4 KB and `domain/projects.ts` keeps only the fields it knows. Reading is for the admin alone,
+  and the answer never carries a token. The tab is hidden for everyone else and while `projects` is empty.
+- **What is kept.** `project_reports` holds the last report of each project, when it came, since when it has had a
+  problem and the alert that was sent. There is no history.
+- **Alerts.** `server/project-watch.ts` checks every 30 seconds. Silence and a lasting problem both count after five
+  minutes, so a restart or a reconnect is not news. Silence is counted only once Stashboard itself has been up that
+  long. An alert is noted after Telegram took it, so a failed one is tried again, and a project is called back only on a
+  fresh report without a problem.
+- **Figures.** `own` is the admin's share and `total` the whole project, with clients. The page shows `own` first and
+  `total` under it when they differ, and falls back to `total` when a project has no split.
+
 ## Security
 
 - **People.** Each person has a name, a password and an authenticator, and sees only their own accounts,
@@ -1060,10 +1077,11 @@ containers.
 ## Demo
 
 `npm run demo` (`src/cli/demo.ts`) writes a made-up portfolio into `data-demo` and starts the server on it with
-`DEMO=1` and `config.example.json`. The data is deterministic: four accounts (an exchange, an EVM wallet with
+`DEMO=1` and the settings of `config.example.json`. The data is deterministic: four accounts (an exchange, an EVM wallet with
 an Aave deposit and loan, a Solana wallet with Jito staking, a TON wallet), 90 days of snapshots every six
 hours from a seeded random walk ending at fixed prices, a few quantity changes so the history moves, and
-signals in all four zones. Four made-up people with portfolios of their own, from $4,000 to $144,000, fill the
+signals in all four zones. Two made-up projects report every minute, one of them with a problem; their list is in
+a `config.json` the demo writes next to its data. Four made-up people with portfolios of their own, from $4,000 to $144,000, fill the
 board, where the admin comes third. The addresses are test vectors or random bytes, not anyone's wallet.
 
 In demo mode the server never collects: no schedule, no collection on start, the update gate is closed with a

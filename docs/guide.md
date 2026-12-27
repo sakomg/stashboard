@@ -134,6 +134,12 @@ Everyone is on the board until they leave it with **Show me on the board** in Se
 ways: you no longer see the others either, only your own row, and _Join the board_ brings you back. The board
 opens once three people with accounts are on it, so nobody can tell whose the only other portfolio is.
 
+## Projects
+
+If the server watches your own bots, the admin has a Projects tab: whether each one works, when it last traded, its
+realized profit over 24 hours and 30 days, and its capital. The large figure is your own share, the small one the whole
+project. The name opens the project's own dashboard. [Self-hosting](self-hosting.md#projects) says how to add one.
+
 ## Free-tier limits
 
 The tightest limit is Zerion's free key: three requests a second, 2,000 a day, and a quarter of the day's

@@ -11,11 +11,12 @@ try {
   console.error(errorText(err));
   process.exit(1);
 }
-const { app, collection, lots } = createApp(ctx);
+const { app, collection, lots, projects } = createApp(ctx);
 
 void fearGreed();
 collection.start();
 lots.start();
+projects.start();
 
 const backup = (): void => {
   try {

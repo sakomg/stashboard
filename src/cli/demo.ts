@@ -1,19 +1,32 @@
-import { rmSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadConfig } from '../lib/config.ts';
-import { ADMIN_ID, addWallet, openDb, saveSignals, type Account } from '../storage/index.ts';
+import { ADMIN_ID, addWallet, openDb, saveReport, saveSignals, type Account } from '../storage/index.ts';
 import { heatScore, type Readings } from '../domain/heat.ts';
 import type { HoldingType } from '../domain/types.ts';
 import { seal, vaultKey } from '../storage/vault.ts';
 import { seedDemoLots } from './demo-lots.ts';
 
 process.env.DATA_DIR ??= 'data-demo';
-process.env.CONFIG_PATH ??= 'config.example.json';
 process.env.DEMO = '1';
 
 const dir = process.env.DATA_DIR;
 for (const suffix of ['', '-wal', '-shm']) rmSync(join(dir, `stashboard.db${suffix}`), { force: true });
 const db = openDb(dir);
+
+if (!process.env.CONFIG_PATH) {
+  const project = (id: string, name: string) => ({
+    id,
+    name,
+    url: `https://example.com/${id}`,
+    token: randomBytes(24).toString('hex'),
+  });
+  process.env.CONFIG_PATH = join(dir, 'config.json');
+  const example = JSON.parse(readFileSync('config.example.json', 'utf8')) as object;
+  const projects = [project('market-maker', 'Market maker'), project('grid-bot', 'Grid bot')];
+  writeFileSync(process.env.CONFIG_PATH, JSON.stringify({ ...example, projects }));
+}
 const config = loadConfig();
 
 let seed = 20_261_115;
@@ -231,7 +244,26 @@ saveSignals(
   }),
 );
 seedDemoLots(db, ADMIN_ID, { exchange, wallet: ledger.id }, now);
-db.close();
+
+const reportDemoProjects = (): void => {
+  const ago = (minutes: number): string => new Date(Date.now() - minutes * 60_000).toISOString();
+  saveReport(db, 'market-maker', {
+    problem: null,
+    lastTradeAt: ago(4),
+    day: { total: 86.4, own: 51.2 },
+    month: { total: 1_940.75, own: 1_122.3 },
+    capital: { total: 24_800, own: 13_100 },
+  });
+  saveReport(db, 'grid-bot', {
+    problem: 'Price feed disconnected',
+    lastTradeAt: ago(95),
+    day: { total: -12.85, own: null },
+    month: { total: 214.1, own: null },
+    capital: { total: 5_300, own: null },
+  });
+};
+reportDemoProjects();
+setInterval(reportDemoProjects, 60_000).unref();
 
 console.log(`Demo data written to ${dir}. Nothing in it is real, and the demo does not call any balance API.`);
 await import('../main.ts');

@@ -251,6 +251,13 @@ const MIGRATIONS = [
      failed     INTEGER NOT NULL DEFAULT 0,
      PRIMARY KEY (account_id, source)
    );`,
+  `CREATE TABLE project_reports (
+     id            TEXT PRIMARY KEY,
+     received_at   TEXT NOT NULL,
+     report        TEXT NOT NULL,
+     problem_since TEXT,
+     alerted       TEXT
+   );`,
 ];
 
 export function migrate(db: DatabaseSync, target = MIGRATIONS.length): void {

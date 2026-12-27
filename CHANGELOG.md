@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Projects. Your own bots can report to Stashboard once a minute, and the admin sees them in one tab: whether they
+  work, the last trade, profit over 24 hours and 30 days, and capital. A Telegram message comes when one goes silent
+  or has a problem for five minutes, and when it is back. `watchdog.sh` watches Stashboard itself from another server.
 - From December to February, snow falls behind the top of the page, unless the system asks for less motion.
 - Positions show the average cost of each asset from your trades and transfers on EVM, Solana, TON and Hedera
   wallets and Bybit. Selecting it opens every record: leave one out, set its price, or add one by hand. Coins the
