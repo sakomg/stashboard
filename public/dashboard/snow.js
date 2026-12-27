@@ -6,9 +6,9 @@ const ICE = [182, 200, 222];
 const LIT = [251, 248, 241];
 
 const TIERS = [
-  { count: 3, size: [30, 40], alpha: 0.92, fall: [14, 17], swing: [16, 24], tumble: [5, 7] },
-  { count: 6, size: [16, 22], alpha: 0.72, fall: [18, 23], swing: [10, 16], tumble: [6, 9] },
-  { count: 7, size: [8, 11], alpha: 0.45, fall: [24, 30], swing: [5, 9], tumble: [8, 11], far: true },
+  { count: 3, size: [18, 24], alpha: 0.92, fall: [14, 17], swing: [16, 24], tumble: [5, 7] },
+  { count: 6, size: [11, 14], alpha: 0.72, fall: [18, 23], swing: [10, 16], tumble: [6, 9] },
+  { count: 7, size: [6, 8], alpha: 0.45, fall: [24, 30], swing: [5, 9], tumble: [8, 11], far: true },
 ];
 
 const deg = (d) => (d * Math.PI) / 180;

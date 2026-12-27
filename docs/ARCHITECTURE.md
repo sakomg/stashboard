@@ -781,7 +781,7 @@ The admin's own bots and services, listed in `config.json`, report to `POST /api
 token. Reports are pushed rather than pulled so that taking over Stashboard gives no way into the projects.
 
 - **Access.** The report route needs no session, only the project's token, compared as SHA-256 digests in constant
-  time. A body is at most 4 KB and `domain/projects.ts` keeps only the fields it knows. Reading is for the admin alone,
+  time. A body is at most 16 KB and `domain/projects.ts` keeps only the fields it knows. Reading is for the admin alone,
   and the answer never carries a token. The tab is hidden for everyone else and while `projects` is empty.
 - **What is kept.** `project_reports` holds the last report of each project, when it came, since when it has had a
   problem and the alert that was sent. There is no history. A stored report is read through the same parser, so a
@@ -790,10 +790,13 @@ token. Reports are pushed rather than pulled so that taking over Stashboard give
   minutes, so a restart or a reconnect is not news. Silence is counted only once Stashboard itself has been up that
   long. An alert is noted after Telegram took it, so a failed one is tried again, and a project is called back only on a
   fresh report without a problem.
-- **Logos.** `services/project-logos.ts` opens the project's `url` and takes the sharpest icon its page names, then the
-  usual places (`/apple-touch-icon.png`, `/favicon.svg`, `/favicon.ico`). `logo` in `config.json` names an image
-  instead. Icons are kept with the other logos and served to the admin only, asked for again after a week, or after six
-  hours when none was found, and an old one stays while the site is down.
+- **Logos.** A project's logo is the image named as `logo` in `config.json`, else the one in its report, else the icon
+  of its site. A report carries the image itself as a data URI, not an address, so a project cannot make the server
+  open anything, and a site behind a password needs no exception. It is written only when it changed, and one that is
+  not an image is ignored, since the health in the report matters more. For the site, `services/project-logos.ts`
+  opens `url` and takes the sharpest icon the page names, then the usual places (`/apple-touch-icon.png`,
+  `/favicon.svg`, `/favicon.ico`), asks again after a week, or after six hours when none was found, and keeps the old
+  one while the site is down. Project logos are served to the admin only.
 - **Figures.** `own` is the admin's share and `total` the whole project, with clients. The page shows `own` first and
   `total` under it when they differ, and falls back to `total` when a project has no split. A project run with partners
   has a `share` in `config.json`: `ownedBy` takes that part of `own` (or of `total` without a split) when the page reads

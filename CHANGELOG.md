@@ -5,7 +5,9 @@
 - Deposits and withdrawals are told apart from the market. The history marks them, a line under it splits the period
   into the market, deposits and withdrawals, and accounts added, and the changes at the top count the market only.
 - Deposits and withdrawals are badges in one row above the chart. The page ends with a footer: data sources, the user
-  guide, what's new and the source code. Projects show the icon of their site, or the image named as `logo`.
+  guide, what's new and the source code. Snowflakes are smaller.
+- Projects have a logo: the image named as `logo` in `config.json`, the one they send with their report, or the icon of
+  their site.
 - The overview lists six accounts instead of ten, and the largest positions with their value and 24-hour change.
 - Changes at the top of the page are in dollars as well as percent. Positions and Accounts end with a total, prices
   have the same number of decimals throughout, the account list says whether everything is up to date, and finished
