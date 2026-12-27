@@ -12,6 +12,17 @@ export function showTip(event, title, text) {
 
 export const hideTip = () => ($('tip').hidden = true);
 
+let doneTimer;
+
+export function showDone(text) {
+  const toast = $('toast');
+  clearTimeout(doneTimer);
+  if (toast.matches(':popover-open')) toast.hidePopover();
+  toast.replaceChildren(icon('check'), h('span', {}, text));
+  toast.showPopover();
+  doneTimer = setTimeout(() => toast.hidePopover(), 4000);
+}
+
 export function showInfo(text) {
   const banner = $('banner');
   banner.className = 'banner info';

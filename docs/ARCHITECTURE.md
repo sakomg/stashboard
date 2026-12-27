@@ -875,7 +875,10 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   (Wikipedia) and heat (the Signals view). The Signals view opens with the heat scale, its zones and the weight of
   each reading, taken from `heat` in `config.json`.
 - **Signals view.** The heat scale doubles as the summary: under each zone, the share of the portfolio in it
-  and how many assets. Clicking a zone shows only its assets. Below, one row per
+  and how many assets. This share (`heldShare`) is of everything held, not of the net worth: with a loan, shares of
+  the net worth add up to more than 100%. The zones and _Not scored_ (stablecoins, assets without a market, those
+  under a dollar) add up to exactly 100.0%, because the last tenths go to the parts that lost most to rounding. The
+  table below, the heat notices and the notifications use the same share. Clicking a zone shows only its assets. Below, one row per
   scored asset with its heat and each reading, hottest first. A reading that is overheated or cold on its own is
   coloured, so the reason for a score is visible without a list of tags.
 - **Fear & Greed** is coloured by its band, following alternative.me's: under 25 extreme fear (teal), under 45
@@ -980,6 +983,16 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   The allocation strip folds groups under 0.5% into "Other". Bands in the history chart get a
   surface-coloured edge, so neighbours stay apart without relying on hue. The heat badge spells out its zone,
   so colour is never the only cue.
+- **Figures that can be checked.** Each change at the top is a percentage and the same change in dollars. Both come from
+  `historyChange` or `estimateChange` over the same accounts or assets, never from the ends of the chart, which also
+  holds accounts added since. Dollars are left out while amounts are hidden. Positions and Accounts end with a total
+  that equals the net worth, and positions under a dollar have a line of their own while they are not shown. A price
+  of a dollar or more has two decimals, and a smaller one four significant digits.
+- **State of the data.** The account panel says whether all accounts are up to date, some have older balances, or some
+  need attention. Hovering _Updated_ gives the exact time.
+- **Confirmations.** An action that finishes with nothing else to show for it says so in a line at the bottom for four
+  seconds: an account added, renamed or removed, a category changed, a link copied or turned off, balances updated. It is
+  a manual popover, so it also shows above an open panel. Failures stay on the page until dealt with.
 - **Allocation** is net, like the positions and the history chart: a loan is subtracted from every group it
   belongs to (a USDC loan from Stablecoins, from USDC, and from its chain, account and kind), so the groups add
   up to the net worth and each share is of the net worth. A strip can only divide what is held, so it shows the

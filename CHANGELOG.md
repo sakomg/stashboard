@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Changes at the top of the page are in dollars as well as percent. Positions and Accounts end with a total, prices
+  have the same number of decimals throughout, the account list says whether everything is up to date, and finished
+  actions are confirmed at the bottom of the screen.
+- Shares in Signals add up to 100%. They were of the net worth, so with a loan the zones came to more than that. They
+  are now of everything held, and what has no heat score is shown next to them.
 - A new look: green enamel, brass and ivory, one typeface throughout, and calmer chart colours. The views moved into
   the header, and to the bottom of the screen on a phone, so each one starts with its own content instead of the net
   worth. History opens as a single line of the net worth, with the split by category one press away, and accounts are

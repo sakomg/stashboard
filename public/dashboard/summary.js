@@ -2,7 +2,20 @@ import { h, help, icon, skeleton } from '/common/ui.js';
 import { api } from './api.js';
 import { openAdd } from './dialogs.js';
 import { showBanner } from './feedback.js';
-import { MASK, ago, change, inMinutes, inTime, joinNames, money, moneyRound, percent, usd } from './format.js';
+import {
+  MASK,
+  ago,
+  change,
+  exactTime,
+  inMinutes,
+  inTime,
+  joinNames,
+  money,
+  moneyRound,
+  percent,
+  signedRound,
+  usd,
+} from './format.js';
 import { HELP, SOURCES, fearGreedTone } from './help.js';
 import { kindLogo, kindLogoSpec } from './logos.js';
 import { groups } from './overview.js';
@@ -19,10 +32,12 @@ function historyDue(days) {
   return due > 0 ? `in ${inTime(due)}` : 'soon';
 }
 
+const inMoney = (amount) => !state.hideAmounts && h('dd', { class: 'fact-money num' }, signedRound(amount));
+
 function periodFact(label, days, key) {
   const value = state.data.changes[key];
   const estimate = state.data.estimates[key];
-  if (value != null) return h('div', {}, h('dt', {}, label), h('dd', {}, change(value)));
+  if (value != null) return h('div', {}, h('dt', {}, label), h('dd', {}, change(value.change)), inMoney(value.amount));
   if (!estimate) {
     const due = `Appears ${historyDue(days)}`;
     return h(
@@ -58,6 +73,7 @@ function periodFact(label, days, key) {
       h('span', { class: 'sr-only' }, 'About '),
       change(estimate.change),
     ),
+    inMoney(estimate.amount),
   );
 }
 
@@ -159,7 +175,23 @@ export function renderUpdating() {
     if (!gate.allowed && gate.availableAt && gate.availableAt - Date.now() > 10 * 60_000) line += ` · ${gate.reason}`;
   }
   $('updated').textContent = line;
+  $('updated').title = !busy() && data.updatedAt ? exactTime(data.updatedAt) : '';
+  renderHealth();
   renderSources();
+}
+
+function renderHealth() {
+  const { sources } = state.data;
+  const troubled = sources.filter((s) => s.stale || s.status === null).length;
+  const aged = sources.filter(isOld).length;
+  const [tone, mark, text] = troubled
+    ? ['warn', 'triangle-alert', `${troubled} ${troubled === 1 ? 'needs' : 'need'} attention`]
+    : aged
+      ? ['aged', 'clock', `${aged} with older balances`]
+      : ['good', 'check', 'All up to date'];
+  $('health').hidden = busy();
+  $('health').className = `health ${tone}`;
+  $('health').replaceChildren(icon(mark), text);
 }
 
 export const isOld = (s) =>
@@ -298,7 +330,7 @@ function renderNotices() {
 const newlyIn = (zone) =>
   state.data.assets
     .filter((a) => a.signal?.zone === zone && !a.signal.dismissed && Math.abs(a.value) >= DUST_USD)
-    .sort((a, b) => b.share - a.share);
+    .sort((a, b) => b.heldShare - a.heldShare);
 
 const EXTREMES = {
   overheated: { word: 'overheated', tone: 'hot' },
@@ -319,7 +351,7 @@ function heatNotice(zone) {
   const assets = newlyIn(zone);
   if (assets.length === 0) return null;
   const { word, tone } = EXTREMES[zone];
-  const share = assets.reduce((s, a) => s + Math.max(0, a.share), 0);
+  const share = assets.reduce((s, a) => s + a.heldShare, 0);
   const portion = share > 0 ? `, ${percent(share)} of the portfolio` : '';
   const text =
     assets.length === 1 ? ` is ${word} (${assets[0].signal.score.toFixed(0)})${portion}.` : ` are ${word}${portion}.`;

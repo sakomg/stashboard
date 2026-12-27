@@ -37,7 +37,7 @@ export function portfolioView(db: DatabaseSync, userId: number, resolve: (symbol
   const [d1, d7] = [then1, then7].map((then) => (then ? buildPortfolio(then, resolve) : null));
   const priceThen = (p: typeof d1, key: string): number | undefined =>
     p?.assets.find((a) => a.key === key)?.price ?? undefined;
-  const changeSince = (then: AccountState[] | null): number | null => {
+  const changeSince = (then: AccountState[] | null): ReturnType<typeof historyChange> => {
     if (!then) return null;
     const read = new Map(then.filter((s) => s.collectedAt !== null).map((s) => [s.account.id, valueOf(s)]));
     return historyChange(states.map((s) => ({ now: valueOf(s), then: read.get(s.account.id) ?? null })));

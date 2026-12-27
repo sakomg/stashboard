@@ -188,7 +188,10 @@
             </div>
             <aside class="side">
               <section aria-labelledby="sources-title">
-                <h2 id="sources-title">Accounts</h2>
+                <div class="side-head">
+                  <h2 id="sources-title">Accounts</h2>
+                  <p class="health" id="health"></p>
+                </div>
                 <ul class="sources" id="sources">
                   <li class="sk-legend"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
                   <li class="sk-legend"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
@@ -548,6 +551,7 @@
       </form>
     </dialog>
 
+    <div class="toast" id="toast" role="status" popover="manual"></div>
     <div class="tip" id="tip" role="tooltip" hidden></div>
     <script src="/vendor/echarts.js"></script>
     <script type="module" src="/dashboard/main.js"></script>

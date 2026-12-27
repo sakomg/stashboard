@@ -10,7 +10,14 @@ export const usd = (n) =>
 export const usdRound = (n) =>
   `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 const quantity = (n) => n.toLocaleString('en-US', { maximumSignificantDigits: 6 });
-export const price = (n) => (n == null ? '—' : `$${n.toLocaleString('en-US', { maximumSignificantDigits: 5 })}`);
+const priceDigits = (n) =>
+  n === 0 || Math.abs(n) >= 1
+    ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+    : { minimumSignificantDigits: 4, maximumSignificantDigits: 4 };
+export const price = (n) => (n == null ? '—' : `$${n.toLocaleString('en-US', priceDigits(n))}`);
+export const signedRound = (n) => `${Math.round(n) > 0 ? '+' : ''}${usdRound(Math.round(n) || 0)}`;
+export const exactTime = (time) =>
+  new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 export const fixed = (n, digits) =>
   (Number(n.toFixed(digits)) === 0 ? (0).toFixed(digits) : n.toFixed(digits)).replace('-', '−');
 export const signedPercent = (v) => {
@@ -18,6 +25,14 @@ export const signedPercent = (v) => {
   return rounded === 0 ? '0%' : `${rounded > 0 ? '+' : '−'}${Math.abs(rounded)}%`;
 };
 export const percent = (n) => `${fixed(n * 100, 1)}%`;
+export function wholePercents(shares) {
+  const steps = shares.map((share) => share * 1000);
+  const parts = steps.map(Math.floor);
+  const missing = Math.round(steps.reduce((sum, step) => sum + step, 0)) - parts.reduce((sum, part) => sum + part, 0);
+  const order = steps.map((step, i) => [step - parts[i], i]).sort((a, b) => b[0] - a[0]);
+  for (const [, i] of order.slice(0, missing)) parts[i] += 1;
+  return parts.map((part) => percent(part / 1000));
+}
 export const dash = () => h('span', { class: 'muted' }, '—');
 
 export function change(n) {

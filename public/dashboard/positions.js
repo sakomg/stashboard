@@ -1,7 +1,7 @@
 import { h, help, icon, skeleton } from '/common/ui.js';
 import { colorOf } from './colors.js';
 import { openCategory } from './dialogs.js';
-import { change, money, percent, price, units } from './format.js';
+import { change, dash, money, percent, price, units } from './format.js';
 import { heatBadge } from './heat.js';
 import { basisCell } from './lots.js';
 import { HELP } from './help.js';
@@ -144,6 +144,8 @@ export function renderPositions() {
     );
     if (open) body.append(placesRow(a.key));
   }
+  table.tFoot?.remove();
+  if (sorted.length > 0) table.append(totals(state.showDust ? [] : dust));
   if (sorted.length === 0) {
     body.append(
       ...(firstRead()
@@ -165,6 +167,31 @@ export function renderPositions() {
           ]),
     );
   }
+}
+
+const footRow = (cls, label, value, share) =>
+  h(
+    'tr',
+    { class: cls },
+    h('th', { scope: 'row' }, label),
+    h('td', { class: 'optional', colspan: 3 }),
+    h('td', { class: 'num' }, money(value)),
+    h('td', { class: 'num optional' }, share === null ? dash() : percent(share)),
+    h('td', {}),
+    h('td', { class: 'optional' }),
+    h('td', {}),
+  );
+
+function totals(dust) {
+  const { netWorth } = state.data;
+  const held = dust.reduce((sum, a) => sum + a.value, 0);
+  const share = (value) => (netWorth > 0 ? value / netWorth : null);
+  return h(
+    'tfoot',
+    {},
+    dust.length > 0 && footRow('muted', `Under $${DUST_USD}`, held, share(held)),
+    footRow('total', 'Total', netWorth, share(netWorth)),
+  );
 }
 
 const CENT = 0.005;

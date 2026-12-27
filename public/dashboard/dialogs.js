@@ -2,7 +2,7 @@ import { checkFilled, checkLength, validate } from '/common/checks.js';
 import { h, icon, segmented as segmentedControl, select } from '/common/ui.js';
 import { api } from './api.js';
 import { colorOf } from './colors.js';
-import { showInfo } from './feedback.js';
+import { showDone, showInfo } from './feedback.js';
 import { SOURCES } from './help.js';
 import { EVM_CHAINS, EXCHANGES, chainStack, exchangeStack, isExchange, kindLogo, walletStack } from './logos.js';
 import { $, actions, state } from './state.js';
@@ -250,6 +250,7 @@ addForm.addEventListener('submit', async (event) => {
         ];
   if (!validate(addForm, [...checks, ['label', checkLength(40, 'a name')]], (m) => setError('add-error', m))) return;
   let warning = null;
+  const replaced = replacing;
   const added = await submitDialog(addForm, 'add-error', async () => {
     if (addKind === 'wallet') {
       await api('/api/wallets', {
@@ -273,6 +274,10 @@ addForm.addEventListener('submit', async (event) => {
   if (!added) return;
   await actions.load();
   if (warning) showInfo(warning);
+  else
+    showDone(
+      replaced ? `Key for ${replaced.label} replaced` : addKind === 'wallet' ? 'Wallet added' : 'Exchange added',
+    );
 });
 
 let removing = null;
@@ -298,7 +303,9 @@ $('remove-form').addEventListener('submit', async (event) => {
   const removed = await submitDialog(event.currentTarget, 'remove-error', () =>
     api(`/api/accounts/${removing.id}`, { method: 'DELETE' }),
   );
-  if (removed) await actions.load();
+  if (!removed) return;
+  await actions.load();
+  showDone(`${removing.label} removed`);
 });
 
 let categorising = null;
@@ -339,7 +346,11 @@ async function saveCategory(category) {
       body: JSON.stringify({ category }),
     }),
   );
-  if (saved) await actions.load();
+  if (!saved) return;
+  await actions.load();
+  showDone(
+    category ? `${categorising.key} moved to ${category}` : `Category of ${categorising.key} is automatic again`,
+  );
 }
 
 $('category-form').addEventListener('submit', (event) => {
