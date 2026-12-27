@@ -12,6 +12,8 @@ const DEMO_LOCKED =
   /^(POST \/api\/(wallets|exchanges|collect|invites|users\/)|DELETE \/api\/(accounts|users|invites)\/|PUT \/api\/accounts\/|PATCH \/api\/me$)/;
 const PUBLIC_ROUTES = [/^\/s\/[A-Za-z0-9_-]+(\/logo\/[a-z]+\/[^/]+)?$/, /^\/api\/shared\/[A-Za-z0-9_-]+$/];
 
+const REPORT_ROUTE = /^\/api\/projects\/[a-z0-9-]+\/report$/;
+
 declare module 'fastify' {
   interface FastifyRequest {
     userId: number;
@@ -68,6 +70,7 @@ export function registerAccess(app: FastifyInstance, ctx: Context, files: Static
     }
 
     if (request.method === 'GET' && isPublic(path)) return;
+    if (request.method === 'POST' && REPORT_ROUTE.test(path)) return;
 
     if (ctx.auth.claimed) {
       if (path === '/setup') return reply.redirect('/login');

@@ -24,6 +24,7 @@ export const state = {
   view: 'overview',
   progress: null,
   board: null,
+  projects: null,
 };
 
 export const hasBalances = () => state.data.holdings.length > 0;

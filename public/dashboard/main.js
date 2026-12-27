@@ -13,6 +13,7 @@ import { renderAddLogos } from './dialogs.js';
 import { showBanner, showInfo } from './feedback.js';
 import { renderAllocation, renderHistory } from './overview.js';
 import { forgetDevice } from './notifications.js';
+import { loadProjects } from './projects.js';
 import { renderPositions } from './positions.js';
 import { renderAccountPanel } from './settings.js';
 import { renderSignals } from './signals.js';
@@ -109,6 +110,7 @@ async function load() {
     state.chainNames = data.logos.chains;
     $('banner').hidden = true;
 
+    if (!viewing) loadProjects();
     await renderAll();
     if (data.demo && !state.demoNoticed) {
       state.demoNoticed = true;

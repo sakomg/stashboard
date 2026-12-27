@@ -1,0 +1,58 @@
+.projects-table th,
+.projects-table td {
+  padding: 14px;
+  vertical-align: top;
+}
+
+.projects-table .left {
+  padding-left: 0;
+  text-align: left;
+}
+
+.projects-table th:last-child,
+.projects-table td:last-child {
+  padding-right: 0;
+}
+
+.projects-table a {
+  font-weight: 600;
+  color: var(--bone);
+  text-decoration: none;
+}
+
+.projects-table a:hover {
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.projects-table tfoot td,
+.projects-table tfoot th {
+  font-weight: 600;
+  color: var(--bone);
+  border-bottom: 0;
+}
+
+.projects-table + p {
+  margin-top: 16px;
+  font-size: 13.5px;
+}
+
+.project-note {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--slate);
+}
+
+.project-problem,
+.project-silent {
+  color: var(--amber);
+}
+
+@media (max-width: 640px) {
+  .projects-table th,
+  .projects-table td {
+    padding-inline: 6px;
+  }
+}

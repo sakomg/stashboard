@@ -148,8 +148,40 @@ trading and grid bots have no API, so a warning on the account names them with t
 | `schedule.signalsMinutes`  | How often heat signals are recomputed                                                      | 240                                  |
 | `heat`                     | Weights, thresholds and zones of the heat score                                            | see [the guide](guide.md#heat-score) |
 
+`projects` and `telegram` are optional, see [Projects](#projects).
+
 [`assets.json`](../assets.json) decides how holdings are merged and grouped; see
 [the guide](guide.md#assets-and-categories).
+
+## Projects
+
+The admin can watch their own bots and services in the Projects tab. Each one reports to Stashboard, so Stashboard
+holds no key that reaches them. Add them to `config.json`, with a token of your own for each
+(`openssl rand -hex 32`), and run `./install.sh`:
+
+```json
+"projects": [
+  { "id": "my-bot", "name": "My bot", "url": "https://bot.example.com", "token": "…" }
+],
+"telegram": { "botToken": "…", "chatId": "…" }
+```
+
+The project then sends a report once a minute. Everything in it is optional, and amounts are in dollars:
+
+```sh
+curl https://your-host/api/projects/my-bot/report \
+  -H 'Authorization: Bearer THE_TOKEN' -H 'Content-Type: application/json' \
+  -d '{ "problem": null, "lastTradeAt": "2026-12-27T11:32:00Z",
+        "day": { "total": 12.5, "own": 8 }, "month": { "total": 310, "own": 190 },
+        "capital": { "total": 5000, "own": 3000 } }'
+```
+
+With `telegram` set, a message comes when a project has not reported for five minutes, when a `problem` lasts five
+minutes, and when it works again. Make the bot with [@BotFather](https://t.me/BotFather) and press Start in it first.
+
+Stashboard cannot tell you that its own server is down. [`watchdog.sh`](../watchdog.sh) does that from another
+server: run it every minute with `STASHBOARD_URL`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the environment. It
+writes after five failed checks in a row, and once more when Stashboard answers again.
 
 ## Updating
 

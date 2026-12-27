@@ -2,7 +2,7 @@ import { defiGroups } from './defi.js';
 import { chart } from './overview.js';
 import { $, DUST_USD, busy, state, viewing } from './state.js';
 
-const VIEWS = ['overview', 'positions', 'signals', 'defi', 'accounts', 'board'];
+const VIEWS = ['overview', 'positions', 'signals', 'defi', 'accounts', 'board', 'projects'];
 const allTabs = () => [...document.querySelectorAll('[role="tab"]')];
 const tabs = () => allTabs().filter((tab) => !tab.hidden);
 
@@ -39,6 +39,7 @@ export function renderCounts() {
   const board = state.board;
   set('board', board?.open ? String(board.rows.length) : '');
   document.querySelector('[data-view="board"]').hidden = !board?.others;
+  document.querySelector('[data-view="projects"]').hidden = Boolean(viewing) || !data.projects;
   if (tabs().every((tab) => tab.dataset.view !== state.view)) showView('overview');
 }
 

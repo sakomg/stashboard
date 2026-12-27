@@ -9,3 +9,4 @@ export * from './push.ts';
 export * from './users.ts';
 export * from './vault.ts';
 export * from './lots.ts';
+export * from './projects.ts';

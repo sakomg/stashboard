@@ -1,11 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { errorText } from './errors.ts';
 
+export interface Project {
+  id: string;
+  name: string;
+  url: string;
+  token: string;
+}
+
 export interface Config {
   zerion: { apiKey: string };
   tonapi: { apiKey: string };
   coingecko: { apiKey: string };
   domain: string;
+  projects: Project[];
+  telegram: { botToken: string; chatId: string } | null;
   schedule: { balancesMinutes: number; signalsMinutes: number };
   heat: {
     weights: { rsiDaily: number; rsiWeekly: number; funding: number; ma200: number; oiGrowth: number };
@@ -48,6 +57,38 @@ function numbers<T extends Record<string, number>>(raw: unknown, defaults: T, pa
   return out as T;
 }
 
+const TOKEN_LENGTH = 32;
+
+function projectList(raw: unknown): Project[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) throw new Error('config: projects must be a list');
+  const projects = raw.map((item, i) => {
+    const src = obj(item);
+    const project = { id: str(src.id), name: str(src.name), url: str(src.url), token: str(src.token) };
+    const path = `projects[${i}]`;
+    if (!/^[a-z0-9-]{1,32}$/.test(project.id)) {
+      throw new Error(`config: ${path}.id must be 1 to 32 lower-case letters, digits or dashes`);
+    }
+    if (!project.name) throw new Error(`config: ${path}.name is missing`);
+    if (!/^https?:\/\//.test(project.url)) throw new Error(`config: ${path}.url must start with https://`);
+    if (project.token.length < TOKEN_LENGTH) {
+      throw new Error(`config: ${path}.token must have at least ${TOKEN_LENGTH} characters`);
+    }
+    return project;
+  });
+  if (new Set(projects.map((p) => p.id)).size < projects.length) throw new Error('config: projects share an id');
+  return projects;
+}
+
+function telegramChat(raw: unknown): Config['telegram'] {
+  const src = obj(raw);
+  const chatId = typeof src.chatId === 'number' ? String(src.chatId) : str(src.chatId);
+  const botToken = str(src.botToken);
+  if (!botToken && !chatId) return null;
+  if (!botToken || !chatId) throw new Error('config: telegram needs both botToken and chatId');
+  return { botToken, chatId };
+}
+
 export function loadConfig(path = process.env.CONFIG_PATH ?? 'config.json'): Config {
   let raw: Obj;
   try {
@@ -63,6 +104,8 @@ export function loadConfig(path = process.env.CONFIG_PATH ?? 'config.json'): Con
     tonapi: { apiKey: str(obj(raw.tonapi).apiKey) },
     coingecko: { apiKey: str(obj(raw.coingecko).apiKey) },
     domain: str(raw.domain),
+    projects: projectList(raw.projects),
+    telegram: telegramChat(raw.telegram),
     schedule: numbers(raw.schedule, DEFAULTS.schedule, 'schedule'),
     heat: {
       weights: numbers(heat.weights, DEFAULTS.heat.weights, 'heat.weights'),

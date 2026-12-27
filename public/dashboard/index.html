@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/common/components.css" />
     <link rel="stylesheet" href="/dashboard/dashboard.css" />
     <link rel="stylesheet" href="/dashboard/lots.css" />
+    <link rel="stylesheet" href="/dashboard/projects.css" />
     <link rel="stylesheet" href="/dashboard/snow.css" />
   </head>
   <body data-state="loading">
@@ -141,6 +142,16 @@
               <svg class="icon tab-icon" aria-hidden="true"><use href="#list-ordered"></use></svg
               ><span class="tab-label">Board</span><span class="count" data-count="board"></span>
             </button>
+            <button
+              role="tab"
+              type="button"
+              id="tab-projects"
+              aria-controls="view-projects"
+              data-view="projects"
+              hidden
+            >
+              Projects<span class="count" data-count="projects"></span>
+            </button>
           </div>
         </nav>
 
@@ -244,6 +255,11 @@
         <div class="view" id="view-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0" hidden>
           <h2 class="sr-only">Board</h2>
           <div id="board"><span class="skeleton sk-block" aria-hidden="true"></span></div>
+        </div>
+
+        <div class="view" id="view-projects" role="tabpanel" aria-labelledby="tab-projects" tabindex="0" hidden>
+          <h2 class="sr-only">Projects</h2>
+          <div id="projects"><span class="skeleton sk-block" aria-hidden="true"></span></div>
         </div>
       </div>
     </main>
