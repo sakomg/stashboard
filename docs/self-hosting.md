@@ -188,6 +188,11 @@ curl https://your-host/api/projects/my-bot/report \
 With `telegram` set, a message comes when a project has not reported for five minutes, when a `problem` lasts five
 minutes, and when it works again. Make the bot with [@BotFather](https://t.me/BotFather) and press Start in it first.
 
+The same bot opens the dashboard inside Telegram, on a phone or in the desktop app. When `chatId` is your private chat
+and `domain` is set, a **Stashboard** button appears next to the message field after a restart. Sign in once with your
+password and code, and that Telegram account opens the dashboard without them from then on. Anyone who can use your
+Telegram can then see your portfolio, so give Telegram a passcode. **Disconnect** in Settings takes it back.
+
 Stashboard cannot tell you that its own server is down. [`watchdog.sh`](../watchdog.sh) does that from another
 server: run it every minute with `STASHBOARD_URL`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the environment. It
 writes after five failed checks in a row, and once more when Stashboard answers again.

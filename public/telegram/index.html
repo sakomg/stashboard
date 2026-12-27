@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark" />
+    <title>Stashboard</title>
+    <meta name="theme-color" content="#10211d" />
+    <link rel="icon" href="/logo.svg" />
+    <link rel="apple-touch-icon" href="/common/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/common/manifest.webmanifest" />
+    <link rel="stylesheet" href="/common/base.css" />
+    <link rel="stylesheet" href="/common/components.css" />
+    <link rel="stylesheet" href="/common/auth.css" />
+  </head>
+  <body class="login-page">
+    <main class="login">
+      <a class="brand" href="/"
+        ><img src="/logo.svg" alt="" width="28" height="28" /><span>stash</span><span>board</span></a
+      >
+      <form id="opening" novalidate>
+        <h1>Opening…</h1>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="button primary" type="submit" hidden>Try again</button>
+      </form>
+    </main>
+    <script type="module" src="/telegram/telegram.js"></script>
+  </body>
+</html>

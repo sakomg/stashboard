@@ -1,3 +1,4 @@
+import { inTelegram } from '/common/telegram.js';
 import { api } from './api.js';
 import { setError } from './dialogs.js';
 import { $, state } from './state.js';
@@ -26,13 +27,15 @@ async function currentSubscription() {
 }
 
 async function renderNotify() {
-  const blocked = !supported()
-    ? /iPhone|iPad|iPod/.test(navigator.userAgent)
-      ? 'Add Stashboard to the Home Screen and turn this on there.'
-      : 'This browser cannot show notifications.'
-    : Notification.permission === 'denied'
-      ? 'Notifications are blocked for this site in the browser settings.'
-      : null;
+  const blocked = inTelegram
+    ? 'Open Stashboard in a browser to turn this on.'
+    : !supported()
+      ? /iPhone|iPad|iPod/.test(navigator.userAgent)
+        ? 'Add Stashboard to the Home Screen and turn this on there.'
+        : 'This browser cannot show notifications.'
+      : Notification.permission === 'denied'
+        ? 'Notifications are blocked for this site in the browser settings.'
+        : null;
   $('notify-text').textContent = blocked ?? ABOUT;
   toggle.disabled = Boolean(blocked);
   toggle.checked = !blocked && Boolean(await currentSubscription());

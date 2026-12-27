@@ -8,6 +8,7 @@ import {
   newTotpSecret,
   otpauthUri,
   qrSvg,
+  telegramUser,
   verifyPassword,
 } from '../../auth/index.ts';
 import {
@@ -21,9 +22,12 @@ import {
   getUser,
   inviteValid,
   joinWithInvite,
+  linkedUser,
+  linkTelegram,
   noteTotpStep,
   resetFor,
   resetWithLink,
+  unlinkTelegram,
   userCredentials,
 } from '../../storage/index.ts';
 import { SESSION_MS, sessionToken, setSessionCookie } from '../access.ts';
@@ -68,10 +72,14 @@ export function registerAuthRoutes(app: FastifyInstance, ctx: Context): void {
     app.log.warn({ ip: request.ip }, what);
   };
 
-  const signIn = (request: FastifyRequest, reply: FastifyReply, userId: number): void => {
+  const signIn = (request: FastifyRequest, reply: FastifyReply, userId: number, telegram = false): void => {
     perAddress.clear(request.ip);
-    setSessionCookie(request, reply, createSession(ctx.db, userId, SESSION_MS), SESSION_MS / 1000);
+    const token = createSession(ctx.db, userId, SESSION_MS, Date.now(), telegram);
+    setSessionCookie(request, reply, token, SESSION_MS / 1000);
   };
+
+  const launchedBy = (launch: unknown): number | null =>
+    ctx.config.telegram ? telegramUser(launch, ctx.config.telegram.botToken) : null;
 
   const setupCodeMatches = (given: unknown): boolean => {
     const { setupCode } = ctx.auth;
@@ -247,21 +255,42 @@ export function registerAuthRoutes(app: FastifyInstance, ctx: Context): void {
     return { ok: true };
   });
 
-  app.post<{ Body: { name?: unknown; password?: unknown; code?: unknown } }>('/api/login', async (request, reply) => {
+  app.post<{ Body: { name?: unknown; password?: unknown; code?: unknown; launch?: unknown } }>(
+    '/api/login',
+    async (request, reply) => {
+      if (!ctx.auth.claimed) return reply.code(409).send({ error: 'There is no account yet. Create it first.' });
+      if (lockedOut(request, reply)) return reply;
+      const { name, password, code, launch } = request.body ?? {};
+      const user = typeof name === 'string' ? findUser(ctx.db, name) : null;
+      const credentials = user?.credentials ?? null;
+      const passwordOk =
+        typeof password === 'string' && verifyPassword(password, credentials?.passwordHash ?? decoyHash());
+      const step = credentials && typeof code === 'string' ? matchTotp(credentials.totpSecret, code) : null;
+      if (!user || !credentials || !passwordOk || step === null || step <= credentials.totpStep) {
+        failed(request, 'failed sign-in');
+        return reply.code(401).send({ error: 'Wrong name, password or code' });
+      }
+      noteTotpStep(ctx.db, user.id, step);
+      const telegramId = launchedBy(launch);
+      if (telegramId !== null) linkTelegram(ctx.db, user.id, telegramId);
+      signIn(request, reply, user.id, launch !== undefined);
+      return { ok: true };
+    },
+  );
+
+  app.post<{ Body: { launch?: unknown } }>('/api/telegram/login', async (request, reply) => {
     if (!ctx.auth.claimed) return reply.code(409).send({ error: 'There is no account yet. Create it first.' });
-    if (lockedOut(request, reply)) return reply;
-    const { name, password, code } = request.body ?? {};
-    const user = typeof name === 'string' ? findUser(ctx.db, name) : null;
-    const credentials = user?.credentials ?? null;
-    const passwordOk =
-      typeof password === 'string' && verifyPassword(password, credentials?.passwordHash ?? decoyHash());
-    const step = credentials && typeof code === 'string' ? matchTotp(credentials.totpSecret, code) : null;
-    if (!user || !credentials || !passwordOk || step === null || step <= credentials.totpStep) {
-      failed(request, 'failed sign-in');
-      return reply.code(401).send({ error: 'Wrong name, password or code' });
+    const telegramId = launchedBy(request.body?.launch);
+    if (telegramId === null) {
+      return reply.code(401).send({ error: 'Telegram did not confirm who you are. Close this and open it again.' });
     }
-    noteTotpStep(ctx.db, user.id, step);
-    signIn(request, reply, user.id);
+    const userId = linkedUser(ctx.db, telegramId);
+    if (userId !== null) signIn(request, reply, userId, true);
+    return { linked: userId !== null };
+  });
+
+  app.delete('/api/telegram', async (request) => {
+    unlinkTelegram(ctx.db, request.userId);
     return { ok: true };
   });
 

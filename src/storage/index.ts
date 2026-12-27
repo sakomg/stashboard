@@ -10,3 +10,4 @@ export * from './users.ts';
 export * from './vault.ts';
 export * from './lots.ts';
 export * from './projects.ts';
+export * from './telegram.ts';
