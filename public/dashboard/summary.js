@@ -107,7 +107,6 @@ export function renderSummary() {
     periodFact('24 hours', 1, 'd1'),
     periodFact('7 days', 7, 'd7'),
     periodFact('30 days', 30, 'd30'),
-    periodFact('90 days', 90, 'd90'),
     h(
       'div',
       { class: 'stable' },

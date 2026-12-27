@@ -198,7 +198,6 @@ export async function runSignals(
         d1: read.d1,
         d7: priceChange(daily, 7),
         d30: priceChange(daily, 30),
-        d90: priceChange(daily, 90),
       });
       const known = Object.values(read.readings).filter((v) => v !== null).length;
       const heat = known >= read.minReadings ? heatScore(read.readings, config.heat) : null;
