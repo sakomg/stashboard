@@ -15,7 +15,7 @@ export interface Holding {
   readAt?: string | null;
 }
 
-export type LogoKind = 'token' | 'chain' | 'protocol' | 'exchange';
+export type LogoKind = 'token' | 'chain' | 'protocol' | 'exchange' | 'project';
 
 export interface LogoHint {
   kind: LogoKind;

@@ -1,4 +1,4 @@
-import { h, help } from '/common/ui.js';
+import { h, help, icon } from '/common/ui.js';
 import { api } from './api.js';
 import { CATEGORY_ORDER, OTHER_COLOR, PALETTE, colorOf } from './colors.js';
 import { hideTip, showBanner, showTip } from './feedback.js';
@@ -156,7 +156,7 @@ export function renderAllocation() {
   );
 }
 
-export let chart;
+let chart;
 let points = [];
 let marks = [];
 
@@ -172,6 +172,7 @@ export async function renderHistory() {
   ({ points, marks } = answer);
   const enough = points.length >= 2;
   $('history').hidden = !enough;
+  $('marks').hidden = !enough;
   $('history-mode').hidden = !enough;
   $('history-empty').hidden = enough;
   renderFlows(answer.period);
@@ -209,32 +210,105 @@ function renderFlows(sums) {
   );
 }
 
+const MARK_GAP = 24;
+const MARK_RAIL = 40;
+const LEGEND_ROW = 24;
+
+let legendHeight = 0;
+
+function measureLegend(names) {
+  const pen = document.createElement('canvas').getContext('2d');
+  pen.font = `12px ${CHART_FONT}`;
+  const room = $('history').clientWidth;
+  let rows = 1;
+  let used = 0;
+  for (const name of names) {
+    const width = pen.measureText(name).width + 32;
+    if (used > 0 && used + width > room) {
+      rows += 1;
+      used = 0;
+    }
+    used += width;
+  }
+  return rows * LEGEND_ROW + 6;
+}
+
+const heightOf = (mark, split) => {
+  if (!split) return mark.total;
+  const point = points.find((p) => p.time === mark.time);
+  return Object.values(point?.categories ?? {}).reduce((sum, v) => sum + Math.max(v, 0), 0);
+};
+const markAmount = (m) => `${m.approximate ? '≈ ' : ''}${money(Math.abs(m.amount))}`;
+const markText = (m) => `${m.amount > 0 ? 'Deposited' : 'Withdrawn'} ${markAmount(m)}`;
+
 function markSeries(token, split) {
-  const heightOf = (mark) => {
-    if (!split) return mark.total;
-    const point = points.find((p) => p.time === mark.time);
-    return Object.values(point?.categories ?? {}).reduce((sum, v) => sum + Math.max(v, 0), 0);
-  };
-  const kinds = [
-    ['Deposited', marks.filter((m) => m.amount > 0), 0],
-    ['Withdrawn', marks.filter((m) => m.amount < 0), 180],
-  ];
-  return kinds
-    .filter(([, list]) => list.length > 0)
-    .map(([name, list, symbolRotate]) => ({
+  return ['Deposited', 'Withdrawn'].flatMap((name, i) => {
+    const list = marks.filter((m) => m.amount > 0 === (i === 0));
+    if (list.length === 0) return [];
+    return {
       name,
       type: 'scatter',
-      symbol: 'triangle',
-      symbolRotate,
-      symbolSize: 13,
+      symbol: 'circle',
+      symbolSize: 9,
       z: 5,
-      itemStyle: { color: token('--bone'), borderColor: token('--ink'), borderWidth: 2 },
+      itemStyle: { color: token('--ink'), borderColor: token('--bone'), borderWidth: 2 },
       emphasis: { disabled: true },
-      tooltip: {
-        valueFormatter: (_, i) => `${list[i].approximate ? '≈ ' : ''}${money(Math.abs(list[i].amount))}`,
-      },
-      data: list.map((m) => [m.time, heightOf(m)]),
-    }));
+      tooltip: { valueFormatter: (_, index) => markAmount(list[index]) },
+      data: list.map((m) => [m.time, heightOf(m, split)]),
+    };
+  });
+}
+
+function placeMarks() {
+  const box = $('marks');
+  if (!chart || marks.length === 0) return box.replaceChildren();
+  const split = state.historyMode === 'category';
+  const top = legendHeight;
+  const groups = [];
+  for (const mark of marks) {
+    const [x, y] = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [
+      Date.parse(mark.time),
+      heightOf(mark, split),
+    ]);
+    const last = groups.at(-1);
+    if (last && x - last.x < MARK_GAP) last.list.push({ mark, x, y });
+    else groups.push({ x, list: [{ mark, x, y }] });
+  }
+  box.replaceChildren(
+    ...groups.map(({ list }) => {
+      const x = (list[0].x + list.at(-1).x) / 2;
+      const ins = list.some(({ mark }) => mark.amount > 0);
+      const outs = list.some(({ mark }) => mark.amount < 0);
+      const name = ins && outs ? 'arrow-right-left' : ins ? 'arrow-down-left' : 'arrow-up-right';
+      const lines = list.map(({ mark }) => [exactTime(mark.time), markText(mark)]);
+      const show = (e) => {
+        const at = e.currentTarget.getBoundingClientRect();
+        const text = lines.length === 1 ? lines[0][1] : lines.map(([time, what]) => h('div', {}, `${time}: ${what}`));
+        showTip({ clientX: at.right - 8, clientY: at.bottom - 12 }, lines.length === 1 ? lines[0][0] : null, text);
+      };
+      return h(
+        'li',
+        {},
+        ...list.map((m) =>
+          h('i', { style: { left: `${m.x}px`, top: `${top + 22}px`, height: `${Math.max(0, m.y - top - 27)}px` } }),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            style: { left: `${x}px`, top: `${top}px` },
+            'aria-label': lines.map((line) => line.join(': ')).join(', '),
+            onmouseenter: show,
+            onmouseleave: hideTip,
+            onfocus: show,
+            onblur: hideTip,
+            onclick: show,
+          },
+          icon(name),
+        ),
+      );
+    }),
+  );
 }
 
 function categorySeries(token) {
@@ -297,6 +371,7 @@ function drawHistory() {
   const token = (name) => css.getPropertyValue(name).trim();
   const split = state.historyMode === 'category';
   const lines = split ? categorySeries(token) : totalSeries(token);
+  legendHeight = split ? measureLegend(lines.map((s) => s.name)) : 0;
   const label = { color: token('--slate'), fontFamily: CHART_FONT, fontSize: 12 };
 
   chart ??= echarts.init($('history'), null, { renderer: 'svg' });
@@ -304,7 +379,13 @@ function drawHistory() {
     {
       animation: false,
       textStyle: { fontFamily: CHART_FONT, color: token('--slate') },
-      grid: { left: 10, right: 8, top: split ? 52 : 16, bottom: 0, containLabel: true },
+      grid: {
+        left: 10,
+        right: 8,
+        top: legendHeight + (marks.length > 0 ? MARK_RAIL : 16),
+        bottom: 0,
+        containLabel: true,
+      },
       legend: {
         show: split,
         data: lines.map((s) => s.name),
@@ -345,7 +426,12 @@ function drawHistory() {
     },
     true,
   );
-  chart.resize();
+  resizeHistory();
 }
 
-window.addEventListener('resize', () => chart?.resize());
+export function resizeHistory() {
+  chart?.resize();
+  placeMarks();
+}
+
+window.addEventListener('resize', () => (chart && state.historyMode === 'category' ? drawHistory() : resizeHistory()));

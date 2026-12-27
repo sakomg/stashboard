@@ -9,7 +9,7 @@ import { openDb, saveReport } from '../../src/storage/index.ts';
 
 const MINUTE = 60_000;
 const START = Date.parse('2026-12-27T12:00:00Z');
-const BOT = { id: 'bot', name: 'Bot', url: 'https://bot.example', token: 'a'.repeat(32), share: 1 };
+const BOT = { id: 'bot', name: 'Bot', url: 'https://bot.example', logo: null, token: 'a'.repeat(32), share: 1 };
 
 function setup() {
   const db = openDb(mkdtempSync(join(tmpdir(), 'stashboard-test-')));
@@ -89,7 +89,7 @@ test('a project that never reported waits without an alarm', async () => {
   await watch(60);
   assert.deepEqual(sent, []);
   assert.deepEqual(projectsView(db, [BOT]), [
-    { id: 'bot', name: 'Bot', url: BOT.url, status: 'waiting', receivedAt: null, report: null },
+    { id: 'bot', name: 'Bot', url: BOT.url, logo: null, status: 'waiting', receivedAt: null, report: null },
   ]);
 });
 

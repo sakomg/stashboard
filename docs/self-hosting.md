@@ -166,6 +166,9 @@ holds no key that reaches them. Add them to `config.json`, with a token of your 
 "telegram": { "botToken": "…", "chatId": "…" }
 ```
 
+The tab shows the icon of the site at `url`. If the site has none, or the server cannot open it, name an image with
+`"logo": "https://…"`. Without either, the first letters of the name stand in.
+
 If you run a project with partners, add your part of it as `"share": 0.5`: the tab then counts that part of the
 project's `own` figures as yours.
 

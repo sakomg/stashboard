@@ -151,7 +151,10 @@
 
           <section class="history" id="history-section" aria-labelledby="history-title">
             <h2 class="sr-only" id="history-title">History</h2>
-            <div class="chart" id="history"><span class="skeleton sk-chart" aria-hidden="true"></span></div>
+            <div class="chart-box">
+              <div class="chart" id="history"><span class="skeleton sk-chart" aria-hidden="true"></span></div>
+              <ul class="marks" id="marks" aria-label="Deposits and withdrawals"></ul>
+            </div>
             <p class="empty" id="history-empty" hidden></p>
             <div class="history-controls">
               <div class="segmented" id="period" role="group" aria-label="History period"></div>
@@ -273,6 +276,25 @@
         </div>
       </div>
     </main>
+
+    <footer class="foot">
+      <p>
+        Data from
+        <a href="https://zerion.io" target="_blank" rel="noopener noreferrer">Zerion</a>,
+        <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a>,
+        <a href="https://www.binance.com" target="_blank" rel="noopener noreferrer">Binance</a> and
+        <a href="https://alternative.me/crypto/" target="_blank" rel="noopener noreferrer">alternative.me</a>
+      </p>
+      <nav aria-label="About Stashboard">
+        <a href="https://github.com/sakomg/stashboard/blob/main/docs/guide.md" target="_blank" rel="noopener noreferrer"
+          >User guide</a
+        >
+        <a href="https://github.com/sakomg/stashboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"
+          >What’s new</a
+        >
+        <a href="https://github.com/sakomg/stashboard" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+    </footer>
 
     <dialog class="dialog" id="add-dialog" aria-labelledby="add-title">
       <form id="add-form" autocomplete="off" novalidate>

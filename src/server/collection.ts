@@ -2,6 +2,7 @@ import type { FastifyBaseLogger } from 'fastify';
 import { fetchMissingCategories, loadLearned } from '../services/categories.ts';
 import { planUpdates, signalsDue, type UpdatePlan } from '../domain/updates.ts';
 import { runCollection, updateGate, type ProgressEvent, type UpdateGate } from '../services/collector.ts';
+import { fetchProjectLogos } from '../services/project-logos.ts';
 import { fetchMissingLogos, noteLogos } from '../services/logos.ts';
 import { notifyPeople, pushSubject, type NotifyOptions } from '../services/notify.ts';
 import { refreshPriceHistories, runSignals } from '../services/signals.ts';
@@ -144,6 +145,7 @@ export function createCollection(ctx: Context, log: FastifyBaseLogger): Collecti
 
   const refreshLogos = async (): Promise<void> => {
     try {
+      if (!ctx.demo) await fetchProjectLogos(db, config.projects);
       const chainsAt = Number(getSetting(db, 'zerion_chains_at') ?? 0);
       if (config.zerion.apiKey && Date.now() - chainsAt > 7 * 24 * 60 * 60_000) {
         noteLogos(db, await fetchChains(config.zerion.apiKey));

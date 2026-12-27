@@ -6,6 +6,7 @@ import { ADMIN_ID, addWallet, openDb, saveReport, saveSignals, type Account } fr
 import { heatScore, type Readings } from '../domain/heat.ts';
 import type { HoldingType } from '../domain/types.ts';
 import { seal, vaultKey } from '../storage/vault.ts';
+import { storeLogo } from '../services/logos.ts';
 import { seedDemoLots } from './demo-lots.ts';
 
 process.env.DATA_DIR ??= 'data-demo';
@@ -28,6 +29,19 @@ if (!process.env.CONFIG_PATH) {
   writeFileSync(process.env.CONFIG_PATH, JSON.stringify({ ...example, projects }));
 }
 const config = loadConfig();
+const DEMO_ICONS = [
+  'M10 42h9V26h-9zm17 12h9V14h-9zm17-8h9V22h-9z',
+  'M14 14h15v15H14zm21 0h15v15H35zM14 35h15v15H14zm21 0h15v15H35z',
+];
+config.projects.forEach(({ id, url }, i) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="${['#2f9f83', '#4f8fd0'][i % 2]}" d="M0 0h64v64H0z"/><path fill="#fff" d="${DEMO_ICONS[i % 2]}"/></svg>`;
+  storeLogo(
+    db,
+    { kind: 'project', key: id, name: url, url: null },
+    { bytes: Buffer.from(svg), type: 'image/svg+xml' },
+    Date.now(),
+  );
+});
 
 let seed = 20_261_115;
 const random = (): number => {

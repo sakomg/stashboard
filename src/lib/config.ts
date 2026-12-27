@@ -5,6 +5,7 @@ export interface Project {
   id: string;
   name: string;
   url: string;
+  logo: string | null;
   token: string;
   share: number;
 }
@@ -69,13 +70,23 @@ function projectList(raw: unknown): Project[] {
     if (typeof share !== 'number' || !(share > 0 && share <= 1)) {
       throw new Error(`config: projects[${i}].share must be above 0 and at most 1`);
     }
-    const project = { id: str(src.id), name: str(src.name), url: str(src.url), token: str(src.token), share };
+    const project = {
+      id: str(src.id),
+      name: str(src.name),
+      url: str(src.url),
+      logo: str(src.logo) || null,
+      token: str(src.token),
+      share,
+    };
     const path = `projects[${i}]`;
     if (!/^[a-z0-9-]{1,32}$/.test(project.id)) {
       throw new Error(`config: ${path}.id must be 1 to 32 lower-case letters, digits or dashes`);
     }
     if (!project.name) throw new Error(`config: ${path}.name is missing`);
     if (!/^https?:\/\//.test(project.url)) throw new Error(`config: ${path}.url must start with https://`);
+    if (project.logo && !/^https?:\/\//.test(project.logo)) {
+      throw new Error(`config: ${path}.logo must start with https://`);
+    }
     if (project.token.length < TOKEN_LENGTH) {
       throw new Error(`config: ${path}.token must have at least ${TOKEN_LENGTH} characters`);
     }

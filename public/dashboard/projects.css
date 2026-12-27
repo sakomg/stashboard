@@ -15,9 +15,22 @@
 }
 
 .projects-table a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 600;
   color: var(--bone);
   text-decoration: none;
+}
+
+.projects-table .logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.projects-table .left .project-note {
+  margin-left: 38px;
 }
 
 .projects-table a:hover {
@@ -51,6 +64,20 @@
 }
 
 @media (max-width: 640px) {
+  .projects-table .logo {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+  }
+
+  .projects-table a {
+    gap: 8px;
+  }
+
+  .projects-table .left .project-note {
+    margin-left: 0;
+  }
+
   .projects-table th,
   .projects-table td {
     padding-inline: 6px;
