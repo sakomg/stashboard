@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { ProjectReport, ReportedProject, Trouble } from '../domain/projects.ts';
+import { parseReport, type ProjectReport, type ReportedProject, type Trouble } from '../domain/projects.ts';
 
 interface Row {
   received_at: string;
@@ -27,7 +27,7 @@ export function reportOf(db: DatabaseSync, id: string): (ReportedProject & { ale
   if (!row) return null;
   return {
     receivedAt: row.received_at,
-    report: JSON.parse(row.report) as ProjectReport,
+    report: parseReport(JSON.parse(row.report)),
     problemSince: row.problem_since,
     alerted: row.alerted ? (JSON.parse(row.alerted) as Trouble) : null,
   };

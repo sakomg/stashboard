@@ -8,6 +8,7 @@ export interface ProjectReport {
   lastTradeAt: string | null;
   day: Split;
   month: Split;
+  quarter: Split;
   capital: Split;
 }
 
@@ -17,7 +18,13 @@ export function ownedBy(share: number, report: ProjectReport): ProjectReport {
     const joint = own ?? total;
     return { total, own: joint === null ? null : joint * share };
   };
-  return { ...report, day: part(report.day), month: part(report.month), capital: part(report.capital) };
+  return {
+    ...report,
+    day: part(report.day),
+    month: part(report.month),
+    quarter: part(report.quarter),
+    capital: part(report.capital),
+  };
 }
 
 export interface ReportedProject {
@@ -48,7 +55,7 @@ function amount(v: unknown): number | null {
 function split(v: unknown): Split {
   if (v === null || v === undefined) return { total: null, own: null };
   const src = record(v);
-  if (!src) throw new Error('day, month and capital must be objects with total and own');
+  if (!src) throw new Error('day, month, quarter and capital must be objects with total and own');
   return { total: amount(src.total), own: amount(src.own) };
 }
 
@@ -71,6 +78,7 @@ export function parseReport(body: unknown): ProjectReport {
     lastTradeAt: moment(src.lastTradeAt),
     day: split(src.day),
     month: split(src.month),
+    quarter: split(src.quarter),
     capital: split(src.capital),
   };
 }

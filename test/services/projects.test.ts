@@ -99,3 +99,13 @@ test('the view counts only the share of a project run with partners', () => {
   assert.deepEqual(projectsView(db, [{ ...BOT, share: 0.5 }])[0]?.report?.capital, { total: 100, own: 20 });
   assert.deepEqual(projectsView(db, [BOT])[0]?.report?.capital, { total: 100, own: 40 });
 });
+
+test('a report stored before a figure existed reads that figure as empty', () => {
+  const { db } = setup();
+  saveReport(db, 'bot', parseReport({ month: { total: 50, own: 20 } }));
+  const old = { problem: null, lastTradeAt: null, day: { total: 5, own: 2 }, month: { total: 50, own: 20 } };
+  db.prepare('UPDATE project_reports SET report = ? WHERE id = ?').run(JSON.stringify(old), 'bot');
+  const [view] = projectsView(db, [{ ...BOT, share: 0.5 }]);
+  assert.deepEqual(view?.report?.month, { total: 50, own: 10 });
+  assert.deepEqual(view?.report?.quarter, { total: null, own: null });
+});
