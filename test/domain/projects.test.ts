@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseReport, recoveredMessage, statusOf, troubleMessage, troubleOf } from '../../src/domain/projects.ts';
+import {
+  ownedBy,
+  parseReport,
+  recoveredMessage,
+  statusOf,
+  troubleMessage,
+  troubleOf,
+} from '../../src/domain/projects.ts';
 
 const MINUTE = 60_000;
 const NOW = Date.parse('2026-12-27T12:00:00Z');
@@ -53,4 +60,13 @@ test('messages say what happened, for how long, and when it last traded', () => 
     recoveredMessage('Bot', { ...silent, since: ago(75) }, NOW),
     '🟢 Bot is working again after 1 h 15 min.',
   );
+});
+
+test('a share takes its part of own, or of the whole without a split', () => {
+  const report = parseReport({ day: { total: 10, own: 6 }, month: { total: -8 } });
+  assert.equal(ownedBy(1, report), report);
+  const half = ownedBy(0.5, report);
+  assert.deepEqual(half.day, { total: 10, own: 3 });
+  assert.deepEqual(half.month, { total: -8, own: -4 });
+  assert.deepEqual(half.capital, { total: null, own: null });
 });

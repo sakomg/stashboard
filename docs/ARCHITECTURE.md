@@ -757,7 +757,9 @@ token. Reports are pushed rather than pulled so that taking over Stashboard give
   long. An alert is noted after Telegram took it, so a failed one is tried again, and a project is called back only on a
   fresh report without a problem.
 - **Figures.** `own` is the admin's share and `total` the whole project, with clients. The page shows `own` first and
-  `total` under it when they differ, and falls back to `total` when a project has no split.
+  `total` under it when they differ, and falls back to `total` when a project has no split. A project run with partners
+  has a `share` in `config.json`: `ownedBy` takes that part of `own` (or of `total` without a split) when the page reads
+  it, so the stored report stays as it came and a changed share needs no change in the project.
 
 ## Security
 

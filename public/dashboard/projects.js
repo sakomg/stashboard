@@ -87,7 +87,7 @@ function renderProjects() {
     h(
       'p',
       { class: 'muted' },
-      'The large figures are your own share. “Of” is the whole project, clients included. Profit is realized only.',
+      'The large figures are your own share. “Of” is the whole project, partners and clients included. Profit is realized only.',
     ),
   );
 }

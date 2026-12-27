@@ -62,9 +62,12 @@ test('friends and strangers do not see projects', async () => {
   assert.equal((await app.inject({ url: '/api/projects' })).statusCode, 401);
 });
 
-test('the config refuses short tokens, repeated ids and half a Telegram chat', () => {
+test('the config refuses short tokens, repeated ids, a wrong share and half a Telegram chat', () => {
   assert.throws(() => configWith({ projects: [{ ...BOT, token: 'short' }] }), /token/);
   assert.throws(() => configWith({ projects: [BOT, BOT] }), /share an id/);
+  assert.equal(configWith({ projects: [BOT] }).projects[0]?.share, 1);
+  assert.equal(configWith({ projects: [{ ...BOT, share: 0.5 }] }).projects[0]?.share, 0.5);
+  for (const share of [0, 1.5, '0.5']) assert.throws(() => configWith({ projects: [{ ...BOT, share }] }), /share must/);
   assert.throws(() => configWith({ telegram: { botToken: 'x' } }), /chatId/);
   assert.deepEqual(configWith({ telegram: { botToken: 'x', chatId: 42 } }).telegram, { botToken: 'x', chatId: '42' });
 });

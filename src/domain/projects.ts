@@ -11,6 +11,15 @@ export interface ProjectReport {
   capital: Split;
 }
 
+export function ownedBy(share: number, report: ProjectReport): ProjectReport {
+  if (share === 1) return report;
+  const part = ({ total, own }: Split): Split => {
+    const joint = own ?? total;
+    return { total, own: joint === null ? null : joint * share };
+  };
+  return { ...report, day: part(report.day), month: part(report.month), capital: part(report.capital) };
+}
+
 export interface ReportedProject {
   report: ProjectReport;
   receivedAt: string;

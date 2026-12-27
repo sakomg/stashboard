@@ -166,6 +166,9 @@ holds no key that reaches them. Add them to `config.json`, with a token of your 
 "telegram": { "botToken": "…", "chatId": "…" }
 ```
 
+If you run a project with partners, add your part of it as `"share": 0.5`: the tab then counts that part of the
+project's `own` figures as yours.
+
 The project then sends a report once a minute. Everything in it is optional, and amounts are in dollars:
 
 ```sh

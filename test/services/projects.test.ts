@@ -9,7 +9,7 @@ import { openDb, saveReport } from '../../src/storage/index.ts';
 
 const MINUTE = 60_000;
 const START = Date.parse('2026-12-27T12:00:00Z');
-const BOT = { id: 'bot', name: 'Bot', url: 'https://bot.example', token: 'a'.repeat(32) };
+const BOT = { id: 'bot', name: 'Bot', url: 'https://bot.example', token: 'a'.repeat(32), share: 1 };
 
 function setup() {
   const db = openDb(mkdtempSync(join(tmpdir(), 'stashboard-test-')));
@@ -91,4 +91,11 @@ test('a project that never reported waits without an alarm', async () => {
   assert.deepEqual(projectsView(db, [BOT]), [
     { id: 'bot', name: 'Bot', url: BOT.url, status: 'waiting', receivedAt: null, report: null },
   ]);
+});
+
+test('the view counts only the share of a project run with partners', () => {
+  const { db } = setup();
+  saveReport(db, 'bot', parseReport({ capital: { total: 100, own: 40 } }));
+  assert.deepEqual(projectsView(db, [{ ...BOT, share: 0.5 }])[0]?.report?.capital, { total: 100, own: 20 });
+  assert.deepEqual(projectsView(db, [BOT])[0]?.report?.capital, { total: 100, own: 40 });
 });
