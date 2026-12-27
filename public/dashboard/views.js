@@ -15,6 +15,16 @@ const VIEWS = Object.keys(TITLES);
 const allTabs = () => [...document.querySelectorAll('[role="tab"]')];
 const tabs = () => allTabs().filter((tab) => !tab.hidden);
 
+function placeLens() {
+  const shown = tabs();
+  const { style } = $('views').firstElementChild;
+  style.setProperty('--tabs', shown.length);
+  style.setProperty(
+    '--at',
+    shown.findIndex((tab) => tab.dataset.view === state.view),
+  );
+}
+
 function showView(id, focus = false) {
   for (const open of document.querySelectorAll('.popover:popover-open')) open.hidePopover();
   state.view = VIEWS.includes(id) ? id : 'overview';
@@ -25,6 +35,7 @@ function showView(id, focus = false) {
     if (on && focus) tab.focus();
   }
   document.body.dataset.view = state.view;
+  placeLens();
   $('page-title').textContent = TITLES[state.view];
   for (const view of VIEWS) $(`view-${view}`).hidden = view !== state.view;
   if (state.view === 'overview') resizeHistory();
@@ -52,6 +63,7 @@ export function renderCounts() {
   $('tab-board').hidden = !board?.others;
   $('tab-projects').hidden = Boolean(viewing) || !data.projects;
   if (tabs().every((tab) => tab.dataset.view !== state.view)) showView('overview');
+  placeLens();
 }
 
 const REMEMBERED = 'stashboard.view';
