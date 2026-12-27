@@ -10,7 +10,7 @@ import { api } from './api.js';
 import { renderBoard } from './board.js';
 import { renderDefi } from './defi.js';
 import { renderAddLogos } from './dialogs.js';
-import { showBanner, showInfo } from './feedback.js';
+import { showBanner, showDone, showInfo } from './feedback.js';
 import { renderAllocation, renderHistory } from './overview.js';
 import { forgetDevice } from './notifications.js';
 import { loadProjects } from './projects.js';
@@ -130,16 +130,21 @@ async function update() {
   if (state.data) renderUpdating();
   watchProgress();
   let failure = null;
+  let refused = false;
   try {
     await api('/api/collect', { method: 'POST', body: '{}' });
   } catch (err) {
-    if (err.status !== 429) failure = err;
+    refused = err.status === 429;
+    if (!refused) failure = err;
   }
   state.updating = false;
   state.progress = null;
   await load();
   if (failure) showBanner(failure);
-  else setTimeout(load, 20000);
+  else {
+    if (!refused && !state.data?.sources.some((s) => s.stale)) showDone('Balances updated');
+    setTimeout(load, 20000);
+  }
 }
 
 $('collect').addEventListener('click', update);

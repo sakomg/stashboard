@@ -62,7 +62,7 @@ function topicsNow(db: DatabaseSync, userId: number, options: NotifyOptions): To
     topics.push({
       topic: `${zone}:${a.key}`,
       since: signal.since,
-      heat: { zone, key: a.key, score: signal.score, share: a.share },
+      heat: { zone, key: a.key, score: signal.score, share: a.heldShare },
     });
   }
   for (const s of view.sources) {

@@ -1,7 +1,7 @@
 import { h, icon, iconButton } from '/common/ui.js';
 import { api } from './api.js';
 import { setOnBoard } from './board.js';
-import { showBanner } from './feedback.js';
+import { showBanner, showDone } from './feedback.js';
 import { $, actions, state } from './state.js';
 
 async function setHideAmounts(hide) {
@@ -73,11 +73,10 @@ async function renderShareLinks() {
         h(
           'span',
           { class: 'actions' },
-          iconButton('copy', `Copy the link to ${link.title}`, async (event) => {
-            const button = event.currentTarget;
+          iconButton('copy', `Copy the link to ${link.title}`, async () => {
             try {
               await navigator.clipboard.writeText(shareUrl(link.token));
-              button.title = 'Copied';
+              showDone('Link copied');
             } catch {
               window.open(shareUrl(link.token), '_blank', 'noopener');
             }
@@ -97,6 +96,7 @@ async function renderShareLinks() {
           iconButton('trash-2', `Turn off the link to ${link.title}`, async () => {
             try {
               await api(`/api/shares/${link.token}`, { method: 'DELETE' });
+              showDone('Link turned off');
             } catch (err) {
               showBanner(err);
             }

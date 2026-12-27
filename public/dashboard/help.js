@@ -83,6 +83,10 @@ export const HELP = {
     text: 'What you paid on average for the coins you hold now, from your trades and transfers on EVM, Solana, TON and Hedera wallets and Bybit. Select it to see every record, leave one out, set a price, or add a record by hand. Until every coin has a priced record, the share covered is shown next to it. A value marked ≈ is estimated from balance history instead.',
     source: SOURCES.averageCost,
   },
+  heldShare: {
+    title: 'Share',
+    text: 'The part of everything you hold, before loans are subtracted, so the zones and what is not scored add up to 100%. Positions shows shares of the net worth, which are larger when something is borrowed.',
+  },
   heat: {
     title: 'Heat',
     text: "Stashboard's own score from 0 (cold) to 100 (overheated). It blends RSI, funding, the price against its 200-day average and open interest. It describes market conditions and is not advice.",

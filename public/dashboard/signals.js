@@ -1,5 +1,5 @@
 import { h, help } from '/common/ui.js';
-import { ago, dash, fixed, percent, signedPercent } from './format.js';
+import { ago, dash, fixed, percent, signedPercent, wholePercents } from './format.js';
 import { ZONES, heatBadge } from './heat.js';
 import { HELP } from './help.js';
 import { logo } from './logos.js';
@@ -32,7 +32,9 @@ export function renderSignals() {
   const { assets, heat } = state.data;
   const scored = assets.filter((a) => a.signal && Math.abs(a.value) >= DUST_USD);
   const inZone = (zone) => scored.filter((a) => a.signal.zone === zone);
-  const shareOf = (list) => list.reduce((s, a) => s + Math.max(0, a.share), 0);
+  const shareOf = (list) => list.reduce((s, a) => s + a.heldShare, 0);
+  const unscored = assets.filter((a) => a.heldShare > 0 && !scored.includes(a));
+  const shares = wholePercents([...ZONE_ORDER.map((zone) => shareOf(inZone(zone))), shareOf(unscored)]);
   const newest = scored.reduce((max, a) => (a.signal.time > max ? a.signal.time : max), '');
   const { weights, zones } = heat;
   const total = Object.values(weights).reduce((s, w) => s + w, 0) || 1;
@@ -51,11 +53,14 @@ export function renderSignals() {
       scored.length
         ? h('span', { class: 'muted' }, `Heat updated ${ago(newest)}`)
         : h('p', {}, 'Signals appear a few minutes after the first update.'),
+      scored.length > 0 &&
+        unscored.length > 0 &&
+        h('span', { class: 'muted' }, 'Not scored ', h('b', { class: 'num' }, shares.at(-1)), help(HELP.heldShare)),
     ),
     h(
       'div',
       { class: 'heat-scale', role: 'group', 'aria-label': 'Show assets by zone' },
-      ZONE_ORDER.map((zone) => {
+      ZONE_ORDER.map((zone, i) => {
         const [from, to] = ranges[zone];
         const list = inZone(zone);
         return h(
@@ -77,7 +82,7 @@ export function renderSignals() {
           h(
             'span',
             { class: 'stat' },
-            h('b', { class: 'num' }, list.length ? percent(shareOf(list)) : '—'),
+            h('b', { class: 'num' }, list.length ? shares[i] : '—'),
             h('small', {}, list.length ? `${list.length} ${list.length === 1 ? 'asset' : 'assets'}` : 'none'),
           ),
         );
@@ -104,7 +109,7 @@ export function renderSignals() {
   );
 
   const rows = (state.signalZone ? inZone(state.signalZone) : scored).sort(
-    (a, b) => b.signal.score - a.signal.score || b.share - a.share,
+    (a, b) => b.signal.score - a.signal.score || b.heldShare - a.heldShare,
   );
   const table = $('signal-table');
   table.tHead.replaceChildren(
@@ -112,7 +117,7 @@ export function renderSignals() {
       'tr',
       {},
       h('th', { scope: 'col' }, 'Asset'),
-      h('th', { scope: 'col', class: 'optional' }, 'Share'),
+      h('th', { scope: 'col', class: 'optional' }, 'Share', help(HELP.heldShare)),
       h('th', { scope: 'col' }, 'Heat', help(HELP.heat)),
       SIGNAL_COLUMNS.map(([name, label, , cls]) =>
         h('th', { scope: 'col', class: cls }, label, READING_HELP[name] && help(READING_HELP[name])),
@@ -126,7 +131,7 @@ export function renderSignals() {
         'tr',
         {},
         h('td', {}, h('span', { class: 'name' }, logo('token', a.key), h('b', {}, a.key))),
-        h('td', { class: 'num optional' }, percent(a.share)),
+        h('td', { class: 'num optional' }, percent(a.heldShare)),
         h('td', {}, heatBadge(a.signal)),
         SIGNAL_COLUMNS.map(([name, , format, cls]) => {
           const c = reading.get(name);

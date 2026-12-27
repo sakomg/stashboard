@@ -182,6 +182,61 @@ body:not([data-view='accounts']) #add-account {
   font-variant-numeric: tabular-nums;
 }
 
+.facts .fact-money {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--slate);
+}
+
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.side .side-head h2 {
+  margin: 0;
+}
+
+.health {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--slate);
+}
+
+.health .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.health.good .icon {
+  color: var(--up);
+}
+
+.health.warn {
+  color: var(--amber);
+}
+
+.positions tfoot th,
+.positions tfoot td {
+  border-bottom: 0;
+}
+
+.positions tfoot .muted th,
+.positions tfoot .muted td {
+  padding-bottom: 0;
+}
+
+.positions tfoot .total :is(th, td) {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bone);
+}
+
 .facts .approx {
   margin-right: 3px;
   color: var(--slate);
@@ -788,6 +843,15 @@ tr[aria-expanded='true'] .chevron {
   border-top: 1px solid var(--line);
 }
 
+.wallets .total {
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+.wallets .total .num {
+  grid-column: 4;
+}
+
 .wallets .label {
   font-weight: 600;
 }
@@ -1005,6 +1069,11 @@ tr[aria-expanded='true'] .chevron {
 .guide-head p {
   max-width: 70ch;
   font: 500 16px/1.4 var(--display);
+}
+
+.guide-head b {
+  font-weight: 600;
+  color: var(--bone);
 }
 
 .heat-scale {
@@ -1536,6 +1605,18 @@ body[data-viewing] .more-chip {
 
   .facts dd {
     font-size: 17px;
+  }
+
+  .facts .fact-money {
+    font-size: 12.5px;
+  }
+
+  .wallets .total .num {
+    grid-column: 2 / -1;
+  }
+
+  .toast {
+    bottom: calc(80px + env(safe-area-inset-bottom));
   }
 
   .chart {

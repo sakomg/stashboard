@@ -2,6 +2,7 @@ import { checkFilled, checkLength } from '/common/checks.js';
 import { h, iconButton } from '/common/ui.js';
 import { api } from './api.js';
 import { openRemove, openReplaceKey } from './dialogs.js';
+import { showDone } from './feedback.js';
 import { ago, money } from './format.js';
 import { KINDS, isExchange, kindLogo } from './logos.js';
 import { $, actions, state } from './state.js';
@@ -15,8 +16,9 @@ function accountStatus(s) {
 }
 
 export function renderAccounts() {
+  const { sources, netWorth } = state.data;
   $('wallets').replaceChildren(
-    ...state.data.sources.map((w) => {
+    ...sources.map((w) => {
       const exchange = isExchange(w.kind);
       const [tone, status] = accountStatus(w);
       const details = h(
@@ -68,6 +70,7 @@ export function renderAccounts() {
           await api(`/api/accounts/${w.id}`, { method: 'PATCH', body: JSON.stringify({ label: input.value }) });
           state.renaming = null;
           await actions.load();
+          showDone('Name saved');
         } catch (err) {
           error.textContent = err.message;
           error.hidden = false;
@@ -90,6 +93,9 @@ export function renderAccounts() {
         error,
       );
     }),
+    ...(sources.length > 1
+      ? [h('li', { class: 'total' }, h('span', {}, 'Total'), h('span', { class: 'num' }, money(netWorth)))]
+      : []),
   );
   const input = $('wallets').querySelector('input');
   if (input) {

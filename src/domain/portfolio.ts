@@ -6,6 +6,7 @@ interface AssetRow extends Asset {
   price: number | null;
   value: number;
   share: number;
+  heldShare: number;
 }
 
 interface Portfolio {
@@ -22,7 +23,7 @@ export function buildPortfolio(states: { holdings: PricedHolding[] }[], resolve:
     for (const h of holdings) {
       const asset = resolve(h.symbol);
       let row = rows.get(asset.key);
-      if (!row) rows.set(asset.key, (row = { ...asset, quantity: 0, price: null, value: 0, share: 0 }));
+      if (!row) rows.set(asset.key, (row = { ...asset, quantity: 0, price: null, value: 0, share: 0, heldShare: 0 }));
       row.quantity += h.quantity;
       row.value += h.value;
       if (h.symbol === asset.key && h.price !== null) row.price = h.price;
@@ -30,15 +31,21 @@ export function buildPortfolio(states: { holdings: PricedHolding[] }[], resolve:
     }
   }
   const assets = [...rows.values()].sort((a, b) => b.value - a.value);
+  const held = assets.reduce((sum, row) => sum + Math.max(0, row.value), 0);
   for (const row of assets) {
     row.price ??= row.quantity !== 0 ? row.value / row.quantity : null;
     row.share = netWorth !== 0 ? row.value / netWorth : 0;
+    row.heldShare = held > 0 ? Math.max(0, row.value) / held : 0;
   }
   return { netWorth, assets };
 }
 
-interface Estimate {
+interface Change {
   change: number;
+  amount: number;
+}
+
+interface Estimate extends Change {
   coverage: number;
 }
 
@@ -49,7 +56,7 @@ interface AccountChange {
   then: number | null;
 }
 
-export function historyChange(accounts: AccountChange[]): number | null {
+export function historyChange(accounts: AccountChange[]): Change | null {
   let now = 0;
   let then = 0;
   let covered = 0;
@@ -62,7 +69,7 @@ export function historyChange(accounts: AccountChange[]): number | null {
     then += a.then;
   }
   if (then === 0 || (total > 0 && covered / total < MIN_COVERAGE)) return null;
-  return now / then - 1;
+  return { change: now / then - 1, amount: now - then };
 }
 
 interface AccountHistory {
@@ -101,7 +108,7 @@ export function estimateChange(
     then += a.value / (1 + change);
   }
   if (total === 0 || covered / total < MIN_COVERAGE || then <= 0) return null;
-  return { change: now / then - 1, coverage: covered / total };
+  return { change: now / then - 1, amount: now - then, coverage: covered / total };
 }
 
 interface EntryPoint {

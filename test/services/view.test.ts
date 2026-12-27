@@ -179,7 +179,7 @@ test('a wallet added since does not count as growth, and history covers the port
 
   const view = portfolioView(db, ADMIN_ID, resolve, now);
   assert.equal(view.netWorth, 3200);
-  assert.ok(Math.abs(view.changes.d1! - 0.1) < 1e-12);
+  assert.ok(Math.abs(view.changes.d1!.change - 0.1) < 1e-12);
   assert.equal(view.historySince, at(48));
 
   const bigger = addWallet(db, ADMIN_ID, '0x2F62F2B4c5fcd7570a709DeC05D68EA19c82A9ec');

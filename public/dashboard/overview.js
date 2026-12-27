@@ -2,7 +2,7 @@ import { h } from '/common/ui.js';
 import { api } from './api.js';
 import { CATEGORY_ORDER, OTHER_COLOR, PALETTE, colorOf } from './colors.js';
 import { hideTip, showBanner, showTip } from './feedback.js';
-import { inTime, money, percent, usdRound } from './format.js';
+import { exactTime, inTime, money, percent, usdRound } from './format.js';
 import { chainLogoSpec, chainName, isExchange, kindLogoSpec, logo } from './logos.js';
 import { $, apiBase, state } from './state.js';
 
@@ -188,9 +188,6 @@ export async function renderHistory() {
   drawHistory();
 }
 
-const pointTime = (time) =>
-  new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-
 function categorySeries(token) {
   const peak = Math.max(...points.map((p) => p.total), 0);
   const present = new Set(
@@ -283,7 +280,7 @@ function drawHistory() {
         axisLine: { show: false },
         axisTick: { show: false },
         axisLabel: { ...label, hideOverlap: true },
-        axisPointer: { label: { formatter: ({ value }) => pointTime(value) } },
+        axisPointer: { label: { formatter: ({ value }) => exactTime(value) } },
         splitLine: { show: false },
       },
       yAxis: {

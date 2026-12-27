@@ -386,6 +386,32 @@
   color: var(--ink);
 }
 
+.toast {
+  position: fixed;
+  inset: auto 0 28px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0 auto;
+  padding: 12px 18px;
+  border: 1px solid var(--edge);
+  border-radius: var(--round);
+  background: var(--raised);
+  color: var(--bone);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 12px 32px rgb(4 10 9 / 0.45);
+}
+
+.toast:popover-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toast .icon {
+  color: var(--up);
+}
+
 .tip {
   position: fixed;
   z-index: 10;
