@@ -147,25 +147,25 @@ read one of them, so it starts when they added their first account. An account t
 snapshot keeps its previous value there, so a source being down does not show as a drop in net worth. Long
 ranges are thinned evenly to 240 points, always keeping the most recent one.
 
-The 24-hour, 7-day and 30-day changes compare with the snapshot at or before that time, account by account:
-only accounts read by then count, at both ends, so a wallet or exchange added in between is not growth. When
-those accounts hold less than half of today's net worth (in absolute value, so a loan counts), the change from
-history is not given and the estimate below stands in. The page learns when history will cover enough from
-`historySince`: the first read of the account that brings the accounts first read by then to half of today's
-net worth, oldest first.
+The 24-hour, 7-day, 30-day and 90-day changes compare with the snapshot at or before that time, account by
+account: only accounts read by then count, at both ends, so a wallet or exchange added in between is not growth.
+When those accounts hold less than half of today's net worth (in absolute value, so a loan counts), the change
+from history is not given and the estimate below stands in. The page learns when history will cover enough from
+`historySince`: the first read of the account that brings the accounts first read by then to half of today's net
+worth, oldest first.
 
 ### Estimated changes
 
-Until history reaches 24 hours, 7 or 30 days back, those changes are estimated from prices instead: today's holdings
-valued at the prices of that long ago. Each signals run records, per asset it reads candles for, the change of the
-daily close over 7 and over 30 days (`price_changes`), from the same Binance candles or CoinGecko closes the heat
-score uses, and for a Binance market the rolling 24-hour change from Binance's 24-hour ticker of the same market,
-one request more. Stablecoins count as flat. Assets with neither, or worth under a dollar across all accounts, are
-left out, as are CoinGecko tokens from the 24-hour estimate, and the estimate covers only the rest. A borrowed asset
-that got dearer counts against it. With less than half of the portfolio covered, or price changes older than two
-days (half a day for the 24-hour one), there is no estimate. The page shows an estimate with `≈` and a help button
-saying what it covers and when the change from history takes over. It leaves out deposits, withdrawals and trades,
-which the change from history includes.
+Until history reaches 24 hours, 7, 30 or 90 days back, those changes are estimated from prices instead: today's
+holdings valued at the prices of that long ago. Each signals run records, per asset it reads candles for, the
+change of the daily close over 7, 30 and 90 days (`price_changes`), from the same Binance candles or CoinGecko
+closes the heat score uses, and for a Binance market the rolling 24-hour change from Binance's 24-hour ticker of
+the same market, one request more. Stablecoins count as flat. Assets with neither, or worth under a dollar across
+all accounts, are left out, as are CoinGecko tokens from the 24-hour estimate, and the estimate covers only the
+rest. A borrowed asset that got dearer counts against it. With less than half of the portfolio covered, or price
+changes older than two days (half a day for the 24-hour one), there is no estimate. The page shows an estimate
+with `≈` and a help button saying what it covers and when the change from history takes over. It leaves out
+deposits, withdrawals and trades, which the change from history includes.
 
 ### Average entry
 
@@ -606,7 +606,7 @@ The thresholds and weights are in the [user guide](guide.md#heat-score). In addi
   A history fetched again waits for that run, so the batch adds a Binance request only when a token is new.
 - A token scored from CoinGecko has RSI and the 200-day average only, and needs two of them, so a score from a
   daily RSI alone is never shown. Its 24-hour change is left out of the estimate below.
-- The same daily candles give each asset's price change over 7 and 30 days, kept for the estimated changes
+- The same daily candles give each asset's price change over 7, 30 and 90 days, kept for the estimated changes
   (see History).
 - An asset's overheated episode starts at its first overheated reading after it was last neutral or cold, so a
   score hovering around the overheated line, warm one run and overheated the next, stays one episode instead of
@@ -1002,7 +1002,7 @@ and `PRAGMA user_version` records how many have run.
 | `snapshot_accounts`  | Each account's result in a run: ok with warnings and reported total, or error                                  |
 | `holdings`           | Positions per account and run; `read_at` when it comes from an earlier answer                                  |
 | `signals`            | Market readings and heat score per asset, with the Binance market used or CoinGecko                            |
-| `price_changes`      | Each asset's latest price change over 24 hours, 7 and 30 days, from the signals run                            |
+| `price_changes`      | Each asset's latest price change over 24 hours, 7, 30 and 90 days, from the signals run                        |
 | `price_histories`    | A year of daily closes from CoinGecko per token without a Binance market, and when they were fetched           |
 | `token_contracts`    | The contract of each token on each chain, as Zerion or the Hedera reader names it                              |
 | `heat_seen`          | Per person and asset, the start of the overheated episode they dismissed                                       |
