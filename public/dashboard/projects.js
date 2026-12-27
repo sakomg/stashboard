@@ -1,6 +1,6 @@
 import { h } from '/common/ui.js';
 import { api } from './api.js';
-import { ago, dash, money } from './format.js';
+import { ago, dash, exactTime, money } from './format.js';
 import { logo } from './logos.js';
 import { $, state } from './state.js';
 
@@ -54,7 +54,10 @@ const projectRow = (row) =>
         'div',
         { class: `project-note project-${row.status}` },
         STATUS[row.status](row),
-        row.report?.lastTradeAt && `, last trade ${ago(row.report.lastTradeAt)}`,
+        row.report?.lastTradeAt && [
+          ', ',
+          h('span', { title: exactTime(row.report.lastTradeAt) }, `last trade ${ago(row.report.lastTradeAt)}`),
+        ],
       ),
     ),
     ...figures((key) => row.report?.[key]),

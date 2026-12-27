@@ -7,6 +7,8 @@
 - Deposits and withdrawals are badges in one row above the chart. The page ends with a footer: data sources, the user
   guide, what's new and the source code. Snowflakes are smaller.
 - Board and Projects stay in the header, and stay open, when the page is reloaded on them.
+- Times are in hours up to three days back, so 40 hours no longer reads as two days. Hovering a project's last trade
+  shows its date and time.
 - Projects have a logo: the image named as `logo` in `config.json`, the one they send with their report, or the icon of
   their site.
 - The overview lists six accounts instead of ten, and the largest positions with their value and 24-hour change.
