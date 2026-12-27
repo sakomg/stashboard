@@ -1,8 +1,9 @@
-import { h } from '/common/ui.js';
+import { h, help } from '/common/ui.js';
 import { api } from './api.js';
 import { CATEGORY_ORDER, OTHER_COLOR, PALETTE, colorOf } from './colors.js';
 import { hideTip, showBanner, showTip } from './feedback.js';
-import { exactTime, inTime, money, percent, usdRound } from './format.js';
+import { change, exactTime, inTime, money, percent, signedRound, usdRound } from './format.js';
+import { HELP } from './help.js';
 import { chainLogoSpec, chainName, isExchange, kindLogoSpec, logo } from './logos.js';
 import { $, apiBase, state } from './state.js';
 
@@ -146,7 +147,9 @@ export function renderAllocation() {
           'li',
           {},
           h('span', { class: 'name' }, logo('token', a.key), h('span', {}, a.key)),
-          h('span', { class: 'num' }, percent(a.share)),
+          h('span', { class: 'num day' }, change(a.change1d)),
+          h('span', { class: 'num' }, money(a.value)),
+          h('span', { class: 'num share' }, percent(a.share)),
         ),
       ),
     ),
@@ -155,6 +158,7 @@ export function renderAllocation() {
 
 export let chart;
 let points = [];
+let marks = [];
 
 export async function renderHistory() {
   segmented('period', PERIODS, state.period, (id) => {
@@ -165,11 +169,12 @@ export async function renderHistory() {
   const { period } = state;
   const answer = await api(`${apiBase}/history${period ? `?days=${period}` : ''}`);
   if (period !== state.period) return;
-  points = answer;
+  ({ points, marks } = answer);
   const enough = points.length >= 2;
   $('history').hidden = !enough;
   $('history-mode').hidden = !enough;
   $('history-empty').hidden = enough;
+  renderFlows(answer.period);
   if (!enough) {
     const { updatedAt, collectEveryMinutes } = state.data;
     const due = updatedAt ? Date.parse(updatedAt) + collectEveryMinutes * 60_000 - Date.now() : null;
@@ -186,6 +191,50 @@ export async function renderHistory() {
   }
   await document.fonts.load(`12px ${CHART_FONT}`).catch(() => null);
   drawHistory();
+}
+
+function renderFlows(sums) {
+  const box = $('flows');
+  box.hidden = !sums || state.hideAmounts;
+  if (box.hidden) return;
+  const about = sums.approximate && Math.round(sums.moved) !== 0 ? '≈ ' : '';
+  const item = (label, info, amount) =>
+    h('div', {}, h('dt', {}, label, info && help(info)), h('dd', { class: 'num' }, amount));
+  box.replaceChildren(
+    ...[
+      item('Market', HELP.marketChange, signedRound(sums.market)),
+      item('Deposits and withdrawals', HELP.moved, `${about}${signedRound(sums.moved)}`),
+      Math.round(sums.added) !== 0 && item('Accounts added', null, signedRound(sums.added)),
+    ].filter(Boolean),
+  );
+}
+
+function markSeries(token, split) {
+  const heightOf = (mark) => {
+    if (!split) return mark.total;
+    const point = points.find((p) => p.time === mark.time);
+    return Object.values(point?.categories ?? {}).reduce((sum, v) => sum + Math.max(v, 0), 0);
+  };
+  const kinds = [
+    ['Deposited', marks.filter((m) => m.amount > 0), 0],
+    ['Withdrawn', marks.filter((m) => m.amount < 0), 180],
+  ];
+  return kinds
+    .filter(([, list]) => list.length > 0)
+    .map(([name, list, symbolRotate]) => ({
+      name,
+      type: 'scatter',
+      symbol: 'triangle',
+      symbolRotate,
+      symbolSize: 13,
+      z: 5,
+      itemStyle: { color: token('--bone'), borderColor: token('--ink'), borderWidth: 2 },
+      emphasis: { disabled: true },
+      tooltip: {
+        valueFormatter: (_, i) => `${list[i].approximate ? '≈ ' : ''}${money(Math.abs(list[i].amount))}`,
+      },
+      data: list.map((m) => [m.time, heightOf(m)]),
+    }));
 }
 
 function categorySeries(token) {
@@ -247,6 +296,7 @@ function drawHistory() {
   const css = getComputedStyle(document.documentElement);
   const token = (name) => css.getPropertyValue(name).trim();
   const split = state.historyMode === 'category';
+  const lines = split ? categorySeries(token) : totalSeries(token);
   const label = { color: token('--slate'), fontFamily: CHART_FONT, fontSize: 12 };
 
   chart ??= echarts.init($('history'), null, { renderer: 'svg' });
@@ -257,6 +307,7 @@ function drawHistory() {
       grid: { left: 10, right: 8, top: split ? 52 : 16, bottom: 0, containLabel: true },
       legend: {
         show: split,
+        data: lines.map((s) => s.name),
         top: 0,
         left: 0,
         icon: 'circle',
@@ -290,7 +341,7 @@ function drawHistory() {
         axisLabel: { ...label, formatter: (v) => (state.hideAmounts ? '' : usdRound(v)) },
         splitLine: { lineStyle: { color: token('--line') } },
       },
-      series: split ? categorySeries(token) : totalSeries(token),
+      series: [...lines, ...markSeries(token, split)],
     },
     true,
   );

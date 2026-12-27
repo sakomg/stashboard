@@ -3,6 +3,9 @@ import type { Asset } from '../domain/assets.ts';
 import {
   currentState,
   firstReads,
+  listAccounts,
+  listLots,
+  lotSyncStates,
   heatSeen,
   latestSignals,
   extremeSince,
@@ -16,7 +19,19 @@ import {
 import { EXCHANGE_KINDS, exchangeHints, isExchange } from './exchanges.ts';
 import { STABLECOINS_CATEGORY, STOCKS_CATEGORY } from '../domain/assets.ts';
 import { COINGECKO_EXCHANGES, logoIndex, type Wanted } from './logos.ts';
-import { averageEntries, buildPortfolio, coveredSince, estimateChange, historyChange } from '../domain/portfolio.ts';
+import { averageEntries, buildPortfolio, coveredSince, estimateChange } from '../domain/portfolio.ts';
+import {
+  baseIndex,
+  covers,
+  marksOf,
+  moneySteps,
+  periodSince,
+  type Mark,
+  type Period,
+  type Position,
+  type Records,
+  type Snapshot,
+} from '../domain/flows.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ESTIMATE_MAX_AGE_MS = { d1: 12 * 60 * 60 * 1000, d7: 2 * DAY_MS, d30: 2 * DAY_MS, d90: 2 * DAY_MS };
@@ -33,15 +48,9 @@ export function portfolioView(db: DatabaseSync, userId: number, resolve: (symbol
     const snapshot = snapshotAt(db, new Date(now.getTime() - days * DAY_MS));
     return snapshot ? currentState(db, userId, snapshot.id) : null;
   };
-  const [then1, then7, then30, then90] = [past(1), past(7), past(30), past(90)];
-  const [d1, d7] = [then1, then7].map((then) => (then ? buildPortfolio(then, resolve) : null));
+  const [d1, d7] = [past(1), past(7)].map((then) => (then ? buildPortfolio(then, resolve) : null));
   const priceThen = (p: typeof d1, key: string): number | undefined =>
     p?.assets.find((a) => a.key === key)?.price ?? undefined;
-  const changeSince = (then: AccountState[] | null): ReturnType<typeof historyChange> => {
-    if (!then) return null;
-    const read = new Map(then.filter((s) => s.collectedAt !== null).map((s) => [s.account.id, valueOf(s)]));
-    return historyChange(states.map((s) => ({ now: valueOf(s), then: read.get(s.account.id) ?? null })));
-  };
   const reads = firstReads(db, userId);
 
   const episodes = { overheated: extremeSince(db, 'overheated'), cold: extremeSince(db, 'cold') };
@@ -53,12 +62,19 @@ export function portfolioView(db: DatabaseSync, userId: number, resolve: (symbol
     }),
   );
   const hints = exchangeHints(db);
-  const entries = entryPrices(db, userId, resolve);
+  const { entries, snapshots } = walk(db, userId, resolve);
+  const steps = moneySteps(snapshots, recordsOf(db, userId, resolve));
+  const changeSince = (days: number): { change: number; amount: number } | null => {
+    const base = baseIndex(steps, now.getTime() - days * DAY_MS);
+    if (base < 0 || !covers(snapshots[base]!, snapshots.at(-1)!)) return null;
+    const period = periodSince(steps, base);
+    return period?.change == null ? null : { change: period.change, amount: period.market };
+  };
   const changes = {
-    d1: changeSince(then1),
-    d7: changeSince(then7),
-    d30: changeSince(then30),
-    d90: changeSince(then90),
+    d1: changeSince(1),
+    d7: changeSince(7),
+    d30: changeSince(30),
+    d90: changeSince(90),
   };
   const moves = priceChangesSince(db, new Date(now.getTime() - ESTIMATE_MAX_AGE_MS.d7).toISOString());
   const estimate = (key: keyof typeof changes) =>
@@ -131,6 +147,7 @@ interface HistoryPoint {
 }
 
 interface SnapshotHolding {
+  margin: boolean;
   symbol: string;
   quantity: number;
   price: number | null;
@@ -140,7 +157,7 @@ interface SnapshotHolding {
 function eachSnapshot(
   db: DatabaseSync,
   userId: number,
-  visit: (time: string, accounts: { holdings: SnapshotHolding[]; fresh: boolean }[]) => void,
+  visit: (time: string, accounts: { id: number; holdings: SnapshotHolding[]; fresh: boolean }[]) => void,
 ): void {
   const times = new Map(listSnapshots(db).map((s) => [s.id, s.startedAt]));
   const latest = new Map<number, SnapshotHolding[]>();
@@ -153,7 +170,7 @@ function eachSnapshot(
     if (time)
       visit(
         time,
-        [...latest].map(([account, holdings]) => ({ holdings, fresh: pending.has(account) })),
+        [...latest].map(([account, holdings]) => ({ id: account, holdings, fresh: pending.has(account) })),
       );
   };
 
@@ -167,7 +184,13 @@ function eachSnapshot(
     let holdings = pending.get(row.accountId);
     if (!holdings) pending.set(row.accountId, (holdings = []));
     if (row.symbol !== null && row.value !== null) {
-      holdings.push({ symbol: row.symbol, quantity: row.quantity ?? 0, price: row.price, value: row.value });
+      holdings.push({
+        margin: row.margin === 1,
+        symbol: row.symbol,
+        quantity: row.quantity ?? 0,
+        price: row.price,
+        value: row.value,
+      });
     }
   }
   flush();
@@ -182,20 +205,74 @@ function remembered(resolve: (symbol: string) => Asset): (symbol: string) => Ass
   };
 }
 
-function entryPrices(db: DatabaseSync, userId: number, resolve: (symbol: string) => Asset): Map<string, number> {
+function walk(db: DatabaseSync, userId: number, resolve: (symbol: string) => Asset) {
   const asset = remembered(resolve);
   const points: Parameters<typeof averageEntries>[0] = [];
-  eachSnapshot(db, userId, (time, accounts) => {
+  const snapshots: Snapshot[] = [];
+  const positions = new Map<SnapshotHolding[], Position[]>();
+  const positionsOf = (holdings: SnapshotHolding[]): Position[] => {
+    let known = positions.get(holdings);
+    if (!known) {
+      known = holdings.map(({ margin, ...h }) => ({
+        ...h,
+        earning: margin && asset(h.symbol).category === STABLECOINS_CATEGORY,
+      }));
+      positions.set(holdings, known);
+    }
+    return known;
+  };
+  eachSnapshot(db, userId, (at, accounts) => {
+    const time = Date.parse(at);
+    snapshots.push({ time, accounts: new Map(accounts.map((a) => [a.id, positionsOf(a.holdings)])) });
     const { assets } = buildPortfolio(
       accounts.sort((x, y) => Number(x.fresh) - Number(y.fresh)),
       asset,
     );
-    points.push({ time: Date.parse(time), assets: assets.filter((a) => a.category !== STABLECOINS_CATEGORY) });
+    points.push({ time, assets: assets.filter((a) => a.category !== STABLECOINS_CATEGORY) });
   });
-  return averageEntries(points, DAY_MS);
+  return { entries: averageEntries(points, DAY_MS), snapshots };
+}
+
+const TRANSFER_SOURCES = ['zerion', 'ton', 'hedera', 'bybit:transfers'];
+
+function recordsOf(db: DatabaseSync, userId: number, resolve: (symbol: string) => Asset): Records {
+  const accounts = listAccounts(db, userId);
+  const readUntil = new Map<number, number>();
+  for (const s of lotSyncStates(
+    db,
+    accounts.map((a) => a.id),
+  )) {
+    if (TRANSFER_SOURCES.includes(s.source) && s.caughtUp && s.syncedAt) {
+      readUntil.set(s.accountId, Date.parse(s.syncedAt));
+    }
+  }
+  return {
+    readUntil,
+    decisive: new Set(accounts.filter((a) => a.kind === 'bybit').map((a) => a.id)),
+    transfers: listLots(db, userId).flatMap((lot) =>
+      lot.kind === 'transfer' && lot.accountId !== null
+        ? [
+            {
+              account: lot.accountId,
+              time: Date.parse(lot.time),
+              symbol: lot.symbol,
+              quantity: lot.side === 'in' ? lot.quantity : -lot.quantity,
+              price: resolve(lot.symbol).category === STABLECOINS_CATEGORY ? 1 : (lot.setPrice ?? lot.price),
+            },
+          ]
+        : [],
+    ),
+  };
 }
 
 const MAX_POINTS = 240;
+const MARKS_ACROSS = 60;
+
+interface History {
+  points: HistoryPoint[];
+  marks: (Omit<Mark, 'time'> & { time: string })[];
+  period: Omit<Period, 'change'> | null;
+}
 
 export function historyView(
   db: DatabaseSync,
@@ -203,7 +280,7 @@ export function historyView(
   resolve: (symbol: string) => Asset,
   days: number | null,
   now = new Date(),
-): HistoryPoint[] {
+): History {
   const asset = remembered(resolve);
   const points: HistoryPoint[] = [];
   eachSnapshot(db, userId, (time, accounts) => {
@@ -219,13 +296,28 @@ export function historyView(
     points.push({ time, total: Object.values(categories).reduce((s, v) => s + v, 0), categories });
   });
 
-  const since = days === null ? '' : new Date(now.getTime() - days * DAY_MS).toISOString();
-  const inRange = points.filter((p) => p.time >= since);
-  if (inRange.length <= MAX_POINTS) return inRange;
-  const step = inRange.length / MAX_POINTS;
-  const thinned = Array.from({ length: MAX_POINTS - 1 }, (_, i) => inRange[Math.floor(i * step)]!);
-  thinned.push(inRange.at(-1)!);
-  return thinned;
+  const steps = moneySteps(walk(db, userId, resolve).snapshots, recordsOf(db, userId, resolve));
+  const since = days === null ? -Infinity : now.getTime() - days * DAY_MS;
+  const start = steps.findIndex((s) => s.time >= since);
+  if (start < 0) return { points: [], marks: [], period: null };
+  const base = Math.max(baseIndex(steps, since), 0);
+  const shown = steps.slice(Math.max(start, base + 1));
+  const marks = marksOf(shown, (steps.at(-1)!.time - steps[start]!.time) / MARKS_ACROSS);
+  const marked = new Set(marks.map((m) => m.time));
+  const period = periodSince(steps, base);
+  const inRange = points.slice(start);
+  const step = Math.max(1, inRange.length / (MAX_POINTS - 1));
+  const kept = new Set(Array.from({ length: MAX_POINTS - 1 }, (_, i) => Math.floor(i * step)));
+  return {
+    points: inRange.filter((p, i) => kept.has(i) || i === inRange.length - 1 || marked.has(Date.parse(p.time))),
+    marks: marks.map((m) => ({ ...m, time: new Date(m.time).toISOString() })),
+    period: period && {
+      market: period.market,
+      moved: period.moved,
+      added: period.added,
+      approximate: period.approximate,
+    },
+  };
 }
 
 const NATIVE_TOKENS = ['BNB', 'OKB', 'GT', 'ETH', 'SOL', 'TON', 'HBAR'];

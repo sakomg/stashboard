@@ -4,12 +4,12 @@
 
 The views are in the header, or at the bottom of the screen on a phone. The first, **Overview**, starts with the net
 worth, the change over 24 hours, 7, 30 and 90 days, the share held in stablecoins, and the history. Further down are
-the allocation, the accounts, largest first, and the crypto Fear & Greed index. A wallet or exchange added in between does not count as
-growth: a change compares only the accounts that were already there. Until the history reaches that far back
+the allocation, the accounts, largest first, and the crypto Fear & Greed index. The
+changes are what the market did: deposits, withdrawals and accounts added in between are left out. Until the history reaches that far back
 for at least half of the portfolio, those changes are estimates marked **≈**: today's holdings at the prices
 of 24 hours, 7, 30 or 90 days ago. Their help button says how much of the portfolio they cover. Where there is
 nothing to estimate yet, a dash stands in, and hovering it says when the change appears. An account's icon
-spins while it is being read, and shows a warning when it is out of date. With more than ten accounts, the smaller
+spins while it is being read, and shows a warning when it is out of date. With more than six accounts, the smaller
 ones fold into a **more** row that opens the Accounts view, but an account that is not read yet or out of date always
 keeps its row. **Add wallet or exchange** is under the list and in the Accounts view.
 
@@ -121,6 +121,12 @@ off.
 
 Every update adds a point to the history. An account joins the history when it is first read, so accounts
 added one at a time show as steps in the chart.
+
+A triangle on the chart marks money that came in (pointing up) or left (pointing down), and hovering it gives the
+amount. Under the chart, the change over the chosen period is split into the market, deposits and withdrawals, and
+accounts added. Trades and moves between your own accounts are none of these. Money that comes back within a day has
+no mark. **≈** says the amount comes from the change in balances and no transfer record confirms it. Bybit transfers
+appear after its history is read, once a day, or when you press **Read trades now** in an asset's records.
 
 ## Board
 

@@ -17,6 +17,10 @@ export const SOURCES = {
     label: 'alternative.me: Fear & Greed Index',
     href: 'https://alternative.me/crypto/fear-and-greed-index/',
   },
+  moneyWeighted: {
+    label: 'Wikipedia: Modified Dietz method',
+    href: 'https://en.wikipedia.org/wiki/Modified_Dietz_method',
+  },
   binanceKeys: {
     label: 'Binance: how to create API keys',
     href: 'https://www.binance.com/en/support/faq/how-to-create-api-keys-on-binance-360002502072',
@@ -82,6 +86,15 @@ export const HELP = {
     title: 'Average cost',
     text: 'What you paid on average for the coins you hold now, from your trades and transfers on EVM, Solana, TON and Hedera wallets and Bybit. Select it to see every record, leave one out, set a price, or add a record by hand. Until every coin has a priced record, the share covered is shown next to it. A value marked ≈ is estimated from balance history instead.',
     source: SOURCES.averageCost,
+  },
+  marketChange: {
+    title: 'Market',
+    text: 'What prices, earnings, fees and futures results changed. Deposits, withdrawals and accounts added in the period are left out, here and in the changes at the top. The percentage is of the money that was there, counting each deposit or withdrawal from the day it was made.',
+    source: SOURCES.moneyWeighted,
+  },
+  moved: {
+    title: 'Deposits and withdrawals',
+    text: 'Money that came from outside your accounts or left them. Trades and moves between your own accounts are not in it. ≈ marks an amount worked out from the change in balances, without a transfer record that confirms it. Transfers under 0.5% of the portfolio count only with a record, and Bybit transfers appear once its history is read, once a day.',
   },
   heldShare: {
     title: 'Share',

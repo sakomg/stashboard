@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Deposits and withdrawals are told apart from the market. The history marks them, a line under it splits the period
+  into the market, deposits and withdrawals, and accounts added, and the changes at the top count the market only.
+- The overview lists six accounts instead of ten, and the largest positions with their value and 24-hour change.
 - Changes at the top of the page are in dollars as well as percent. Positions and Accounts end with a total, prices
   have the same number of decimals throughout, the account list says whether everything is up to date, and finished
   actions are confirmed at the bottom of the screen.
