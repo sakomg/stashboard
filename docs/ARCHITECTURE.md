@@ -937,7 +937,8 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   history again. A link to a view (_How heat is scored_) is handled by script for the same reason. The page also sets
   `overscroll-behavior-x: none`, so a sideways scroll does not start a back swipe by accident. No element id equals a
   view name, so a hash never scrolls to an anchor. Every switch
-  scrolls to the top of the page.
+  scrolls to the top of the page. The body
+  carries the open view as `data-view` for the styles, so a tab is found by its id, never by that attribute.
 - **Text** names what the person can do and what state things are in, not how Stashboard works inside, and says
   a thing once per screen: a reading the scale already shows gets no sentence, an action gets one button. It joins
   clauses with full stops, not semicolons, and lists reasons as separate tags.

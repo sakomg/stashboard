@@ -42,15 +42,15 @@ export function renderCounts() {
   set('signals', hot ? `${hot} hot` : '', hot ? 'hot' : '');
   const defi = defiGroups(data.holdings).length;
   set('defi', String(defi || ''));
-  document.querySelector('[data-view="defi"]').hidden = defi === 0;
+  $('tab-defi').hidden = defi === 0;
   if (defi === 0 && state.view === 'defi') showView('overview');
   const troubled = data.sources.filter((s) => s.stale || (s.status === null && !busy())).length;
   set('accounts', troubled ? `${troubled} !` : String(data.sources.length), troubled ? 'warn' : '');
-  document.querySelector('[data-view="accounts"]').hidden = Boolean(viewing);
+  $('tab-accounts').hidden = Boolean(viewing);
   const board = state.board;
   set('board', board?.open ? String(board.rows.length) : '');
-  document.querySelector('[data-view="board"]').hidden = !board?.others;
-  document.querySelector('[data-view="projects"]').hidden = Boolean(viewing) || !data.projects;
+  $('tab-board').hidden = !board?.others;
+  $('tab-projects').hidden = Boolean(viewing) || !data.projects;
   if (tabs().every((tab) => tab.dataset.view !== state.view)) showView('overview');
 }
 

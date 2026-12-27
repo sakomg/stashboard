@@ -134,3 +134,10 @@ test('switching views never writes browser history', () => {
   }
   assert.deepEqual(writes, []);
 });
+
+test('a tab is found by its id, since the body carries data-view too', () => {
+  const folder = new URL('../../public/dashboard/', import.meta.url);
+  for (const name of readdirSync(folder).filter((file) => file.endsWith('.js'))) {
+    assert.doesNotMatch(readFileSync(new URL(name, folder), 'utf8'), /querySelector\(['"`]\[data-view/, name);
+  }
+});
