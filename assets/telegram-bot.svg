@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Stashboard alerts">
+  <rect width="64" height="64" fill="#1F3F37"/>
+  <rect x="23" y="10.5" width="18" height="9.5" rx="4.75" fill="#D9B36C"/>
+  <rect x="16.5" y="22.5" width="31" height="9.5" rx="4.75" fill="#EFECE3"/>
+  <rect x="11" y="34.5" width="42" height="9.5" rx="4.75" fill="#86BFAE"/>
+  <circle cx="32" cy="51" r="4.75" fill="#D9B36C"/>
+</svg>

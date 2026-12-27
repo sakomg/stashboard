@@ -49,7 +49,7 @@ export function renderSignals() {
       'div',
       { class: 'guide-head' },
       scored.length
-        ? h('span', { class: 'muted' }, `Updated ${ago(newest)}`)
+        ? h('span', { class: 'muted' }, `Heat updated ${ago(newest)}`)
         : h('p', {}, 'Signals appear a few minutes after the first update.'),
     ),
     h(

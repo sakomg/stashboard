@@ -126,7 +126,7 @@ Ideas and bug reports are welcome in the issues.
 ## License
 
 [MIT](LICENSE). Stashboard uses [Lucide](https://lucide.dev) icons (ISC), [Apache ECharts](https://echarts.apache.org)
-(Apache 2.0), [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL Open Font License) and
+(Apache 2.0), [Commissioner](https://github.com/kosbarts/Commissioner) (SIL Open Font License) and
 [Fastify](https://fastify.dev) (MIT). Market data comes from the providers listed above under their own terms.
 
 The mark is three stacked bars: a stash, a bar chart, and the heat scale the product is built around. Teal

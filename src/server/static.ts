@@ -63,6 +63,18 @@ export function staticFiles(root: URL): StaticFile[] {
       access: AREAS[area]!,
     });
   }
+  for (const subset of ['latin', 'cyrillic']) {
+    files.push({
+      path: `/vendor/commissioner-${subset}.woff2`,
+      file: new URL(
+        `node_modules/@fontsource-variable/commissioner/files/commissioner-${subset}-wght-normal.woff2`,
+        root,
+      ),
+      type: TYPES.woff2!,
+      cache: true,
+      access: AREAS.common!,
+    });
+  }
   files.push(
     {
       path: '/vendor/echarts.js',
@@ -70,16 +82,6 @@ export function staticFiles(root: URL): StaticFile[] {
       type: TYPES.js!,
       cache: true,
       access: ['session'],
-    },
-    {
-      path: '/vendor/bricolage.woff2',
-      file: new URL(
-        'node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2',
-        root,
-      ),
-      type: TYPES.woff2!,
-      cache: true,
-      access: AREAS.common!,
     },
     {
       path: '/sw.js',
@@ -140,6 +142,11 @@ const ICONS = [
   'rotate-ccw-key',
   'list-ordered',
   'arrow-left',
+  'chart-pie',
+  'coins',
+  'activity',
+  'layers',
+  'bot',
 ];
 
 const LOGO_POLICY = "sandbox; default-src 'none'; style-src 'unsafe-inline'";

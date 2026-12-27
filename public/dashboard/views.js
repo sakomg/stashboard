@@ -2,7 +2,16 @@ import { defiGroups } from './defi.js';
 import { chart } from './overview.js';
 import { $, DUST_USD, busy, state, viewing } from './state.js';
 
-const VIEWS = ['overview', 'positions', 'signals', 'defi', 'accounts', 'board', 'projects'];
+const TITLES = {
+  overview: 'Net worth',
+  positions: 'Positions',
+  signals: 'Signals',
+  defi: 'DeFi',
+  accounts: 'Accounts',
+  board: 'Board',
+  projects: 'Projects',
+};
+const VIEWS = Object.keys(TITLES);
 const allTabs = () => [...document.querySelectorAll('[role="tab"]')];
 const tabs = () => allTabs().filter((tab) => !tab.hidden);
 
@@ -15,6 +24,8 @@ function showView(id, focus = false) {
     tab.tabIndex = on ? 0 : -1;
     if (on && focus) tab.focus();
   }
+  document.body.dataset.view = state.view;
+  $('page-title').textContent = TITLES[state.view];
   for (const view of VIEWS) $(`view-${view}`).hidden = view !== state.view;
   if (state.view === 'overview') chart?.resize();
 }
@@ -59,8 +70,7 @@ export function switchView(view, focus = false) {
   try {
     if (!viewing) sessionStorage.setItem(REMEMBERED, state.view);
   } catch {}
-  const top = $('content').getBoundingClientRect().top + window.scrollY;
-  if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 for (const tab of allTabs()) {
@@ -86,6 +96,6 @@ document.addEventListener(
 );
 showView(rememberedView());
 
-new IntersectionObserver(([entry]) => $('views').classList.toggle('stuck', !entry.isIntersecting), {
-  rootMargin: '-60px 0px 0px 0px',
+new IntersectionObserver(([entry]) => $('top').classList.toggle('stuck', !entry.isIntersecting), {
+  rootMargin: '-64px 0px 0px 0px',
 }).observe($('net-worth'));
