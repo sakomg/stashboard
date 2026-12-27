@@ -55,6 +55,7 @@ function setPhase(redraw = true) {
   $('facts').removeAttribute('aria-busy');
   $('overview-empty').hidden = hasBalances();
   $('overview-content').hidden = !hasBalances();
+  $('history-section').hidden = !hasBalances();
   if (hasBalances()) return;
   const failed = data.sources.filter((s) => s.status === 'error').length;
   $('overview-empty').replaceChildren(

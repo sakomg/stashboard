@@ -13,6 +13,7 @@ export const state = {
   chainNames: {},
   dimension: 'category',
   period: '30',
+  historyMode: 'total',
   sort: { key: 'value', descending: true },
   expanded: new Set(),
   showDust: false,

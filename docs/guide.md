@@ -2,20 +2,21 @@
 
 ## The dashboard
 
-The top of the page is the net worth, the change over 24 hours, 7, 30 and 90 days, the share held in stablecoins,
-the crypto Fear & Greed index, and the accounts as chips, largest first. A wallet or exchange added in between does not count as
+The views are in the header, or at the bottom of the screen on a phone. The first, **Overview**, starts with the net
+worth, the change over 24 hours, 7, 30 and 90 days, the share held in stablecoins, and the history. Further down are
+the allocation, the accounts, largest first, and the crypto Fear & Greed index. A wallet or exchange added in between does not count as
 growth: a change compares only the accounts that were already there. Until the history reaches that far back
 for at least half of the portfolio, those changes are estimates marked **≈**: today's holdings at the prices
 of 24 hours, 7, 30 or 90 days ago. Their help button says how much of the portfolio they cover. Where there is
-nothing to estimate yet, a dash stands in, and hovering it says when the change appears. A chip spins while its account is being read and shows a
-warning when it is out of date. With more than ten accounts, the smaller ones fold into a **more** chip that
-opens the Accounts view, but an account that is not read yet or out of date always keeps its chip. **Add
-wallet or exchange** is at the end of the chips.
+nothing to estimate yet, a dash stands in, and hovering it says when the change appears. An account's icon
+spins while it is being read, and shows a warning when it is out of date. With more than ten accounts, the smaller
+ones fold into a **more** row that opens the Accounts view, but an account that is not read yet or out of date always
+keeps its row. **Add wallet or exchange** is under the list and in the Accounts view.
 
-Below, five views, and a sixth when friends share the server:
+There are five views, and a sixth when friends share the server:
 
-- **Overview**: allocation as a strip with a legend, grouped by category, asset, chain, account or kind, the
-  largest positions, and the history chart.
+- **Overview**: the history of the net worth, as one line or split by category, allocation as a strip with a legend,
+  grouped by category, asset, chain, account or kind, and the largest positions.
 - **Positions**: every asset with its quantity, price, average cost, value, share, changes and heat. RSI and funding are in Signals. Select an
   asset to see every account, chain and protocol it is held in. Click its category to change it. The average
   cost is what you paid on average for the coins you hold now, from your trades and transfers on EVM, Solana, TON

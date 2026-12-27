@@ -45,11 +45,13 @@ async function drawShareCard({ title, rows, sums, withAmounts }) {
   const ticket = ++shareTicket;
   const css = getComputedStyle(document.documentElement);
   const token = (name) => css.getPropertyValue(name).trim();
-  const display = '"Bricolage Grotesque", system-ui, sans-serif';
-  const body = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
-  await Promise.all([document.fonts.load(`600 52px ${display}`), document.fonts.load(`650 28px ${display}`)]).catch(
-    () => {},
-  );
+  const display = 'Commissioner, system-ui, sans-serif';
+  const body = display;
+  await Promise.all([
+    document.fonts.load(`500 52px ${display}`),
+    document.fonts.load(`600 28px ${display}`),
+    document.fonts.load(`400 22px ${body}`),
+  ]).catch(() => {});
   const [mark, ...logos] = await Promise.all([
     loadImage('/logo.svg'),
     ...rows.map((r) => loadImage(logoSource(r.logo))),
@@ -74,7 +76,7 @@ async function drawShareCard({ title, rows, sums, withAmounts }) {
   ctx.fillRect(0, 0, SHARE_WIDTH, shareHeight);
 
   if (mark) ctx.drawImage(mark, pad, 50, 36, 36);
-  ctx.font = `650 28px ${display}`;
+  ctx.font = `600 28px ${display}`;
   ctx.fillStyle = token('--amber');
   ctx.fillText('stash', pad + 48, 78);
   ctx.fillStyle = token('--slate');
@@ -84,7 +86,7 @@ async function drawShareCard({ title, rows, sums, withAmounts }) {
   ctx.fillText(longDate(new Date()), SHARE_WIDTH - pad, 78);
   ctx.textAlign = 'left';
 
-  ctx.font = `600 52px ${display}`;
+  ctx.font = `500 52px ${display}`;
   ctx.fillStyle = token('--bone');
   ctx.fillText(title, pad, 168);
   if (withAmounts) {
@@ -105,8 +107,8 @@ async function drawShareCard({ title, rows, sums, withAmounts }) {
     const x = pad + before * usable + i * gap;
     const width = i === slices.length - 1 ? pad + inner - x : Math.max(3, r.slice * usable);
     before += r.slice;
-    const left = i === 0 ? STRIP_HEIGHT / 2 : 6;
-    const right = i === slices.length - 1 ? STRIP_HEIGHT / 2 : 6;
+    const left = i === 0 ? 14 : 5;
+    const right = i === slices.length - 1 ? 14 : 5;
     ctx.fillStyle = r.color;
     ctx.beginPath();
     ctx.roundRect(x, top, width, STRIP_HEIGHT, [left, right, right, left]);

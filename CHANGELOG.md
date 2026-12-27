@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A new look: green enamel, brass and ivory, one typeface throughout, and calmer chart colours. The views moved into
+  the header, and to the bottom of the screen on a phone, so each one starts with its own content instead of the net
+  worth. History opens as a single line of the net worth, with the split by category one press away, and accounts are
+  a list beside the allocation.
 - The change over 90 days sits next to 30 days at the top of the page, estimated from prices until the history
   reaches that far.
 - Projects. Your own bots can report to Stashboard once a minute, and the admin sees them in one tab: whether they

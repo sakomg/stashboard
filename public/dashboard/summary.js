@@ -85,7 +85,7 @@ export function renderSummary() {
   privacy.setAttribute('aria-label', label);
   privacy.title = label;
   privacy.querySelector('use').setAttribute('href', `#${state.hideAmounts ? 'eye-off' : 'eye'}`);
-  $('views-worth').textContent = moneyRound(data.netWorth);
+  $('top-worth').textContent = moneyRound(data.netWorth);
 
   $('facts').replaceChildren(
     periodFact('24 hours', 1, 'd1'),
@@ -94,17 +94,21 @@ export function renderSummary() {
     periodFact('90 days', 90, 'd90'),
     h(
       'div',
-      {},
+      { class: 'stable' },
       h('dt', {}, 'In stablecoins'),
       h('dd', {}, data.netWorth > 0 ? percent(stableShare(data)) : h('span', { class: 'num muted' }, '—')),
     ),
+  );
+  $('market-section').hidden = !data.fearGreed;
+  $('market').replaceChildren(
     ...(data.fearGreed
       ? [
           h(
             'div',
             { class: `fear-greed ${fearGreedTone(data.fearGreed.value)}` },
             h('dt', {}, 'Fear & Greed', help(HELP.fearGreed)),
-            h('dd', {}, h('b', {}, String(data.fearGreed.value)), h('small', {}, data.fearGreed.label)),
+            h('dd', {}, h('small', {}, data.fearGreed.label), h('b', {}, String(data.fearGreed.value))),
+            h('dd', { class: 'gauge', 'aria-hidden': 'true' }, h('i', { style: { left: `${data.fearGreed.value}%` } })),
           ),
         ]
       : []),
@@ -160,11 +164,6 @@ export function renderUpdating() {
 
 export const isOld = (s) =>
   s.oldestRead && Date.now() - Date.parse(s.oldestRead) > 2 * state.data.collectEveryMinutes * 60_000;
-
-function openAccounts() {
-  switchView('accounts');
-  window.scrollTo({ top: $('content').getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
-}
 
 function keyed({ key, make }) {
   const element = make();
@@ -233,7 +232,11 @@ function renderSources() {
                 { class: 'more-chip' },
                 h(
                   'button',
-                  { type: 'button', title: `All ${sources.length} accounts are in Accounts`, onclick: openAccounts },
+                  {
+                    type: 'button',
+                    title: `All ${sources.length} accounts are in Accounts`,
+                    onclick: () => switchView('accounts'),
+                  },
                   `${more} more`,
                   icon('chevron-right'),
                 ),

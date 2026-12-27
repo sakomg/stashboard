@@ -19,6 +19,12 @@ const PERIODS = [
   ['90', '90 d'],
   ['', 'All'],
 ];
+const HISTORY_MODES = [
+  ['total', 'Total'],
+  ['category', 'By category'],
+];
+const CHART_FONT = "Commissioner, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+
 export function groups(dimension) {
   const [, , keyOf, logoOf] = DIMENSIONS.find(([id]) => id === dimension);
   const sums = new Map();
@@ -130,7 +136,7 @@ export function renderAllocation() {
   );
 
   const top = state.data.assets.filter((a) => a.value > 0).slice(0, 5);
-  $('allocation-notes').replaceChildren(
+  $('largest').replaceChildren(
     h('h3', {}, 'Largest positions'),
     h(
       'ol',
@@ -140,7 +146,7 @@ export function renderAllocation() {
           'li',
           {},
           h('span', { class: 'name' }, logo('token', a.key), h('span', {}, a.key)),
-          h('span', { class: 'num muted' }, percent(a.share)),
+          h('span', { class: 'num' }, percent(a.share)),
         ),
       ),
     ),
@@ -148,6 +154,7 @@ export function renderAllocation() {
 }
 
 export let chart;
+let points = [];
 
 export async function renderHistory() {
   segmented('period', PERIODS, state.period, (id) => {
@@ -155,9 +162,13 @@ export async function renderHistory() {
     renderHistory().catch(showBanner);
   });
 
-  const points = await api(`${apiBase}/history${state.period ? `?days=${state.period}` : ''}`);
+  const { period } = state;
+  const answer = await api(`${apiBase}/history${period ? `?days=${period}` : ''}`);
+  if (period !== state.period) return;
+  points = answer;
   const enough = points.length >= 2;
   $('history').hidden = !enough;
+  $('history-mode').hidden = !enough;
   $('history-empty').hidden = enough;
   if (!enough) {
     const { updatedAt, collectEveryMinutes } = state.data;
@@ -173,8 +184,14 @@ export async function renderHistory() {
     );
     return;
   }
-  if (!chart) $('history').replaceChildren();
+  await document.fonts.load(`12px ${CHART_FONT}`).catch(() => null);
+  drawHistory();
+}
 
+const pointTime = (time) =>
+  new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
+function categorySeries(token) {
   const peak = Math.max(...points.map((p) => p.total), 0);
   const present = new Set(
     points
@@ -185,54 +202,98 @@ export async function renderHistory() {
     ...CATEGORY_ORDER.filter((n) => present.has(n)),
     ...[...present].filter((n) => !CATEGORY_ORDER.includes(n)),
   ];
+  return names.map((name) => ({
+    name,
+    type: 'line',
+    stack: 'total',
+    showSymbol: false,
+    lineStyle: { width: 2, color: token('--ink') },
+    areaStyle: { opacity: 1, color: colorOf('category', name) },
+    itemStyle: { color: colorOf('category', name) },
+    emphasis: { disabled: true },
+    data: points.map((p) => [p.time, Math.max(p.categories[name] ?? 0, 0)]),
+  }));
+}
+
+const totalSeries = (token) => [
+  {
+    name: 'Net worth',
+    type: 'line',
+    showSymbol: false,
+    lineStyle: { width: 2, color: token('--amber') },
+    areaStyle: {
+      color: {
+        type: 'linear',
+        x: 0,
+        y: 0,
+        x2: 0,
+        y2: 1,
+        colorStops: [
+          { offset: 0, color: `${token('--amber')}2e` },
+          { offset: 1, color: `${token('--amber')}00` },
+        ],
+      },
+    },
+    itemStyle: { color: token('--amber') },
+    emphasis: { disabled: true },
+    data: points.map((p) => [p.time, p.total]),
+  },
+];
+
+function drawHistory() {
+  segmented('history-mode', HISTORY_MODES, state.historyMode, (id) => {
+    state.historyMode = id;
+    drawHistory();
+  });
+  if (!chart) $('history').replaceChildren();
+
   const css = getComputedStyle(document.documentElement);
   const token = (name) => css.getPropertyValue(name).trim();
+  const split = state.historyMode === 'category';
+  const label = { color: token('--slate'), fontFamily: CHART_FONT, fontSize: 12 };
 
   chart ??= echarts.init($('history'), null, { renderer: 'svg' });
   chart.setOption(
     {
       animation: false,
-      textStyle: { fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", color: token('--slate') },
-      grid: { left: 10, right: 8, top: 44, bottom: 0, containLabel: true },
+      textStyle: { fontFamily: CHART_FONT, color: token('--slate') },
+      grid: { left: 10, right: 8, top: split ? 52 : 16, bottom: 0, containLabel: true },
       legend: {
+        show: split,
         top: 0,
         left: 0,
-        icon: 'roundRect',
-        itemWidth: 12,
-        itemHeight: 12,
-        textStyle: { color: token('--slate') },
+        icon: 'circle',
+        itemWidth: 8,
+        itemHeight: 8,
+        itemGap: 16,
+        textStyle: label,
       },
       tooltip: {
         trigger: 'axis',
         backgroundColor: token('--raised'),
         borderColor: token('--line'),
-        textStyle: { color: token('--bone'), fontSize: 13 },
+        borderRadius: 10,
+        padding: [10, 14],
+        textStyle: { color: token('--bone'), fontFamily: CHART_FONT, fontSize: 13 },
         valueFormatter: (v) => money(v),
         axisPointer: { lineStyle: { color: token('--dim') } },
       },
       xAxis: {
         type: 'time',
-        axisLine: { lineStyle: { color: token('--line') } },
+        axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { color: token('--slate'), hideOverlap: true },
+        axisLabel: { ...label, hideOverlap: true },
+        axisPointer: { label: { formatter: ({ value }) => pointTime(value) } },
         splitLine: { show: false },
       },
       yAxis: {
         type: 'value',
-        axisLabel: { color: token('--slate'), formatter: (v) => (state.hideAmounts ? '' : usdRound(v)) },
+        scale: !split,
+        splitNumber: 4,
+        axisLabel: { ...label, formatter: (v) => (state.hideAmounts ? '' : usdRound(v)) },
         splitLine: { lineStyle: { color: token('--line') } },
       },
-      series: names.map((name) => ({
-        name,
-        type: 'line',
-        stack: 'total',
-        showSymbol: false,
-        lineStyle: { width: 2, color: token('--ink') },
-        areaStyle: { opacity: 1, color: colorOf('category', name) },
-        itemStyle: { color: colorOf('category', name) },
-        emphasis: { disabled: true },
-        data: points.map((p) => [p.time, Math.max(p.categories[name] ?? 0, 0)]),
-      })),
+      series: split ? categorySeries(token) : totalSeries(token),
     },
     true,
   );

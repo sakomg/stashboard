@@ -29,7 +29,7 @@ public/
   sw.js            the service worker that shows notifications, served from the root
 test/              mirrors src/, plus tests of the server over HTTP, the page modules and the layering
 docs/              this file, the self-hosting guide and the user guide
-assets/            the logo, the square icon the home-screen PNGs are drawn from, and the README screenshots
+assets/            the logo, the square icon the home-screen PNGs are drawn from, the Telegram bot picture, and the README screenshots
 ```
 
 Dependencies point down: `lib` ← `domain` ← `storage`, `sources` ← `services` ← `server`, `cli` ← `main`. `domain`
@@ -122,7 +122,7 @@ schedule, so a restart or a deploy does not trigger a collection by itself.
 An update asked for on the page is refused while one runs, until the gap above has passed since the last one
 started, and, when there are EVM or Solana wallets, while Zerion's daily allowance is used up. The server
 answers 429 with the reason and when updates are possible again. `/api/portfolio` and `/api/progress` carry
-the same answer, so the page disables its update button, says why on hover (and under the net worth when the
+the same answer, so the page disables its update button, says why on hover (and next to the view's title when the
 wait is long), and enables it again by itself when the time comes. A page open since before a run started
 learns of it only when its button is pressed: the 429 makes it follow the running update, its button stays
 disabled, and the line says when this person's accounts start.
@@ -500,7 +500,7 @@ answers without a key at a much lower rate, which is not enough for scheduled co
 A wallet costs two requests, its balance and its jettons. The GRAM price is asked only for a wallet that holds
 GRAM, and is reused for five minutes, so one run asks it once. Requests are at least 1.1 seconds apart, under
 the free tier's one a second, so a run with many TON wallets takes about two seconds per wallet instead of
-being refused. A 429 is retried after 2, 5 and 10 seconds, with the wait shown on the wallet's chip, and after
+being refused. A 429 is retried after 2, 5 and 10 seconds, with the wait shown in the wallet's row, and after
 that the wallet fails with a plain message: without a key it suggests one.
 
 The native coin was renamed from TON to GRAM in 2026. Exchanges list it as GRAM and halted their TON markets
@@ -840,14 +840,21 @@ token. Reports are pushed rather than pulled so that taking over Stashboard give
 
 No build step: plain HTML, CSS and ES modules. ECharts and the font are served from `node_modules`.
 
+- **Look.** The palette is a safe: green enamel surfaces, brass (`--amber`) for the one main action, the open view
+  and the net worth line, ivory for figures, verdigris (`--teal`) for cold. Tokens are in `common/base.css`: three
+  surfaces (`--ink` page, `--surface` panel, `--raised` pressed or floating), `--line` for dividers, `--edge` for
+  control outlines, and shared sizes for controls, radii and the header. Panels are for things that stand beside the
+  content (accounts, notices, the heat scale, a DeFi protocol), and tables sit on the page itself. The one typeface is
+  Commissioner, latin and cyrillic, with tabular figures in tables. Controls are 40 pixels high, 44 on a touch
+  screen.
 - **Loading, empty and first read.** The page has four states, set on `<body data-state>`:
   - `loading`, before the first answer: every block already holds a skeleton of its own shape in the HTML (the
-    net worth, the facts, three account chips, the strip, legend, notes, chart, table rows, cards), so the layout
+    net worth, the facts, the chart, the strip, legend, largest positions, account rows, table rows, cards), so the layout
     does not jump when data arrives and the skeleton shows even before the script has loaded;
   - `empty`, with no account yet: the numbers and tabs are hidden and an onboarding screen offers _Add a wallet_
     or _Add an exchange_ (each opens the dialog in that mode);
-  - `reading`, while the first update of a new setup runs: skeletons stay where balances will go, the line under
-    the net worth names the account being read, and accounts not read yet are not flagged as problems;
+  - `reading`, while the first update of a new setup runs: skeletons stay where balances will go, the line
+    next to the view's title names the account being read, and accounts not read yet are not flagged as problems;
   - `ready`.
     The summary and the views fade in when the state changes, except with reduced motion, and skeletons do not
     shimmer then. Past the first read, empty places say when they fill: a 24-hour, 7-day or 30-day change that
@@ -883,9 +890,8 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   the pointer over the tabs repainted the page. A test in `test/web/modules.test.ts` fails if a page script writes
   history again. A link to a view (_How heat is scored_) is handled by script for the same reason. The page also sets
   `overscroll-behavior-x: none`, so a sideways scroll does not start a back swipe by accident. No element id equals a
-  view name, so a hash never scrolls to an anchor. Switching from deep in a view scrolls to where the tab bar sits in
-  the page, computed rather than with `scrollIntoView`, which treats a stuck sticky element differently from one
-  browser to another.
+  view name, so a hash never scrolls to an anchor. Every switch
+  scrolls to the top of the page.
 - **Text** names what the person can do and what state things are in, not how Stashboard works inside, and says
   a thing once per screen: a reading the scale already shows gets no sentence, an action gets one button. It joins
   clauses with full stops, not semicolons, and lists reasons as separate tags.
@@ -896,21 +902,24 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   line, marks the field `aria-invalid` with a red border and focuses it, and typing in the field clears the
   mark. The server checks everything again. A test in `test/web/modules.test.ts` fails when a page brings a
   browser check back.
-- **Header.** The header holds only Settings and, when sign-in is on, a sign-out button next to it. Adding a wallet or an exchange starts from the dashed chip at the
-  end of the account chips, next to what it adds to, so it is not mistaken for
-  adding a user.
+- **Header.** One bar sticks to the top with the logo, the views, the net worth and Settings, plus a sign-out button
+  when sign-in is on. Under it, each view starts with its title, the eye that hides amounts, and when balances were
+  updated with the Update now button. Adding a wallet or an exchange starts under the account list on the overview,
+  and next to the title of the Accounts view.
+- **Overview.** The net worth, its changes and its history come first, then notices, then the allocation beside a
+  panel with the accounts and Fear & Greed. The other views leave all of that out and start with their own content.
+  History opens as one line of the net worth, on an axis fitted to its range so that small moves show. _By category_
+  stacks the categories from zero.
 - **Adding an account** shows what each choice covers before anything is typed: Wallet carries the ETH, SOL and
   TON logos, Exchange the logos of the exchanges, and the exchange list has a logo on every option. A pasted
   address is recognised by its shape, its network's logo appears inside the field, and the line under it says
   what is read: every EVM chain at once (with the logos of the main ones), Solana tokens and staking, GRAM and
   whitelisted jettons on TON. For Bybit and Gate it shows this server's address to bind the key to.
-- **Account chips.** `/api/portfolio` lists accounts largest first, so the chips and the Accounts view share one
-  order. The summary shows the ten largest and folds the rest into an "N more" chip that switches to the
-  Accounts view and scrolls to it, so a long list of small wallets does not push the views down. An account
-  that is not read yet or out of date keeps its chip whatever its size, since it needs a look, and a new
-  account, worth nothing until read, would otherwise vanish the moment it is added. On a phone the chips are
-  tiles in two equal columns with the amount at the right edge, so ten accounts take five even rows instead of
-  ragged lines, and _Add wallet or exchange_ spans both columns.
+- **Account list.** `/api/portfolio` lists accounts largest first, so the overview and the Accounts view share one
+  order. The overview shows the ten largest and folds the rest into an "N more" row that opens the Accounts view, so a
+  long list of small wallets does not stretch the panel. An account that is not read yet or out of date keeps its
+  row whatever its size, since it needs a look, and a new account, worth nothing until read, would otherwise vanish
+  the moment it is added.
 - **Settings panel.** The Settings button in the header opens a panel from the right with who is signed in, the
   board switch, notifications, the shared links (copy, open, turn off), and for the admin the people (invite,
   reset, remove, pending links) and Server: the update schedule, the Zerion requests left today and the backup.
@@ -926,30 +935,27 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   panel whose content fits would otherwise move the dashboard behind it. The page keeps the scrollbar's gutter,
   so the layout does not shift when scrolling stops.
 - **Hidden amounts.** One setting per person, stored on the server (`hide_amounts` in `users`), so it holds
-  on every device. It turns dollar amounts and quantities into dots: the net worth, account chips,
+  on every device. It turns dollar amounts and quantities into dots: the net worth, the account list,
   allocation legend and tooltips, history axis and tooltip, positions, where-held rows, DeFi and accounts.
   Shares, changes, prices and heat stay. The eye next to the net worth flips the same setting. It is about a
   screen being seen, not a security boundary: the API still returns amounts to the signed-in person. The share
   dialog starts with amounts off while they are hidden.
 
-- **Views.** Overview, Positions, Signals, DeFi, Accounts and Board share one tab bar. The DeFi tab is left out while
-  there is no DeFi position worth a dollar, and the overview opens instead when it was the one open. The bar sticks to
-  the top and shows the net worth at its right end once the large figure scrolls away. The tabs never move: the figure
-  takes space only on the right, so a tab cannot slide from under the pointer when the bar sticks or unsticks. The bar
-  is opaque, so nothing shows through it. A short view stays as short as its content: switching to it from deep in a
-  long one may unstick the bar, which is harmless now that the tabs do not move. On a phone the tabs share the width
-  of the bar, the net worth stays out of it, counts other than overheated assets and accounts in trouble are left out
-  and those two become a dot, and Board is a numbered list, so the tabs fit down to 320 pixels with both dots showing. Under
-  375 pixels the tabs are smaller and closer together. The bar itself never scrolls, and nothing in it reaches past
-  its edge: a bar that could scroll even by a pixel let iOS drag the tabs up, down and sideways under a swipe. Arrow
-  keys move between tabs. Tabs get their handlers whether hidden or not, since Board starts hidden. Switching from
-  deep in a long view opens the next one at its start. The history
-  chart is resized when the overview is shown, because a chart drawn while hidden has no size. A tab's count is what
-  its view lists: DeFi counts its cards, one per protocol and chain worth at least a dollar, from the same grouping
-  that draws them.
-- **Progress.** While an update runs, the page asks `/api/progress` every second and shows each account's state on its
-  chip and the account being read under the net worth. Until the first of their own accounts is read, the line
-  says when it starts ("Update starts in about 40 s"). A chip is drawn again only when what it shows changes, so the
+- **Views.** Overview, Positions, Signals, DeFi, Accounts, Board and Projects share one tab bar. The DeFi tab is left
+  out while there is no DeFi position worth a dollar, and the overview opens instead when it was the one open. The
+  header shows the net worth at its right end whenever the large figure is out of sight, in space kept for it, so no
+  tab slides from under the pointer. The header is opaque, so nothing shows through it. Under 1100 pixels the tabs take
+  a second row of the header. On a phone they are a bar fixed to the bottom, an icon and a label each, sharing the
+  width equally, so all seven fit down to 320 pixels. Counts are left out there, except that overheated assets and
+  trouble with accounts or projects become a dot on the icon. The bar itself never scrolls: one that could scroll even by a pixel let
+  iOS drag the tabs up, down and sideways under a swipe. Arrow keys move between tabs. Tabs get their handlers
+  whether hidden or not, since Board starts hidden. Every switch opens the next view at its start. From 1200 pixels the
+  column names of Positions and Signals stick under the header. The history chart is resized when the overview is
+  shown, because a chart drawn while hidden has no size. A tab's count is what its view lists: DeFi counts its cards,
+  one per protocol and chain worth at least a dollar, from the same grouping that draws them.
+- **Progress.** While an update runs, the page asks `/api/progress` every second and shows each account's state in its
+  row and the account being read next to the view's title. Until the first of their own accounts is read, the line
+  says when it starts ("Update starts in about 40 s"). A row is drawn again only when what it shows changes, so the
   spinning icon of the account being read keeps turning instead of starting over every second. Logos and categories of
   new tokens arrive after an update, so the page reloads its data 20 seconds later.
 - **Updates of the server.** `/api/portfolio` carries a stamp of the page's own files. A tab left open across
@@ -962,7 +968,7 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   offline. An app on the home screen has no reload, so the page loads its data again when it is shown after more
   than a minute away. That happens when the person opens it, not on a timer.
 - **Notices.** Problems are grouped by cause, one notice per cause rather than per account. Only allowance
-  notes and failures are shown; routine warnings such as unpriced spam stay in the Accounts view. A chip
+  notes and failures are shown; routine warnings such as unpriced spam stay in the Accounts view. A row
   gets a clock when some of its balances are older than two scheduled updates. Holdings worth a dollar or more
   that turned overheated and were not dismissed share one notice, largest first, with their share of the
   portfolio. It links to Signals filtered to the overheated zone and can be dismissed. The tab's _N hot_
@@ -981,8 +987,8 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   borrowed token that was swapped away, is listed after them with a negative amount and share and an outlined
   swatch, and never folds into "Other", so a loan stays visible. When the net worth is not above zero, shares
   are of what is held instead.
-- **Chart labels.** The chart measures axis labels on a canvas and draws them in SVG. Both get the same
-  system font list, plus 10 pixels to spare, or the first character of a wide label is cut off.
+- **Chart labels.** The chart measures axis labels on a canvas and draws them in SVG. Both get
+  Commissioner, loaded before the first drawing, plus 10 pixels to spare, or the first character of a wide label is cut off.
 - **Ordering.** Signals list the largest holdings first: an overheated 10% position matters more than an
   overheated 0.5% one. Positions under a dollar are hidden until asked for; share bars are scaled to the
   largest position. On a phone Positions leaves out quantity, price, share and the 7-day change, so a row fits

@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="dark" />
     <title>Stashboard</title>
-    <meta name="theme-color" content="#0b0f14" />
+    <meta name="theme-color" content="#10211d" />
     <link rel="icon" href="/logo.svg" />
     <link rel="apple-touch-icon" href="/common/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/common/manifest.webmanifest" />
@@ -17,16 +17,49 @@
     <link rel="stylesheet" href="/dashboard/projects.css" />
     <link rel="stylesheet" href="/dashboard/snow.css" />
   </head>
-  <body data-state="loading">
-    <header class="top">
-      <a class="brand" href="/"
+  <body data-state="loading" data-view="overview">
+    <header class="top" id="top">
+      <a class="brand" href="/" aria-label="Stashboard"
         ><img src="/logo.svg" alt="" width="28" height="28" /><span>stash</span><span>board</span></a
       >
+      <nav class="views" id="views" aria-label="Sections">
+        <div class="tabs" role="tablist" aria-label="Sections">
+          <button role="tab" type="button" id="tab-overview" aria-controls="view-overview" data-view="overview">
+            <svg class="icon" aria-hidden="true"><use href="#chart-pie"></use></svg
+            ><span class="tab-label">Overview</span>
+          </button>
+          <button role="tab" type="button" id="tab-positions" aria-controls="view-positions" data-view="positions">
+            <svg class="icon" aria-hidden="true"><use href="#coins"></use></svg><span class="tab-label">Positions</span
+            ><span class="count" data-count="positions"></span>
+          </button>
+          <button role="tab" type="button" id="tab-signals" aria-controls="view-signals" data-view="signals">
+            <svg class="icon" aria-hidden="true"><use href="#activity"></use></svg><span class="tab-label">Signals</span
+            ><span class="count" data-count="signals"></span>
+          </button>
+          <button role="tab" type="button" id="tab-defi" aria-controls="view-defi" data-view="defi">
+            <svg class="icon" aria-hidden="true"><use href="#layers"></use></svg><span class="tab-label">DeFi</span
+            ><span class="count" data-count="defi"></span>
+          </button>
+          <button role="tab" type="button" id="tab-accounts" aria-controls="view-accounts" data-view="accounts">
+            <svg class="icon" aria-hidden="true"><use href="#wallet"></use></svg><span class="tab-label">Accounts</span
+            ><span class="count" data-count="accounts"></span>
+          </button>
+          <button role="tab" type="button" id="tab-board" aria-controls="view-board" data-view="board" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#list-ordered"></use></svg
+            ><span class="tab-label">Board</span><span class="count" data-count="board"></span>
+          </button>
+          <button role="tab" type="button" id="tab-projects" aria-controls="view-projects" data-view="projects" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#bot"></use></svg><span class="tab-label">Projects</span
+            ><span class="count" data-count="projects"></span>
+          </button>
+        </div>
+      </nav>
       <div class="top-actions">
-        <button class="button" id="open-account" type="button">
-          <svg class="icon" aria-hidden="true"><use href="#settings"></use></svg>Settings
+        <span class="top-worth num" id="top-worth" aria-hidden="true"></span>
+        <button class="icon-button" id="open-account" type="button" aria-label="Settings" title="Settings">
+          <svg class="icon" aria-hidden="true"><use href="#settings"></use></svg>
         </button>
-        <button class="button" id="sign-out" type="button" aria-label="Sign out" title="Sign out" hidden>
+        <button class="icon-button" id="sign-out" type="button" aria-label="Sign out" title="Sign out" hidden>
           <svg class="icon" aria-hidden="true"><use href="#log-out"></use></svg>
         </button>
       </div>
@@ -42,63 +75,28 @@
         <span id="viewing-place"></span>
       </nav>
 
-      <section class="summary" aria-labelledby="net-worth-label">
-        <div class="worth">
-          <div class="worth-label">
-            <h1 id="net-worth-label">Net worth</h1>
-            <button
-              class="icon-button small"
-              id="privacy"
-              type="button"
-              aria-pressed="false"
-              aria-label="Hide amounts"
-              title="Hide amounts"
-            >
-              <svg class="icon" aria-hidden="true"><use href="#eye"></use></svg>
-            </button>
-          </div>
-          <p class="worth-value" id="net-worth"><span class="skeleton sk-worth" aria-hidden="true"></span></p>
-          <p class="worth-meta">
-            <button class="icon-button" id="collect" type="button" aria-label="Update now" title="Update now">
-              <svg class="icon" aria-hidden="true"><use href="#refresh-cw"></use></svg>
-            </button>
-            <span id="updated"><span class="skeleton sk-line" aria-hidden="true"></span></span>
-          </p>
-        </div>
-        <dl class="facts" id="facts" aria-busy="true">
-          <div>
-            <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
-            <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
-          </div>
-          <div>
-            <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
-            <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
-          </div>
-          <div>
-            <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
-            <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
-          </div>
-          <div>
-            <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
-            <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
-          </div>
-          <div>
-            <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
-            <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
-          </div>
-          <div>
-            <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
-            <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
-          </div>
-        </dl>
-      </section>
-
-      <ul class="sources" id="sources" aria-label="Accounts">
-        <li class="skeleton sk-chip" aria-hidden="true"></li>
-        <li class="skeleton sk-chip" aria-hidden="true"></li>
-        <li class="skeleton sk-chip" aria-hidden="true"></li>
-      </ul>
-      <ul class="notices" id="notices"></ul>
+      <div class="page-head">
+        <h1 id="page-title">Net worth</h1>
+        <button
+          class="icon-button"
+          id="privacy"
+          type="button"
+          aria-pressed="false"
+          aria-label="Hide amounts"
+          title="Hide amounts"
+        >
+          <svg class="icon" aria-hidden="true"><use href="#eye"></use></svg>
+        </button>
+        <p class="status">
+          <span id="updated"><span class="skeleton sk-line" aria-hidden="true"></span></span>
+          <button class="icon-button" id="collect" type="button" aria-label="Update now" title="Update now">
+            <svg class="icon" aria-hidden="true"><use href="#refresh-cw"></use></svg>
+          </button>
+        </p>
+        <button class="button" id="add-account" type="button" data-open-add="wallet">
+          <svg class="icon" aria-hidden="true"><use href="#plus"></use></svg>Add wallet or exchange
+        </button>
+      </div>
 
       <section class="onboarding" id="welcome" aria-labelledby="welcome-title">
         <h2 id="welcome-title">Add your first account</h2>
@@ -124,58 +122,59 @@
       </section>
 
       <div id="content">
-        <nav class="views" id="views" aria-label="Sections">
-          <span class="views-worth num" id="views-worth" aria-hidden="true"></span>
-          <div class="tabs" role="tablist" aria-label="Sections">
-            <button role="tab" type="button" id="tab-overview" aria-controls="view-overview" data-view="overview">
-              Overview
-            </button>
-            <button role="tab" type="button" id="tab-positions" aria-controls="view-positions" data-view="positions">
-              Positions<span class="count" data-count="positions"></span>
-            </button>
-            <button role="tab" type="button" id="tab-signals" aria-controls="view-signals" data-view="signals">
-              Signals<span class="count" data-count="signals"></span>
-            </button>
-            <button role="tab" type="button" id="tab-defi" aria-controls="view-defi" data-view="defi">
-              DeFi<span class="count" data-count="defi"></span>
-            </button>
-            <button role="tab" type="button" id="tab-accounts" aria-controls="view-accounts" data-view="accounts">
-              Accounts<span class="count" data-count="accounts"></span>
-            </button>
-            <button role="tab" type="button" id="tab-board" aria-controls="view-board" data-view="board" hidden>
-              <svg class="icon tab-icon" aria-hidden="true"><use href="#list-ordered"></use></svg
-              ><span class="tab-label">Board</span><span class="count" data-count="board"></span>
-            </button>
-            <button
-              role="tab"
-              type="button"
-              id="tab-projects"
-              aria-controls="view-projects"
-              data-view="projects"
-              hidden
-            >
-              Projects<span class="count" data-count="projects"></span>
-            </button>
-          </div>
-        </nav>
-
         <div class="view" id="view-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
-          <div class="overview-empty" id="overview-empty" hidden></div>
-          <div id="overview-content">
-            <section aria-labelledby="allocation-title">
-              <div class="section-head">
-                <h2 id="allocation-title">Allocation</h2>
-                <div class="head-actions">
-                  <div class="segmented" id="dimension" role="group" aria-label="Group allocation by"></div>
+          <section class="summary" aria-labelledby="page-title">
+            <p class="worth-value" id="net-worth"><span class="skeleton sk-worth" aria-hidden="true"></span></p>
+            <dl class="facts" id="facts" aria-busy="true">
+              <div>
+                <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
+                <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
+              </div>
+              <div>
+                <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
+                <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
+              </div>
+              <div>
+                <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
+                <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
+              </div>
+              <div>
+                <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
+                <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
+              </div>
+              <div>
+                <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
+                <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="history" id="history-section" aria-labelledby="history-title">
+            <h2 class="sr-only" id="history-title">History</h2>
+            <div class="chart" id="history"><span class="skeleton sk-chart" aria-hidden="true"></span></div>
+            <p class="empty" id="history-empty" hidden></p>
+            <div class="history-controls">
+              <div class="segmented" id="period" role="group" aria-label="History period"></div>
+              <div class="segmented" id="history-mode" role="group" aria-label="Show history as"></div>
+            </div>
+          </section>
+
+          <ul class="notices" id="notices"></ul>
+
+          <div class="overview-grid">
+            <div class="overview-main">
+              <div class="overview-empty" id="overview-empty" hidden></div>
+              <section id="overview-content" aria-labelledby="allocation-title">
+                <div class="section-head">
+                  <h2 id="allocation-title">Allocation</h2>
                   <button class="button" id="open-share" type="button">
                     <svg class="icon" aria-hidden="true"><use href="#share-2"></use></svg>Share
                   </button>
+                  <div class="segmented" id="dimension" role="group" aria-label="Group allocation by"></div>
                 </div>
-              </div>
-              <div class="strip" id="strip" role="img" aria-label="Allocation of the portfolio">
-                <span class="skeleton sk-strip" aria-hidden="true"></span>
-              </div>
-              <div class="allocation">
+                <div class="strip" id="strip" role="img" aria-label="Allocation of the portfolio">
+                  <span class="skeleton sk-strip" aria-hidden="true"></span>
+                </div>
                 <ul class="legend" id="legend">
                   <li class="sk-legend"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
                   <li class="sk-legend"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
@@ -184,25 +183,33 @@
                   <li class="sk-legend"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
                   <li class="sk-legend"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
                 </ul>
-                <aside class="notes" id="allocation-notes">
-                  <span class="skeleton sk-block" aria-hidden="true"></span>
-                </aside>
-              </div>
-            </section>
-
-            <section aria-labelledby="history-title">
-              <div class="section-head">
-                <h2 id="history-title">History</h2>
-                <div class="segmented" id="period" role="group" aria-label="History period"></div>
-              </div>
-              <div class="chart" id="history"><span class="skeleton sk-chart" aria-hidden="true"></span></div>
-              <p class="empty" id="history-empty" hidden></p>
-            </section>
+                <div class="largest" id="largest"><span class="skeleton sk-block" aria-hidden="true"></span></div>
+              </section>
+            </div>
+            <aside class="side">
+              <section aria-labelledby="sources-title">
+                <h2 id="sources-title">Accounts</h2>
+                <ul class="sources" id="sources">
+                  <li class="sk-legend"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
+                  <li class="sk-legend"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
+                  <li class="sk-legend"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
+                  <li class="sk-legend"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
+                </ul>
+              </section>
+              <section id="market-section" aria-labelledby="market-title">
+                <h2 id="market-title">Market</h2>
+                <dl class="market" id="market">
+                  <div>
+                    <dt><span class="skeleton sk-label" aria-hidden="true"></span></dt>
+                    <dd><span class="skeleton sk-fact" aria-hidden="true"></span></dd>
+                  </div>
+                </dl>
+              </section>
+            </aside>
           </div>
         </div>
 
         <div class="view" id="view-positions" role="tabpanel" aria-labelledby="tab-positions" tabindex="0" hidden>
-          <h2 class="sr-only">Positions</h2>
           <div class="table-wrap">
             <table class="positions" id="positions-table">
               <thead></thead>
@@ -232,7 +239,6 @@
         </div>
 
         <div class="view" id="view-signals" role="tabpanel" aria-labelledby="tab-signals" tabindex="0" hidden>
-          <h2 class="sr-only">Signals</h2>
           <div class="heat-guide" id="heat-guide"><span class="skeleton sk-block" aria-hidden="true"></span></div>
           <div class="table-wrap">
             <table class="signal-table" id="signal-table">
@@ -243,12 +249,10 @@
         </div>
 
         <div class="view" id="view-defi" role="tabpanel" aria-labelledby="tab-defi" tabindex="0" hidden>
-          <h2 class="sr-only">DeFi</h2>
           <div id="defi-list"><span class="skeleton sk-card" aria-hidden="true"></span></div>
         </div>
 
         <div class="view" id="view-accounts" role="tabpanel" aria-labelledby="tab-accounts" tabindex="0" hidden>
-          <h2 class="sr-only">Accounts</h2>
           <ul class="wallets" id="wallets">
             <li class="sk-row"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
             <li class="sk-row"><span class="skeleton sk-line wide" aria-hidden="true"></span></li>
@@ -257,12 +261,10 @@
         </div>
 
         <div class="view" id="view-board" role="tabpanel" aria-labelledby="tab-board" tabindex="0" hidden>
-          <h2 class="sr-only">Board</h2>
           <div id="board"><span class="skeleton sk-block" aria-hidden="true"></span></div>
         </div>
 
         <div class="view" id="view-projects" role="tabpanel" aria-labelledby="tab-projects" tabindex="0" hidden>
-          <h2 class="sr-only">Projects</h2>
           <div id="projects"><span class="skeleton sk-block" aria-hidden="true"></span></div>
         </div>
       </div>

@@ -86,8 +86,8 @@ function crystal() {
       </radialGradient>
       <radialGradient id="snow-heart" cx="0.42" cy="0.38" r="0.7">
         <stop offset="0" stop-color="#ffffff"/>
-        <stop offset="0.45" stop-color="#d9f6f2"/>
-        <stop offset="1" stop-color="#4cc9c0"/>
+        <stop offset="0.45" stop-color="#e2f2ea"/>
+        <stop offset="1" stop-color="#86bfae"/>
       </radialGradient>
     </defs>
     <symbol id="snow-crystal" viewBox="-50 -50 100 100">
