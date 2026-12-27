@@ -15,6 +15,7 @@ import {
   savePriceChanges,
   saveSignals,
   startSnapshot,
+  upsertLots,
 } from '../../src/storage/index.ts';
 import type { Zone } from '../../src/domain/heat.ts';
 import type { Holding } from '../../src/domain/types.ts';
@@ -49,7 +50,7 @@ function seeded() {
 }
 
 test('history carries a failed account forward instead of dropping it', () => {
-  const points = historyView(seeded(), ADMIN_ID, resolve, null);
+  const { points } = historyView(seeded(), ADMIN_ID, resolve, null);
   assert.deepEqual(
     points.map((p) => [p.total, p.categories]),
     [
@@ -179,7 +180,8 @@ test('a wallet added since does not count as growth, and history covers the port
 
   const view = portfolioView(db, ADMIN_ID, resolve, now);
   assert.equal(view.netWorth, 3200);
-  assert.ok(Math.abs(view.changes.d1!.change - 0.1) < 1e-12);
+  assert.ok(Math.abs(view.changes.d1!.amount - 200) < 1e-9);
+  assert.ok(Math.abs(view.changes.d1!.change - 200 / (2000 + 1000 / 47)) < 1e-12);
   assert.equal(view.historySince, at(48));
 
   const bigger = addWallet(db, ADMIN_ID, '0x2F62F2B4c5fcd7570a709DeC05D68EA19c82A9ec');
@@ -277,4 +279,43 @@ test('a cold asset is news the same way, until it warms up, and neither episode 
   read(14, 'neutral', 50);
   assert.equal(signal().since, null);
   assert.deepEqual(markHeatSeen(db, ADMIN_ID, ['ETH']), [], 'nothing to dismiss in between');
+});
+
+test('a withdrawal is marked on the history and does not count as a fall, at the top or under the chart', () => {
+  const db = openDb(mkdtempSync(join(tmpdir(), 'stashboard-test-')));
+  const now = new Date('2026-11-18T12:00:00.000Z');
+  const at = (hours: number) => new Date(now.getTime() - hours * 60 * 60 * 1000).toISOString();
+  const wallet = addWallet(db, ADMIN_ID, '0x52908400098527886E0F7030069857D2E4169EE7');
+  const read = (hours: number, ...holdings: Holding[]) => {
+    const snapshot = startSnapshot(db);
+    saveOutcome(db, snapshot, wallet.id, { status: 'ok', holdings, warnings: [] });
+    finishSnapshot(db, snapshot);
+    db.prepare('UPDATE snapshots SET started_at = ? WHERE id = ?').run(at(hours), snapshot);
+  };
+  read(200, holding('ETH', 1, 2000), holding('USDC', 1000, 1));
+  read(100, holding('ETH', 1, 2000), holding('USDC', 400, 1));
+  read(0, holding('ETH', 1, 2100), holding('USDC', 400, 1));
+
+  const { marks, period } = historyView(db, ADMIN_ID, resolve, 7, now);
+  assert.deepEqual(marks, [{ time: at(100), total: 2400, amount: -600, approximate: true }]);
+  assert.deepEqual(period, { market: 100, moved: -600, added: 0, approximate: true });
+  const { d7 } = portfolioView(db, ADMIN_ID, resolve, now).changes;
+  assert.equal(d7!.amount, 100);
+  assert.ok(Math.abs(d7!.change - 100 / 2700) < 1e-12);
+
+  upsertLots(db, ADMIN_ID, wallet.id, 'zerion', [
+    {
+      externalId: 'out',
+      kind: 'transfer',
+      symbol: 'USDC',
+      side: 'out',
+      quantity: 600,
+      price: 1,
+      counter: null,
+      time: at(101),
+    },
+  ]);
+  const confirmed = historyView(db, ADMIN_ID, resolve, 7, now);
+  assert.equal(confirmed.marks[0]!.approximate, false);
+  assert.equal(confirmed.period!.approximate, false);
 });

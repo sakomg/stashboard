@@ -23,7 +23,7 @@ import { renderSignals } from './signals.js';
 import { $, DUST_USD, actions, busy, firstRead, state, viewing } from './state.js';
 import { switchView } from './views.js';
 
-const CHIP_LIMIT = 10;
+const CHIP_LIMIT = 6;
 
 function historyDue(days) {
   const since = state.data.historySince;

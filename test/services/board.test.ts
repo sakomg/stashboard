@@ -107,7 +107,7 @@ test('a portfolio on the board opens as the dashboard, without account names or 
   for (const secret of ['Wallet of', 'Friend', ...ADDRESSES.map((a) => a.slice(0, 6))]) {
     assert.ok(!text.includes(secret), secret);
   }
-  assert.equal(boardHistory(db, ids[1]!, top.key, resolveFor, null)?.at(-1)?.total, 8100.5);
+  assert.equal(boardHistory(db, ids[1]!, top.key, resolveFor, null)?.points.at(-1)?.total, 8100.5);
   assert.equal(boardPortfolio(db, ids[1]!, 'nonsense', resolveFor), null);
 });
 

@@ -117,7 +117,14 @@ const fixed = (q: number) => () => q;
 const POSITIONS: Position[] = [
   { account: exchange, chain: 'binance', protocol: 'Spot', symbol: 'BTC', type: 'wallet', quantity: fixed(0.118) },
   { account: exchange, chain: 'binance', protocol: 'Spot', symbol: 'BNB', type: 'wallet', quantity: fixed(3.2) },
-  { account: exchange, chain: 'binance', protocol: 'Earn', symbol: 'USDT', type: 'earn', quantity: fixed(2_450) },
+  {
+    account: exchange,
+    chain: 'binance',
+    protocol: 'Earn',
+    symbol: 'USDT',
+    type: 'earn',
+    quantity: (step) => (step < 278 ? 2_750 : step < 300 ? 4_150 : step < 318 ? 3_800 : 2_450),
+  },
   { account: exchange, chain: 'binance', protocol: 'Earn', symbol: 'SOL', type: 'earn', quantity: fixed(38) },
   { account: exchange, chain: 'binance', protocol: 'Spot', symbol: 'NVDAB', type: 'wallet', quantity: fixed(6) },
   {
@@ -130,7 +137,14 @@ const POSITIONS: Position[] = [
   },
   { account: ledger.id, chain: 'ethereum', protocol: null, symbol: 'LDO', type: 'wallet', quantity: fixed(1_150) },
   { account: ledger.id, chain: 'arbitrum', protocol: null, symbol: 'ARB', type: 'wallet', quantity: fixed(3_200) },
-  { account: ledger.id, chain: 'base', protocol: null, symbol: 'USDC', type: 'wallet', quantity: fixed(3_900) },
+  {
+    account: ledger.id,
+    chain: 'base',
+    protocol: null,
+    symbol: 'USDC',
+    type: 'wallet',
+    quantity: (step) => (step < 240 ? 6_111 : 3_900),
+  },
   { account: ledger.id, chain: 'arbitrum', protocol: 'Aave V3', symbol: 'WETH', type: 'deposit', quantity: fixed(1.5) },
   {
     account: ledger.id,

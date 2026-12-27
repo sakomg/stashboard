@@ -116,8 +116,10 @@ export function snapshotAt(db: DatabaseSync, time: Date): SnapshotInfo | undefin
 interface SnapshotValue {
   snapshotId: number;
   accountId: number;
+  kind: string;
   status: 'ok' | 'error';
   symbol: string | null;
+  margin: number | null;
   quantity: number | null;
   price: number | null;
   value: number | null;
@@ -126,13 +128,14 @@ interface SnapshotValue {
 export function snapshotValues(db: DatabaseSync, userId: number): SnapshotValue[] {
   return db
     .prepare(
-      `SELECT sa.snapshot_id AS snapshotId, sa.account_id AS accountId, sa.status, h.symbol,
+      `SELECT sa.snapshot_id AS snapshotId, sa.account_id AS accountId, a.kind, sa.status, h.symbol,
+              (h.type = 'futures' OR (a.kind = 'bybit' AND h.protocol = 'Unified Trading')) AS margin,
               SUM(h.quantity) AS quantity, MAX(h.price) AS price, SUM(h.value_usd) AS value
          FROM snapshot_accounts sa
          JOIN accounts a ON a.id = sa.account_id
          LEFT JOIN holdings h ON h.snapshot_id = sa.snapshot_id AND h.account_id = sa.account_id
         WHERE a.user_id = ?
-        GROUP BY sa.snapshot_id, sa.account_id, h.symbol
+        GROUP BY sa.snapshot_id, sa.account_id, h.symbol, margin
         ORDER BY sa.snapshot_id`,
     )
     .all(userId) as unknown as SnapshotValue[];

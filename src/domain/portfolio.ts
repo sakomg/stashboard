@@ -51,27 +51,6 @@ interface Estimate extends Change {
 
 const MIN_COVERAGE = 0.5;
 
-interface AccountChange {
-  now: number;
-  then: number | null;
-}
-
-export function historyChange(accounts: AccountChange[]): Change | null {
-  let now = 0;
-  let then = 0;
-  let covered = 0;
-  let total = 0;
-  for (const a of accounts) {
-    total += Math.abs(a.now);
-    if (a.then === null) continue;
-    covered += Math.abs(a.now);
-    now += a.now;
-    then += a.then;
-  }
-  if (then === 0 || (total > 0 && covered / total < MIN_COVERAGE)) return null;
-  return { change: now / then - 1, amount: now - then };
-}
-
 interface AccountHistory {
   value: number;
   since: string | null;

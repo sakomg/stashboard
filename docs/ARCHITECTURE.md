@@ -147,12 +147,41 @@ read one of them, so it starts when they added their first account. An account t
 snapshot keeps its previous value there, so a source being down does not show as a drop in net worth. Long
 ranges are thinned evenly to 240 points, always keeping the most recent one.
 
-The 24-hour, 7-day, 30-day and 90-day changes compare with the snapshot at or before that time, account by
-account: only accounts read by then count, at both ends, so a wallet or exchange added in between is not growth.
-When those accounts hold less than half of today's net worth (in absolute value, so a loan counts), the change
+The 24-hour, 7-day, 30-day and 90-day changes are the market's part of the difference from the snapshot at or before
+that time (see Deposits and withdrawals), so a deposit, a withdrawal or an account added in between is not growth.
+When the accounts read by then hold less than half of today's net worth (in absolute value, so a loan counts), the change
 from history is not given and the estimate below stands in. The page learns when history will cover enough from
 `historySince`: the first read of the account that brings the accounts first read by then to half of today's net
 worth, oldest first.
+
+### Deposits and withdrawals
+
+`domain/flows.ts` splits every step of the history, from one snapshot to the next, into the market, money moved in or
+out, and accounts added. `/api/history` returns the points with the marks and the sums of the period, and the changes
+in `/api/portfolio` come from the same steps, so the two agree.
+
+- **From balances.** For each account and symbol, the change in quantity at the current price is money moved, and the
+  rest is the market. Quantity is value over price, so a loan counts below zero. The sums are taken over all accounts,
+  so a trade, a loan and a move between own accounts come to about nothing.
+- **Noise.** Without a transfer record, a step under a dollar, 0.5% of what is held or 5% of the step's turnover goes
+  to the market: rewards, interest, fees, slippage.
+- **Balances that earn.** Stablecoins in futures wallets and in Bybit's unified account, which is read at its equity,
+  change with the result of positions. Such a change only offsets an opposite one elsewhere (money moved into futures)
+  and is otherwise the market. So a deposit straight into a futures wallet on an exchange without records reads as
+  growth. OKX's trading account and Gate's unified account count as plain balances, since no records would show their
+  deposits otherwise, and a large futures result there can read as a deposit or a withdrawal.
+- **Records.** The transfers read for the average cost are matched to the step whose balance changed by the same
+  amount within 10%, up to a day before the record or one step after. For Bybit a record decides the amount, matched or
+  not. For wallets it only confirms it: a protocol deposit or a spam token has records that are no withdrawal or
+  deposit. Without a confirming record the amount is shown with `≈`. Bybit records come with the daily read, so until
+  then its stablecoin transfers are in the market's part.
+- **Marks.** Money that returns within a day cancels out and has no mark. Within seven days it cancels when the
+  accounts' records are read past that time and show no transfer: then the balance was unread, not gone. The sums keep
+  both sides, so a period that starts in between has no false growth. Marks of one direction closer than a sixtieth of
+  the range are one, and points with a mark survive the thinning.
+- **Percentage.** The market's part over the money that was there: the starting value plus each movement weighted by
+  the part of the period it was in (the Modified Dietz method). Without movements that is the plain change. When that
+  base is not positive, or the loss is larger than it, there is no change from history.
 
 ### Estimated changes
 
@@ -165,7 +194,7 @@ all accounts, are left out, as are CoinGecko tokens from the 24-hour estimate, a
 rest. A borrowed asset that got dearer counts against it. With less than half of the portfolio covered, or price
 changes older than two days (half a day for the 24-hour one), there is no estimate. The page shows an estimate
 with `≈` and a help button saying what it covers and when the change from history takes over. It leaves out
-deposits, withdrawals and trades, which the change from history includes.
+deposits, withdrawals and trades. The change from history leaves out the first two as well.
 
 ### Average entry
 
@@ -919,7 +948,7 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   what is read: every EVM chain at once (with the logos of the main ones), Solana tokens and staking, GRAM and
   whitelisted jettons on TON. For Bybit and Gate it shows this server's address to bind the key to.
 - **Account list.** `/api/portfolio` lists accounts largest first, so the overview and the Accounts view share one
-  order. The overview shows the ten largest and folds the rest into an "N more" row that opens the Accounts view, so a
+  order. The overview shows the six largest and folds the rest into an "N more" row that opens the Accounts view, so a
   long list of small wallets does not stretch the panel. An account that is not read yet or out of date keeps its
   row whatever its size, since it needs a look, and a new account, worth nothing until read, would otherwise vanish
   the moment it is added.
@@ -984,7 +1013,7 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   surface-coloured edge, so neighbours stay apart without relying on hue. The heat badge spells out its zone,
   so colour is never the only cue.
 - **Figures that can be checked.** Each change at the top is a percentage and the same change in dollars. Both come from
-  `historyChange` or `estimateChange` over the same accounts or assets, never from the ends of the chart, which also
+  `periodSince` or `estimateChange`, never from the ends of the chart, which also
   holds accounts added since. Dollars are left out while amounts are hidden. Positions and Accounts end with a total
   that equals the net worth, and positions under a dollar have a line of their own while they are not shown. A price
   of a dollar or more has two decimals, and a smaller one four significant digits.
