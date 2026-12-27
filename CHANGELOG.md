@@ -9,6 +9,8 @@
 - Board and Projects stay in the header, and stay open, when the page is reloaded on them.
 - Times are in hours up to three days back, so 40 hours no longer reads as two days. Hovering a project's last trade
   shows its date and time.
+- The dashboard opens inside Telegram from the bot's menu button, and project alerts have a button that opens it. The
+  first time asks for the password and code, and Settings can disconnect it.
 - Projects have a logo: the image named as `logo` in `config.json`, the one they send with their report, or the icon of
   their site.
 - The overview lists six accounts instead of ten, and the largest positions with their value and 24-hour change.

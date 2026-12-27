@@ -24,6 +24,7 @@ const AREAS: Record<string, Access[]> = {
   reset: ['signin'],
   setup: ['setup'],
   share: ['public'],
+  telegram: ['signin'],
 };
 
 const PAGES: Record<string, string> = {
@@ -32,6 +33,7 @@ const PAGES: Record<string, string> = {
   '/login': 'login',
   '/reset': 'reset',
   '/setup': 'setup',
+  '/telegram': 'telegram',
 };
 
 const TYPES: Record<string, string> = {

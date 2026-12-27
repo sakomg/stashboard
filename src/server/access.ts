@@ -44,6 +44,7 @@ export function registerAccess(app: FastifyInstance, ctx: Context, files: Static
     ...openTo('signin'),
     '/healthz',
     '/api/login',
+    '/api/telegram/login',
     '/api/join/start',
     '/api/join/finish',
     '/api/reset/start',

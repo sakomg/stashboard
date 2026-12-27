@@ -3,14 +3,21 @@ import type { DatabaseSync } from 'node:sqlite';
 
 const tokenHash = (token: string): string => createHash('sha256').update(token).digest('hex');
 
-export function createSession(db: DatabaseSync, userId: number, lifetimeMs: number, now = Date.now()): string {
+export function createSession(
+  db: DatabaseSync,
+  userId: number,
+  lifetimeMs: number,
+  now = Date.now(),
+  telegram = false,
+): string {
   const token = randomBytes(32).toString('base64url');
   db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(new Date(now).toISOString());
-  db.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)').run(
+  db.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at, telegram) VALUES (?, ?, ?, ?, ?)').run(
     tokenHash(token),
     userId,
     new Date(now).toISOString(),
     new Date(now + lifetimeMs).toISOString(),
+    telegram ? 1 : 0,
   );
   return token;
 }

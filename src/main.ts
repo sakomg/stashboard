@@ -1,6 +1,7 @@
 import { errorText } from './lib/errors.ts';
 import { createApp } from './server/app.ts';
 import { createContext, formatSetupCode, type Context } from './server/context.ts';
+import { offerMiniApp } from './server/mini-app.ts';
 import { fearGreed } from './sources/feargreed.ts';
 import { backupDaily } from './storage/index.ts';
 
@@ -17,6 +18,7 @@ void fearGreed();
 collection.start();
 lots.start();
 projects.start();
+void offerMiniApp(ctx, app.log);
 
 const backup = (): void => {
   try {

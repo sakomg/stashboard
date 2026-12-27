@@ -141,6 +141,12 @@ Everyone is on the board until they leave it with **Show me on the board** in Se
 ways: you no longer see the others either, only your own row, and _Join the board_ brings you back. The board
 opens once three people with accounts are on it, so nobody can tell whose the only other portfolio is.
 
+## In Telegram
+
+If the server has a Telegram bot, the button next to the message field opens the dashboard there. The first time, sign
+in as usual. After that your Telegram account is enough. **Disconnect** under Telegram in Settings, or signing out
+inside Telegram, ends that. Notifications and backups need a browser.
+
 ## Projects
 
 If the server watches your own bots, the admin has a Projects tab: whether each one works, when it last traded,

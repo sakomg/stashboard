@@ -17,7 +17,7 @@ src/
                    TonAPI history
   services/        processes that combine them: collection, signals, categories, logos, exchanges, shares, views,
                    the board, notifications, average cost and the sync of trade records
-  auth/            password hashing, TOTP, attempt limiting, the setup QR code
+  auth/            password hashing, TOTP, attempt limiting, the setup QR code, Telegram launch data
   server/          HTTP: context, access control, static files, the collection and record schedules, routes by
                    area
   cli/             console commands: check, collect, auth-reset, demo
@@ -26,6 +26,7 @@ public/
   dashboard/       the dashboard: index.html, main.js and one module per part of the page, its styles
   login/ setup/    the sign-in and first-run pages
   share/           the public page a shared link opens
+  telegram/        the page the bot opens, which signs the person in and goes on to the dashboard
   sw.js            the service worker that shows notifications, served from the root
 test/              mirrors src/, plus tests of the server over HTTP, the page modules and the layering
 docs/              this file, the self-hosting guide and the user guide
@@ -805,6 +806,29 @@ token. Reports are pushed rather than pulled so that taking over Stashboard give
   has a `share` in `config.json`: `ownedBy` takes that part of `own` (or of `total` without a split) when the page reads
   it, so the stored report stays as it came and a changed share needs no change in the project.
 
+## Telegram mini app
+
+The alerts bot opens the dashboard inside Telegram. There is no second interface: `/telegram` signs the person in and
+goes on to the usual page.
+
+- **Who opened it.** Telegram puts signed launch data after `#`. `auth/telegram.ts` checks its HMAC with the bot's
+  token and refuses data older than an hour. The signature proves the Telegram account and nothing more, so an account
+  nobody linked goes to the sign-in page.
+- **Linking.** The sign-in page sends the launch data along with the name, password and code, and only a sign-in that
+  passes links the account (`telegram_links`, one per person). The id in `config.json` is not trusted instead: a chat
+  id is no secret and says nothing about who may see a portfolio. From then on whoever holds that Telegram account
+  gets in without the authenticator, which is the price of opening it in one tap.
+- **Unlinking.** Sessions opened from Telegram are marked, so **Disconnect** in Settings removes the link and ends
+  them, and leaves browsers signed in. Signing out inside Telegram does the same, or the next launch would sign in
+  again. A reset of the sign-in drops the link too.
+- **No Telegram script.** Their library would be someone else's code on a page with balances, and the content policy
+  refuses it. `common/telegram.js` posts the few events it needs through `TelegramWebviewProxy`: colours, full height,
+  no swipe down to close while scrolling, and links that open in the browser.
+- **Where it works.** The phone and desktop apps. Telegram in a browser shows mini apps in a frame, and
+  `frame-ancestors 'none'` and the `SameSite=Strict` cookie refuse that on purpose.
+- **The button.** At start the server sets the bot's menu button for the chat in `config.json`, and alerts carry a
+  button that opens Projects. Telegram allows both in a private chat only, so a group gets neither.
+
 ## Security
 
 - **People.** Each person has a name, a password and an authenticator, and sees only their own accounts,
@@ -859,6 +883,7 @@ token. Reports are pushed rather than pulled so that taking over Stashboard give
   guessing spread over many addresses and is high enough that someone mistyping never trips it. Name,
   password and code are all always checked, an unknown name against a decoy hash so it takes as long, and the
   answer does not say which one failed.
+- **Telegram.** A linked Telegram account signs in without a password. See Telegram mini app above.
 - **Sessions.** A random token in an `HttpOnly`, `SameSite=Strict` cookie, valid 30 days, tied to one person.
   Only its hash is stored, so a copy of the database cannot be used to sign in.
 - **Exchange keys.** Stored sealed with AES-256-GCM. The 32-byte key is `DATA_DIR/secret.key`, created on first
@@ -1073,7 +1098,8 @@ and `PRAGMA user_version` records how many have run.
 | `price_histories`    | A year of daily closes from CoinGecko per token without a Binance market, and when they were fetched           |
 | `token_contracts`    | The contract of each token on each chain, as Zerion or the Hedera reader names it                              |
 | `heat_seen`          | Per person and asset, the start of the overheated episode they dismissed                                       |
-| `sessions`           | Hashes of session tokens, whose they are, and their expiry                                                     |
+| `sessions`           | Hashes of session tokens, whose they are, their expiry, and whether Telegram opened them                       |
+| `telegram_links`     | The Telegram account that opens each person's dashboard                                                        |
 | `settings`           | Last update and signals run, Zerion's daily allowance, when the chain list was fetched, the sealed VAPID keys  |
 | `logos`              | Where each logo comes from, its stored file, and when it was last tried                                        |
 | `asset_categories`   | Categories looked up, with the coin's tags                                                                     |

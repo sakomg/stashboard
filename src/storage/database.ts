@@ -259,6 +259,12 @@ const MIGRATIONS = [
      alerted       TEXT
    );`,
   `ALTER TABLE price_changes ADD COLUMN d90 REAL;`,
+  `CREATE TABLE telegram_links (
+     telegram_id INTEGER PRIMARY KEY,
+     user_id     INTEGER NOT NULL UNIQUE REFERENCES users (id) ON DELETE CASCADE,
+     linked_at   TEXT NOT NULL
+   );
+   ALTER TABLE sessions ADD COLUMN telegram INTEGER NOT NULL DEFAULT 0;`,
 ];
 
 export function migrate(db: DatabaseSync, target = MIGRATIONS.length): void {

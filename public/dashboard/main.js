@@ -4,6 +4,7 @@ import './settings.js';
 import './share-dialog.js';
 import './snow.js';
 import './views.js';
+import { inTelegram, settleInTelegram } from '/common/telegram.js';
 import { h, skeleton } from '/common/ui.js';
 import { renderAccounts } from './accounts.js';
 import { api } from './api.js';
@@ -150,6 +151,7 @@ async function update() {
 $('collect').addEventListener('click', update);
 $('sign-out').addEventListener('click', async () => {
   await forgetDevice().catch(() => null);
+  if (inTelegram) await api('/api/telegram', { method: 'DELETE' });
   await api('/api/logout', { method: 'POST', body: '{}' });
   location.replace('/login');
 });
@@ -158,5 +160,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && Date.now() - loadedAt > 60_000) load();
 });
 
+settleInTelegram();
 Object.assign(actions, { load, renderAll, watchProgress });
 load();

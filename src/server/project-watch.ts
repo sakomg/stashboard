@@ -2,6 +2,7 @@ import type { FastifyBaseLogger } from 'fastify';
 import { watchProjects } from '../services/projects.ts';
 import { sendTelegram } from '../sources/telegram.ts';
 import type { Context } from './context.ts';
+import { miniAppUrl } from './mini-app.ts';
 
 const CHECK_MS = 30_000;
 
@@ -22,7 +23,7 @@ export function createProjectWatch(ctx: Context, log: FastifyBaseLogger): Projec
         try {
           await watchProjects(ctx.db, projects, {
             listeningSince,
-            send: (text) => sendTelegram(telegram, text),
+            send: (text) => sendTelegram(telegram, text, miniAppUrl(ctx, 'projects')),
             warn: (err) => log.warn(err),
           });
         } finally {

@@ -62,7 +62,7 @@ test('every name a page module imports is exported where it points', () => {
 });
 
 test('every name a page module exports is imported by another module', () => {
-  const folders = ['common', 'dashboard', 'share', 'login', 'setup', 'join', 'reset'];
+  const folders = ['common', 'dashboard', 'share', 'login', 'setup', 'join', 'reset', 'telegram'];
   const graphs = new Map(folders.map((folder) => [folder, moduleGraph(folder)]));
   const used = new Set<string>();
   for (const [folder, graph] of graphs) {

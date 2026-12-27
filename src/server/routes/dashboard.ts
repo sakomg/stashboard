@@ -6,7 +6,14 @@ import { vapidKeys } from '../../services/notify.ts';
 import { historyView, portfolioView } from '../../services/view.ts';
 import { fearGreed } from '../../sources/feargreed.ts';
 import { zerionQuota } from '../../sources/zerion.ts';
-import { getUser, listAccounts, markHeatSeen, setHideAmounts, setOnBoard } from '../../storage/index.ts';
+import {
+  getUser,
+  listAccounts,
+  markHeatSeen,
+  setHideAmounts,
+  setOnBoard,
+  telegramLinked,
+} from '../../storage/index.ts';
 import { progressFor, type Collection } from '../collection.ts';
 import type { Context } from '../context.ts';
 
@@ -25,6 +32,7 @@ export function registerDashboardRoutes(
   const page = async (userId: number) => {
     const me = getUser(ctx.db, userId);
     return {
+      telegram: telegramLinked(ctx.db, userId),
       build,
       categories: ctx.categories,
       fearGreed: await fearGreed(),
