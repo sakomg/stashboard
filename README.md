@@ -15,7 +15,7 @@ money.
 - **One net worth** across Binance, Bybit, OKX, Gate and BingX, wallets on any EVM chain, Solana, TON and
   Hedera, positions in DeFi protocols, and perpetuals on Lighter and Aster.
 - **Allocation** by category, asset, chain, account or kind, with every place an asset is held.
-- **History** of the whole portfolio, changes over 24 hours, 7, 30 and 90 days, and the average cost of each
+- **History** of the whole portfolio, changes over 24 hours, 7 and 30 days, and the average cost of each
   asset from trades on EVM, Solana, TON and Hedera wallets and Bybit, with records to correct or add by hand.
 - **Heat signals**: RSI, funding, distance from the 200-day average and open interest blended into one score
   per asset, with each reading explained and sourced, and a notice when a holding turns overheated or cold.

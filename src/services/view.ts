@@ -34,7 +34,7 @@ import {
 } from '../domain/flows.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const ESTIMATE_MAX_AGE_MS = { d1: 12 * 60 * 60 * 1000, d7: 2 * DAY_MS, d30: 2 * DAY_MS, d90: 2 * DAY_MS };
+const ESTIMATE_MAX_AGE_MS = { d1: 12 * 60 * 60 * 1000, d7: 2 * DAY_MS, d30: 2 * DAY_MS };
 const short = (a: string): string => (a.length > 12 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a);
 const valueOf = (s: AccountState): number => s.holdings.reduce((sum, h) => sum + h.value, 0);
 const ratio = (now: number, then: number | undefined): number | null =>
@@ -74,7 +74,6 @@ export function portfolioView(db: DatabaseSync, userId: number, resolve: (symbol
     d1: changeSince(1),
     d7: changeSince(7),
     d30: changeSince(30),
-    d90: changeSince(90),
   };
   const moves = priceChangesSince(db, new Date(now.getTime() - ESTIMATE_MAX_AGE_MS.d7).toISOString());
   const estimate = (key: keyof typeof changes) =>
@@ -98,7 +97,7 @@ export function portfolioView(db: DatabaseSync, userId: number, resolve: (symbol
     ),
     netWorth: portfolio.netWorth,
     changes,
-    estimates: { d1: estimate('d1'), d7: estimate('d7'), d30: estimate('d30'), d90: estimate('d90') },
+    estimates: { d1: estimate('d1'), d7: estimate('d7'), d30: estimate('d30') },
     assets: portfolio.assets.map((a) => ({
       ...a,
       change1d: a.price === null ? null : ratio(a.price, priceThen(d1, a.key)),

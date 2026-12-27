@@ -1716,7 +1716,7 @@ body[data-viewing] .more-chip {
 
   .facts {
     display: grid;
-    grid-template-columns: repeat(4, auto);
+    grid-template-columns: repeat(3, auto);
     justify-content: space-between;
     gap: 8px;
     width: 100%;
