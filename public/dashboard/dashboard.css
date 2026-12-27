@@ -1642,6 +1642,10 @@ body[data-viewing] .more-chip {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --float: max(16px, env(safe-area-inset-bottom));
+  }
+
   main {
     padding-bottom: 36px;
   }
@@ -1649,13 +1653,45 @@ body[data-viewing] .more-chip {
   .views {
     position: fixed;
     inset: auto 0 0;
-    padding: 4px 6px env(safe-area-inset-bottom);
-    background: var(--surface);
-    box-shadow: 0 -1px 0 var(--line);
+    padding: 28px 12px var(--float);
+    background: linear-gradient(transparent, rgb(16 33 29 / 0.82) 75%);
+    pointer-events: none;
   }
 
   .tabs {
+    position: relative;
     flex: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 4px 7px;
+    border-radius: 31px;
+    background: linear-gradient(rgb(120 160 148 / 0.2), rgb(52 82 74 / 0.3)), rgb(23 43 39 / 0.45);
+    -webkit-backdrop-filter: blur(16px) saturate(1.8);
+    backdrop-filter: blur(16px) saturate(1.8);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      inset 0 -8px 14px -10px rgb(255 255 255 / 0.14),
+      0 10px 30px rgb(4 10 9 / 0.5);
+    pointer-events: auto;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tabs::before {
+    content: '';
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 14px) / var(--tabs, 5) + 6px);
+    border-radius: 24px;
+    background: linear-gradient(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.07));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      0 2px 8px rgb(4 10 9 / 0.22);
+    transform: translateX(calc(var(--at, 0) * (100% - 6px)));
+    transition: transform 0.38s cubic-bezier(0.3, 1.2, 0.5, 1);
   }
 
   .tabs button,
@@ -1668,13 +1704,29 @@ body[data-viewing] .more-chip {
     min-height: 54px;
     margin: 0;
     padding: 0;
-    font-size: 11px;
+    font-size: 10px;
+    word-spacing: 0;
+    color: #c3d0cb;
+  }
+
+  .tabs button[aria-selected='true'] {
+    color: var(--bone);
+  }
+
+  .tabs button:focus-visible::before {
+    inset: 3px;
+    border-radius: 24px;
   }
 
   .tabs .icon {
     display: block;
-    width: 21px;
-    height: 21px;
+    width: 22px;
+    height: 22px;
+    transition: transform 0.2s;
+  }
+
+  .tabs button:active .icon {
+    transform: scale(0.88);
   }
 
   .tabs button[aria-selected='true'] .icon {
@@ -1691,13 +1743,12 @@ body[data-viewing] .more-chip {
 
   .tabs .count:is(.hot, .warn):not(:empty) {
     position: absolute;
-    top: 6px;
+    top: 7px;
     left: calc(50% + 9px);
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: currentColor;
-    box-shadow: 0 0 0 2px var(--surface);
     font-size: 0;
   }
 
@@ -1748,12 +1799,12 @@ body[data-viewing] .more-chip {
   }
 
   .toast {
-    bottom: calc(80px + env(safe-area-inset-bottom));
+    bottom: calc(74px + var(--float));
   }
 
   .foot {
     display: grid;
-    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    padding-bottom: calc(86px + var(--float));
   }
 
   .chart {
@@ -1934,10 +1985,22 @@ body[data-viewing] .more-chip {
   }
 }
 
+@media (max-width: 760px) and (prefers-reduced-transparency: reduce) {
+  .tabs {
+    background: var(--raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (max-width: 374px) {
+  .views {
+    padding-inline: 8px;
+  }
+
   .tabs button,
   .tabs button:first-child {
-    font-size: 9.5px;
+    font-size: 9px;
   }
 
   .top-worth {
