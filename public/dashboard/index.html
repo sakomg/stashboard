@@ -412,10 +412,14 @@
           <span>Link to open from the name</span>
           <input name="projectUrl" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="Optional" />
         </label>
+        <label>
+          <span>Your share of the project, %</span>
+          <input name="projectShare" inputmode="decimal" placeholder="100" />
+        </label>
         <p class="form-error" id="project-error" role="alert" hidden></p>
         <footer>
           <button class="button" type="button" data-close>Cancel</button>
-          <button class="button primary" type="submit">Add project</button>
+          <button class="button primary" type="submit" id="project-submit">Add project</button>
         </footer>
       </form>
     </dialog>

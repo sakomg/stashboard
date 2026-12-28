@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
 import { logoFile } from '../services/logos.ts';
 import { getShare, shareHasLogo } from '../services/shares.ts';
-import { getUser, projectOwner } from '../storage/index.ts';
+import { projectOwner } from '../storage/index.ts';
 import type { Context } from './context.ts';
 
 export type Access = 'session' | 'signin' | 'setup' | 'public';
@@ -180,9 +180,7 @@ export function registerStatic(app: FastifyInstance, ctx: Context, files: Static
 
   app.get<{ Params: { kind: string; key: string } }>('/logo/:kind/:key', async (request, reply) => {
     const { kind, key } = request.params;
-    const owner = kind === 'project' ? projectOwner(ctx.db, key) : null;
-    const allowed =
-      kind !== 'project' || (owner === null ? getUser(ctx.db, request.userId)?.admin : owner === request.userId);
+    const allowed = kind !== 'project' || projectOwner(ctx.db, key) === request.userId;
     const logo = allowed ? logoFile(ctx.db, kind, key) : null;
     if (!logo) return reply.code(404).header('Cache-Control', 'no-store').send({ error: 'No logo' });
     reply.header('Content-Security-Policy', LOGO_POLICY);

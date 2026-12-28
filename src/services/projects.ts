@@ -1,4 +1,3 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import {
   ownedBy,
@@ -9,38 +8,14 @@ import {
   type ProjectReport,
   type ProjectStatus,
 } from '../domain/projects.ts';
-import type { Project } from '../lib/config.ts';
 import { dropProjectLogo, projectLogos } from './project-logos.ts';
-import { listProjects, noteAlerted, projectOpens, removeProject, reportOf } from '../storage/index.ts';
-
-const digest = (text: string): Buffer => createHash('sha256').update(text).digest();
-
-type Reporter = Pick<Project, 'id' | 'logo'>;
-
-export function projectFor(db: DatabaseSync, projects: Project[], id: string, token: string): Reporter | null {
-  if (projectOpens(db, id, token)) return { id, logo: null };
-  const project = projects.find((p) => p.id === id);
-  const matches = timingSafeEqual(digest(project?.token ?? ''), digest(token));
-  return project && matches ? project : null;
-}
+import { noteAlerted, removeProject, reportOf } from '../storage/index.ts';
 
 interface Listed {
   id: string;
   name: string;
   url: string | null;
   share: number;
-  own: boolean;
-}
-
-export function projectsOf(
-  db: DatabaseSync,
-  configured: Project[],
-  { id, admin }: { id: number; admin: boolean },
-): Listed[] {
-  return [
-    ...(admin ? configured.map((p) => ({ ...p, own: false })) : []),
-    ...listProjects(db, id).map((p) => ({ ...p, share: 1, own: true })),
-  ];
 }
 
 export function forgetProject(db: DatabaseSync, userId: number, id: string): boolean {
@@ -53,7 +28,7 @@ interface ProjectRow {
   id: string;
   name: string;
   url: string | null;
-  own: boolean;
+  share: number;
   logo: string | null;
   status: ProjectStatus;
   receivedAt: string | null;
@@ -62,13 +37,13 @@ interface ProjectRow {
 
 export function projectsView(db: DatabaseSync, projects: Listed[], now = new Date()): ProjectRow[] {
   const logos = projectLogos(db);
-  return projects.map(({ id, name, url, share, own }) => {
+  return projects.map(({ id, name, url, share }) => {
     const reported = reportOf(db, id);
     return {
       id,
       name,
       url,
-      own,
+      share,
       logo: logos.get(id) ?? null,
       status: statusOf(reported, now.getTime()),
       receivedAt: reported?.receivedAt ?? null,

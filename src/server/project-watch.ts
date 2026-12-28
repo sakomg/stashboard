@@ -14,17 +14,15 @@ export interface ProjectWatch {
 }
 
 export function watchedProjects(ctx: Context): Watched[] {
-  const { projects, telegram, domain } = ctx.config;
+  const { telegram, domain } = ctx.config;
   const viaTelegram = telegram && ((text: string) => sendTelegram(telegram, text, miniAppUrl(ctx, 'projects')));
   const listening = new Set(subscribedPeople(ctx.db));
-  return [...projects.map(({ id, name }) => ({ id, name, userId: ADMIN_ID })), ...listProjects(ctx.db, 'all')].flatMap(
-    ({ id, name, userId }) => {
-      if (viaTelegram && userId === ADMIN_ID) return [{ id, name, send: viaTelegram }];
-      if (!listening.has(userId)) return [];
-      const send = (text: string) => pushTo(ctx.db, userId, projectMessage(id, text), { subject: pushSubject(domain) });
-      return [{ id, name, send }];
-    },
-  );
+  return listProjects(ctx.db, 'all').flatMap(({ id, name, userId }) => {
+    if (viaTelegram && userId === ADMIN_ID) return [{ id, name, send: viaTelegram }];
+    if (!listening.has(userId)) return [];
+    const send = (text: string) => pushTo(ctx.db, userId, projectMessage(id, text), { subject: pushSubject(domain) });
+    return [{ id, name, send }];
+  });
 }
 
 export function createProjectWatch(ctx: Context, log: FastifyBaseLogger): ProjectWatch {

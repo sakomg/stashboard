@@ -156,14 +156,15 @@ The Projects tab follows your own bots and services: whether each one works, whe
 over 24 hours, 30 and 90 days, and its capital. The large figure is your own share, the small one the whole project.
 Only you see your projects.
 
-**Add project** takes a name and, if you like, a link that opens from it. **Copy for an agent** then copies everything a
+**Add project** takes a name and, if you like, a link that opens from it and your share. With a share of 50%, half of
+what the project reports as `own`, or of the total without it, counts as yours. **Copy for an agent** then copies everything a
 coding agent needs to connect the project: the address, a secret token, each field and when to send it. The project
 sends a small JSON report once a minute, and nothing connects to the project itself. **Connect** under its name shows
-the same again, and **Remove** stops accepting its reports.
+the same again, **Edit** changes the name, link and share, and **Remove** stops accepting its reports.
 
 With notifications on in Settings, you hear when a project has been silent or has had a problem for five minutes, and
-when it works again. The admin can also list projects in `config.json`, see
-[Self-hosting](self-hosting.md#projects).
+when it works again. The admin hears it in Telegram when that is
+[set up](self-hosting.md#projects).
 
 ## Free-tier limits
 
