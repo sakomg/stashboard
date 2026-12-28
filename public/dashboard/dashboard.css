@@ -1373,10 +1373,11 @@ tr[aria-expanded='true'] .chevron {
 }
 
 body:not([data-state='empty']) #welcome,
-body[data-state='empty'] .views,
-body[data-state='empty'] .page-head,
+body:not([data-view='overview']) #welcome,
+body[data-state='empty'] .status,
 body[data-state='empty'] .top-worth,
-body[data-state='empty'] #content {
+body[data-state='empty'][data-view='overview'] .page-head,
+body[data-state='empty'][data-view='overview'] #content {
   display: none;
 }
 

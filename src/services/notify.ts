@@ -91,7 +91,7 @@ async function deliver(
   db: DatabaseSync,
   target: PushTarget,
   messages: Message[],
-  options: NotifyOptions,
+  options: Pick<NotifyOptions, 'subject'>,
 ): Promise<number> {
   const vapid = vapidKeys(db);
   let delivered = 0;
@@ -129,6 +129,24 @@ export async function notifyPeople(
     delivered += sent;
   }
   return delivered;
+}
+
+export async function pushTo(
+  db: DatabaseSync,
+  userId: number,
+  message: Message,
+  options: Pick<NotifyOptions, 'subject'>,
+): Promise<void> {
+  let sent = 0;
+  let failure: unknown = null;
+  for (const target of subscriptionsOf(db, userId)) {
+    try {
+      sent += await deliver(db, target, [message], options);
+    } catch (err) {
+      failure = err;
+    }
+  }
+  if (sent === 0 && failure) throw failure;
 }
 
 export async function welcome(

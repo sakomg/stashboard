@@ -781,27 +781,34 @@ open. It is Web Push, sent by the server itself: no third-party service and no n
 
 ## Projects
 
-The admin's own bots and services, listed in `config.json`, report to `POST /api/projects/:id/report` with a bearer
-token. Reports are pushed rather than pulled so that taking over Stashboard gives no way into the projects.
+Everyone can follow their own bots and services, which report to `POST /api/projects/:id/report` with a bearer token.
+A person adds theirs on the page, and those listed in `config.json` belong to the admin. Reports are pushed rather than pulled so that taking over Stashboard gives no way into the projects.
 
-- **Access.** The report route needs no session, only the project's token, compared as SHA-256 digests in constant
-  time. A body is at most 16 KB and `domain/projects.ts` keeps only the fields it knows. Reading is for the admin alone,
-  and the answer never carries a token. The tab is hidden for everyone else and while `projects` is empty.
+- **Access.** The report route needs no session, only the project's token, checked by its SHA-256 digest. A body is at most 16 KB and `domain/projects.ts` keeps only the fields it knows. Each person
+  reads only their own projects and logos, and the admin does not see anyone else's. The list never carries a token.
+- **Adding one.** `projects` holds the token's hash, which opens the report route, and the token sealed with the vault
+  key, so its owner can copy the instructions again from `/api/projects/:id/token`. An id is `p-` and 16 random
+  characters. A person has at most 20. Removing a project, or the person, removes its report and logo.
+- **Instructions.** `public/dashboard/project-guide.js` writes the text a person pastes into a coding agent: the
+  address, the token, every field, when to send and how to check. A change to `domain/projects.ts` has to be made there
+  too.
 - **What is kept.** `project_reports` holds the last report of each project, when it came, since when it has had a
   problem and the alert that was sent. There is no history. A stored report is read through the same parser, so a
   figure added since reads as empty until the project sends it.
 - **Alerts.** `server/project-watch.ts` checks every 30 seconds. Silence and a lasting problem both count after five
   minutes, so a restart or a reconnect is not news. Silence is counted only once Stashboard itself has been up that
-  long. An alert is noted after Telegram took it, so a failed one is tried again, and a project is called back only on a
+  long. The admin's alerts go to Telegram when it is set up. Otherwise, and for everyone else, they are notifications on
+  the owner's devices, and a project whose owner has none is not watched. An alert is noted after it was delivered, so a failed one is tried again, and a project is called back only on a
   fresh report without a problem.
 - **Logos.** A project's logo is the image named as `logo` in `config.json`, else the one in its report, else the icon
-  of its site. A report carries the image itself as a data URI, not an address, so a project cannot make the server
+  of its site. The site is opened only for projects in `config.json`: a link typed on the page must not make the server
+  open anything. A report carries the image itself as a data URI, not an address, so a project cannot make the server
   open anything, and a site behind a password needs no exception. It is written only when it changed, and one that is
   not an image is ignored, since the health in the report matters more. For the site, `services/project-logos.ts`
   opens `url` and takes the sharpest icon the page names, then the usual places (`/apple-touch-icon.png`,
   `/favicon.svg`, `/favicon.ico`), asks again after a week, or after six hours when none was found, and keeps the old
-  one while the site is down. Project logos are served to the admin only.
-- **Figures.** `own` is the admin's share and `total` the whole project, with clients. The page shows `own` first and
+  one while the site is down. A project's logo is served only to the person it belongs to.
+- **Figures.** `own` is the owner's share and `total` the whole project, with clients. The page shows `own` first and
   `total` under it when they differ, and falls back to `total` when a project has no split. A project run with partners
   has a `share` in `config.json`: `ownedBy` takes that part of `own` (or of `total` without a split) when the page reads
   it, so the stored report stays as it came and a changed share needs no change in the project.
@@ -919,7 +926,7 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   - `loading`, before the first answer: every block already holds a skeleton of its own shape in the HTML (the
     net worth, the facts, the chart, the strip, legend, largest positions, account rows, table rows, cards), so the layout
     does not jump when data arrives and the skeleton shows even before the script has loaded;
-  - `empty`, with no account yet: the numbers and tabs are hidden and an onboarding screen offers _Add a wallet_
+  - `empty`, with no account yet: the numbers and every tab but Overview and Projects are hidden and an onboarding screen offers _Add a wallet_
     or _Add an exchange_ (each opens the dialog in that mode);
   - `reading`, while the first update of a new setup runs: skeletons stay where balances will go, the line
     next to the view's title names the account being read, and accounts not read yet are not flagged as problems;
@@ -1116,6 +1123,7 @@ and `PRAGMA user_version` records how many have run.
 | `zerion_cache`       | The last Zerion answer per wallet and kind of read                                                             |
 | `push_subscriptions` | Each device that gets notifications: its push service URL, its keys and whose it is                            |
 | `notified`           | Per person and topic, the start of the episode they were last notified of                                      |
+| `projects`           | Projects people added: whose, name, link, and the token hashed and sealed                                      |
 | `basis_lots`         | Trade records; a sync rewrites what the source says, never `skipped`, `set_price` or `note`                    |
 | `basis_sync`         | Per account and source: the cursor, the last good sync, the last error, whether that pass failed, if caught up |
 

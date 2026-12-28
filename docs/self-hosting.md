@@ -155,8 +155,9 @@ trading and grid bots have no API, so a warning on the account names them with t
 
 ## Projects
 
-The admin can watch their own bots and services in the Projects tab. Each one reports to Stashboard, so Stashboard
-holds no key that reaches them. Add them to `config.json`, with a token of your own for each
+Everyone can add their own bots and services in the Projects tab, see [the guide](guide.md#projects). Each one reports
+to Stashboard, so Stashboard holds no key that reaches them. The admin's can also be kept in `config.json`, which adds a
+logo by address, a share, and an id of your choice. Add them there, with a token of your own for each
 (`openssl rand -hex 32`), and run `./install.sh`:
 
 ```json
@@ -185,7 +186,7 @@ curl https://your-host/api/projects/my-bot/report \
         "quarter": { "total": 870, "own": 540 }, "capital": { "total": 5000, "own": 3000 } }'
 ```
 
-With `telegram` set, a message comes when a project has not reported for five minutes, when a `problem` lasts five
+With `telegram` set, a message about the admin's projects comes when one has not reported for five minutes, when a `problem` lasts five
 minutes, and when it works again. Make the bot with [@BotFather](https://t.me/BotFather) and press Start in it first.
 
 The same bot opens the dashboard inside Telegram, on a phone or in the desktop app. When `chatId` is your private chat

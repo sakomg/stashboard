@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Project } from '../lib/config.ts';
-import { downloadImage, logoVersions, sniffImage, storeLogo } from './logos.ts';
+import { downloadImage, dropLogo, logoVersions, sniffImage, storeLogo } from './logos.ts';
 
 const KIND = 'project';
 const REPORTED = 'report:';
@@ -64,13 +64,20 @@ export async function fetchProjectLogos(db: DatabaseSync, projects: Project[], n
   );
 }
 
-export function keepReportedLogo(db: DatabaseSync, project: Project, bytes: Buffer, now = Date.now()): void {
+export function keepReportedLogo(
+  db: DatabaseSync,
+  project: Pick<Project, 'id' | 'logo'>,
+  bytes: Buffer,
+  now = Date.now(),
+): void {
   const type = sniffImage(bytes);
   if (project.logo || !type) return;
   const name = REPORTED + createHash('sha1').update(bytes).digest('hex');
   if (logoVersions(db, KIND).get(project.id)?.name === name) return;
   storeLogo(db, { kind: KIND, key: project.id, name, url: name }, { bytes, type }, now);
 }
+
+export const dropProjectLogo = (db: DatabaseSync, id: string): void => dropLogo(db, KIND, id);
 
 export function projectLogos(db: DatabaseSync): Map<string, string> {
   return new Map([...logoVersions(db, KIND)].flatMap(([id, { version }]) => (version ? [[id, version]] : [])));

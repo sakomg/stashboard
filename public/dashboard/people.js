@@ -15,7 +15,7 @@ function openRemovePerson(person) {
   $('remove-person-title').textContent = `Remove ${person.name}`;
   $('remove-person-text').replaceChildren(
     h('b', {}, person.name),
-    ' can no longer sign in. Their accounts, history and links are deleted. A backup is saved first.',
+    ' can no longer sign in. Their accounts, projects, history and links are deleted. A backup is saved first.',
   );
   $('remove-person-dialog').showModal();
 }

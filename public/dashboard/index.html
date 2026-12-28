@@ -396,6 +396,79 @@
       </form>
     </dialog>
 
+    <dialog class="dialog" id="project-dialog" aria-labelledby="project-title">
+      <form id="project-form" autocomplete="off" novalidate>
+        <header>
+          <h2 id="project-title">Add project</h2>
+          <button class="icon-button" type="button" data-close aria-label="Close" title="Close">
+            <svg class="icon" aria-hidden="true"><use href="#x"></use></svg>
+          </button>
+        </header>
+        <label>
+          <span>Name</span>
+          <input name="projectName" placeholder="Grid bot" />
+        </label>
+        <label>
+          <span>Link to open from the name</span>
+          <input name="projectUrl" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="Optional" />
+        </label>
+        <p class="form-error" id="project-error" role="alert" hidden></p>
+        <footer>
+          <button class="button" type="button" data-close>Cancel</button>
+          <button class="button primary" type="submit">Add project</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog class="dialog" id="connect-dialog" aria-labelledby="connect-title">
+      <div class="connect">
+        <header>
+          <h2 id="connect-title">Connect project</h2>
+          <button class="icon-button" type="button" data-close aria-label="Close" title="Close">
+            <svg class="icon" aria-hidden="true"><use href="#x"></use></svg>
+          </button>
+        </header>
+        <p class="dialog-text">Copy the instructions and paste them into the coding agent that works on the project.</p>
+        <div>
+          <p class="label">Reports go to</p>
+          <pre class="code address" id="connect-url"></pre>
+        </div>
+        <div>
+          <p class="label">Once a minute, amounts in dollars, every field optional</p>
+          <pre class="code" id="connect-example"></pre>
+        </div>
+        <details id="connect-full">
+          <summary>Full instructions</summary>
+          <pre class="code" id="connect-guide"></pre>
+        </details>
+        <p class="dialog-text">The instructions include the project’s secret token.</p>
+        <p class="form-error" id="connect-error" role="alert" hidden></p>
+        <footer>
+          <button class="button" type="button" data-close>Done</button>
+          <button class="button primary" type="button" id="connect-copy">
+            <svg class="icon" aria-hidden="true"><use href="#copy"></use></svg>Copy for an agent
+          </button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="remove-project-dialog" aria-labelledby="remove-project-title">
+      <form id="remove-project-form" novalidate>
+        <header>
+          <h2 id="remove-project-title">Remove project</h2>
+          <button class="icon-button" type="button" data-close aria-label="Close" title="Close">
+            <svg class="icon" aria-hidden="true"><use href="#x"></use></svg>
+          </button>
+        </header>
+        <p class="dialog-text" id="remove-project-text"></p>
+        <p class="form-error" id="remove-project-error" role="alert" hidden></p>
+        <footer>
+          <button class="button" type="button" data-close>Keep it</button>
+          <button class="button danger" type="submit">Remove project</button>
+        </footer>
+      </form>
+    </dialog>
+
     <dialog class="dialog" id="category-dialog" aria-labelledby="category-title">
       <form id="category-form" novalidate>
         <header>

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { errorText } from '../lib/errors.ts';
@@ -219,6 +219,12 @@ export function logoFile(db: DatabaseSync, kind: string, key: string): { path: s
     .prepare('SELECT file, media_type FROM logos WHERE kind = ? AND key = ? AND file IS NOT NULL')
     .get(kind, key) as { file: string; media_type: string } | undefined;
   return row ? { path: join(dirOf(), row.file), type: row.media_type } : null;
+}
+
+export function dropLogo(db: DatabaseSync, kind: LogoKind, key: string): void {
+  const logo = logoFile(db, kind, key);
+  db.prepare('DELETE FROM logos WHERE kind = ? AND key = ?').run(kind, key);
+  if (logo) rmSync(logo.path, { force: true });
 }
 
 const versionOf = (r: Row): string => createHash('sha1').update(`${r.source_url}\n${r.file}`).digest('hex').slice(0, 8);

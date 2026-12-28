@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { errorText } from '../../lib/errors.ts';
+import { forgetProject } from '../../services/projects.ts';
 import {
   backupNow,
   checkName,
@@ -8,6 +9,7 @@ import {
   deleteInvite,
   getUser,
   listInvites,
+  listProjects,
   listUsers,
   removeUser,
   renameUser,
@@ -55,6 +57,7 @@ export function registerUserRoutes(app: FastifyInstance, ctx: Context): void {
     const id = Number(request.params.id);
     if (id === request.userId || !getUser(ctx.db, id)) return reply.code(404).send({ error: 'No such person' });
     const backup = backupNow(ctx.db, 'before-removing-a-person');
+    for (const project of listProjects(ctx.db, id)) forgetProject(ctx.db, id, project.id);
     if (!removeUser(ctx.db, id)) return reply.code(404).send({ error: 'No such person' });
     return { ok: true, backup: backup.split('/').pop() };
   });

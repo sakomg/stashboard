@@ -265,6 +265,16 @@ const MIGRATIONS = [
      linked_at   TEXT NOT NULL
    );
    ALTER TABLE sessions ADD COLUMN telegram INTEGER NOT NULL DEFAULT 0;`,
+  `CREATE TABLE projects (
+     id         TEXT PRIMARY KEY,
+     user_id    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+     name       TEXT NOT NULL,
+     url        TEXT,
+     token_hash TEXT NOT NULL,
+     sealed     TEXT NOT NULL,
+     created_at TEXT NOT NULL
+   );
+   CREATE INDEX projects_by_user ON projects (user_id);`,
 ];
 
 export function migrate(db: DatabaseSync, target = MIGRATIONS.length): void {

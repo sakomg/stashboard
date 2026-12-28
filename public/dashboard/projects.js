@@ -1,8 +1,12 @@
-import { h } from '/common/ui.js';
+import { checkFilled, checkLength, validate } from '/common/checks.js';
+import { h, icon } from '/common/ui.js';
 import { api } from './api.js';
+import { setError, submitDialog } from './dialogs.js';
+import { showDone } from './feedback.js';
 import { ago, dash, exactTime, money } from './format.js';
 import { logo } from './logos.js';
-import { $, state } from './state.js';
+import { EXAMPLE, agentGuide, reportUrl } from './project-guide.js';
+import { $, state, viewing } from './state.js';
 
 const REFRESH_MS = 60_000;
 
@@ -11,6 +15,13 @@ const STATUS = {
   waiting: () => 'No report yet',
   problem: (row) => row.report.problem,
   silent: (row) => `Silent, last heard ${ago(row.receivedAt)}`,
+};
+
+const checkUrl = (value) => {
+  const url = value.trim();
+  return !url || (/^https?:\/\//i.test(url) && URL.canParse(url))
+    ? null
+    : 'Enter a link that starts with https://, or leave it empty.';
 };
 
 const signed = (n) => {
@@ -42,6 +53,13 @@ const figures = (read) => [
   h('td', { class: 'num' }, figure(read('capital'), plain)),
 ];
 
+const projectName = (row) => {
+  const parts = [logo('project', row.id, row.name), row.name];
+  return row.url
+    ? h('a', { class: 'project-name', href: row.url, target: '_blank', rel: 'noopener noreferrer' }, parts)
+    : h('span', { class: 'project-name' }, parts);
+};
+
 const projectRow = (row) =>
   h(
     'tr',
@@ -49,7 +67,7 @@ const projectRow = (row) =>
     h(
       'td',
       { class: 'left' },
-      h('a', { href: row.url, target: '_blank', rel: 'noopener' }, logo('project', row.id, row.name), row.name),
+      projectName(row),
       h(
         'div',
         { class: `project-note project-${row.status}` },
@@ -59,12 +77,38 @@ const projectRow = (row) =>
           h('span', { title: exactTime(row.report.lastTradeAt) }, `last trade ${ago(row.report.lastTradeAt)}`),
         ],
       ),
+      row.own &&
+        h(
+          'div',
+          { class: 'project-note project-actions' },
+          h('button', { class: 'link', type: 'button', onclick: () => openConnect(row) }, 'Connect'),
+          h('button', { class: 'link', type: 'button', onclick: () => openRemoveProject(row) }, 'Remove'),
+        ),
     ),
     ...figures((key) => row.report?.[key]),
   );
 
+const addButton = (cls = '') =>
+  h('button', { class: `button ${cls}`, type: 'button', onclick: openAddProject }, icon('plus'), 'Add project');
+
+const introduction = () =>
+  h(
+    'div',
+    { class: 'projects-intro' },
+    h('h2', {}, 'Keep track of your bots and services'),
+    h(
+      'p',
+      {},
+      'See in one place whether each one works, when it last traded, what it earned and how much capital it uses. A project sends this once a minute:',
+    ),
+    h('pre', { class: 'code' }, EXAMPLE),
+    h('p', {}, 'Add a project to get its address, a token and instructions to paste into your coding agent.'),
+    addButton('primary'),
+  );
+
 function renderProjects() {
   const { projects } = state;
+  if (projects.length === 0) return $('projects').replaceChildren(introduction());
   $('projects').replaceChildren(
     h(
       'div',
@@ -94,11 +138,93 @@ function renderProjects() {
           ),
       ),
     ),
+    h('div', { class: 'projects-add' }, addButton()),
   );
 }
 
+const addForm = $('project-form');
+
+function openAddProject() {
+  addForm.reset();
+  setError('project-error', null);
+  $('project-dialog').showModal();
+}
+
+addForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const checks = [
+    ['projectName', checkFilled('Enter a name for the project.')],
+    ['projectName', checkLength(40, 'a name')],
+    ['projectUrl', checkUrl],
+  ];
+  if (!validate(addForm, checks, (message) => setError('project-error', message))) return;
+  let added;
+  const done = await submitDialog(addForm, 'project-error', async () => {
+    const body = { name: addForm.projectName.value, url: addForm.projectUrl.value };
+    added = await api('/api/projects', { method: 'POST', body: JSON.stringify(body) });
+  });
+  if (!done) return;
+  loadProjects();
+  openConnect(added);
+});
+
+let guide = '';
+
+async function openConnect({ id, name }) {
+  guide = '';
+  setError('connect-error', null);
+  $('connect-title').textContent = `Connect ${name}`;
+  $('connect-url').textContent = reportUrl(id);
+  $('connect-example').textContent = EXAMPLE;
+  $('connect-full').open = false;
+  $('connect-guide').textContent = '';
+  $('connect-copy').disabled = true;
+  $('connect-dialog').showModal();
+  try {
+    const { token } = await api(`/api/projects/${id}/token`);
+    guide = agentGuide({ id, name, token });
+    $('connect-guide').textContent = guide;
+    $('connect-copy').disabled = false;
+  } catch (err) {
+    setError('connect-error', err.message);
+  }
+}
+
+$('connect-copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(guide);
+    showDone('Instructions copied');
+  } catch {
+    $('connect-full').open = true;
+    getSelection().selectAllChildren($('connect-guide'));
+    setError('connect-error', 'The browser did not allow copying. Copy the selected text by hand.');
+  }
+});
+
+let removing = null;
+
+function openRemoveProject(row) {
+  removing = row;
+  setError('remove-project-error', null);
+  $('remove-project-text').replaceChildren(
+    h('b', {}, row.name),
+    ' disappears from this page and its reports are no longer accepted. The project itself keeps running.',
+  );
+  $('remove-project-dialog').showModal();
+}
+
+$('remove-project-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const removed = await submitDialog(event.currentTarget, 'remove-project-error', () =>
+    api(`/api/projects/${removing.id}`, { method: 'DELETE' }),
+  );
+  if (!removed) return;
+  await loadProjects();
+  showDone(`${removing.name} removed`);
+});
+
 export async function loadProjects() {
-  if (!state.data?.projects) return;
+  if (viewing || !state.data) return;
   try {
     state.projects = await api('/api/projects');
   } catch {
@@ -108,7 +234,7 @@ export async function loadProjects() {
   renderProjects();
   const troubled = state.projects.filter((p) => p.status === 'problem' || p.status === 'silent').length;
   const count = document.querySelector('[data-count="projects"]');
-  count.textContent = troubled ? `${troubled} !` : String(state.projects.length);
+  count.textContent = troubled ? `${troubled} !` : String(state.projects.length || '');
   count.className = `count ${troubled ? 'warn' : ''}`;
 }
 

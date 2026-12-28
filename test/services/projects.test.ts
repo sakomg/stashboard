@@ -9,7 +9,15 @@ import { openDb, saveReport } from '../../src/storage/index.ts';
 
 const MINUTE = 60_000;
 const START = Date.parse('2026-12-27T12:00:00Z');
-const BOT = { id: 'bot', name: 'Bot', url: 'https://bot.example', logo: null, token: 'a'.repeat(32), share: 1 };
+const BOT = {
+  id: 'bot',
+  name: 'Bot',
+  url: 'https://bot.example',
+  logo: null,
+  token: 'a'.repeat(32),
+  share: 1,
+  own: false,
+};
 
 function setup() {
   const db = openDb(mkdtempSync(join(tmpdir(), 'stashboard-test-')));
@@ -18,23 +26,28 @@ function setup() {
   const report = (minute: number, problem: string | null = null) =>
     saveReport(db, 'bot', parseReport({ problem }), new Date(START + minute * MINUTE));
   const watch = (minute: number, { listeningSince = 0, fail = false } = {}) =>
-    watchProjects(db, [BOT], {
-      listeningSince,
-      now: START + minute * MINUTE,
-      warn: (err) => warned.push(err),
-      send: async (text) => {
-        if (fail) throw new Error('Telegram is down');
-        sent.push(text);
-      },
-    });
+    watchProjects(
+      db,
+      [
+        {
+          ...BOT,
+          send: async (text) => {
+            if (fail) throw new Error('Telegram is down');
+            sent.push(text);
+          },
+        },
+      ],
+      { listeningSince, now: START + minute * MINUTE, warn: (err) => warned.push(err) },
+    );
   return { db, sent, warned, report, watch };
 }
 
 test('only the token of the project opens it', () => {
-  assert.equal(projectFor([BOT], 'bot', BOT.token), BOT);
-  assert.equal(projectFor([BOT], 'bot', 'b'.repeat(32)), null);
-  assert.equal(projectFor([BOT], 'other', BOT.token), null);
-  assert.equal(projectFor([BOT], 'other', ''), null);
+  const { db } = setup();
+  assert.equal(projectFor(db, [BOT], 'bot', BOT.token), BOT);
+  assert.equal(projectFor(db, [BOT], 'bot', 'b'.repeat(32)), null);
+  assert.equal(projectFor(db, [BOT], 'other', BOT.token), null);
+  assert.equal(projectFor(db, [BOT], 'other', ''), null);
 });
 
 test('silence is told once, and so is the return', async () => {
@@ -89,7 +102,7 @@ test('a project that never reported waits without an alarm', async () => {
   await watch(60);
   assert.deepEqual(sent, []);
   assert.deepEqual(projectsView(db, [BOT]), [
-    { id: 'bot', name: 'Bot', url: BOT.url, logo: null, status: 'waiting', receivedAt: null, report: null },
+    { id: 'bot', name: 'Bot', url: BOT.url, own: false, logo: null, status: 'waiting', receivedAt: null, report: null },
   ]);
 });
 

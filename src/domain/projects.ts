@@ -1,3 +1,19 @@
+const NAME_LENGTH = 40;
+const URL_LENGTH = 300;
+
+export function parseProject(body: unknown): { name: string; url: string | null } {
+  const src = record(body);
+  const name = typeof src?.name === 'string' ? src.name.trim() : '';
+  if (!name) throw new Error('Enter a name for the project.');
+  if (name.length > NAME_LENGTH) throw new Error(`Use a name of up to ${NAME_LENGTH} characters.`);
+  const url = typeof src?.url === 'string' ? src.url.trim() : '';
+  if (!url) return { name, url: null };
+  if (url.length > URL_LENGTH || !/^https?:\/\//i.test(url) || !URL.canParse(url)) {
+    throw new Error('Enter a link that starts with https://, or leave it empty.');
+  }
+  return { name, url };
+}
+
 interface Split {
   total: number | null;
   own: number | null;
