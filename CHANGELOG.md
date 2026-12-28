@@ -12,7 +12,7 @@
 - The dashboard opens inside Telegram from the bot's menu button, and project alerts have a button that opens it. The
   first time asks for the password and code, and Settings can disconnect it.
 - On a phone and in Telegram the tabs are a floating glass capsule, and no label is cut by the rounded corners of the
-  screen.
+  screen. There are five at most: DeFi, Board and Projects move under **More** when they do not fit.
 - Projects have a logo: the image named as `logo` in `config.json`, the one they send with their report, or the icon of
   their site.
 - The overview lists six accounts instead of ten, and the largest positions with their value and 24-hour change.

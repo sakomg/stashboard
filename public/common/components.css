@@ -617,7 +617,7 @@ html:has(dialog:modal) {
 
 .help-wrap {
   display: inline-flex;
-  vertical-align: middle;
+  vertical-align: calc(0.355em - 7.5px);
 }
 
 .help {

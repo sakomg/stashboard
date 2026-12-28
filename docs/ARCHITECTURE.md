@@ -1018,10 +1018,13 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   header shows the net worth at its right end whenever the large figure is out of sight, in space kept for it, so no
   tab slides from under the pointer. The header is opaque, so nothing shows through it. Under 1100 pixels the tabs take
   a second row of the header. On a phone they are a glass capsule floating over the bottom, an icon and a label each, sharing the
-  width equally, so all seven fit down to 320 pixels. It is inset because Telegram and the phone round the screen's
+  width equally, five at most. When more than five views are shown, Overview, Positions, Signals and Accounts stay and
+  the rest (DeFi, Board, Projects) move under _More_, which opens a list above the capsule. It lights up when one of its
+  views is open and carries the dot of a project in trouble. With five views or fewer there is no _More_. Folded tabs
+  are hidden by the phone styles only, so wider screens keep every tab in the header. The capsule is inset because Telegram and the phone round the screen's
   corners, which cut the outer labels of a bar that reached them. The page shows through it blurred, and it turns solid
   for people who ask their system for less transparency. The lens behind the open tab slides by `--at` and `--tabs`,
-  its place and the number of tabs shown, which `views.js` sets again when a tab appears or goes. The header must not get a
+  its place and the number of slots, _More_ included, which `views.js` sets again when a tab appears or goes. The header must not get a
   `backdrop-filter`: it would become the frame the fixed capsule is placed in. Counts are left out there, except that overheated assets and
   trouble with accounts or projects become a dot on the icon. The bar itself never scrolls: one that could scroll even by a pixel let
   iOS drag the tabs up, down and sideways under a swipe. Arrow keys move between tabs. Tabs get their handlers

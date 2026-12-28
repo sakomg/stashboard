@@ -23,37 +23,50 @@
         ><img src="/logo.svg" alt="" width="28" height="28" /><span>stash</span><span>board</span></a
       >
       <nav class="views" id="views" aria-label="Sections">
-        <div class="tabs" role="tablist" aria-label="Sections">
-          <button role="tab" type="button" id="tab-overview" aria-controls="view-overview" data-view="overview">
-            <svg class="icon" aria-hidden="true"><use href="#chart-pie"></use></svg
-            ><span class="tab-label">Overview</span>
-          </button>
-          <button role="tab" type="button" id="tab-positions" aria-controls="view-positions" data-view="positions">
-            <svg class="icon" aria-hidden="true"><use href="#coins"></use></svg><span class="tab-label">Positions</span
-            ><span class="count" data-count="positions"></span>
-          </button>
-          <button role="tab" type="button" id="tab-signals" aria-controls="view-signals" data-view="signals">
-            <svg class="icon" aria-hidden="true"><use href="#activity"></use></svg><span class="tab-label">Signals</span
-            ><span class="count" data-count="signals"></span>
-          </button>
-          <button role="tab" type="button" id="tab-defi" aria-controls="view-defi" data-view="defi">
-            <svg class="icon" aria-hidden="true"><use href="#layers"></use></svg><span class="tab-label">DeFi</span
-            ><span class="count" data-count="defi"></span>
-          </button>
-          <button role="tab" type="button" id="tab-accounts" aria-controls="view-accounts" data-view="accounts">
-            <svg class="icon" aria-hidden="true"><use href="#wallet"></use></svg><span class="tab-label">Accounts</span
-            ><span class="count" data-count="accounts"></span>
-          </button>
-          <button role="tab" type="button" id="tab-board" aria-controls="view-board" data-view="board" hidden>
-            <svg class="icon" aria-hidden="true"><use href="#list-ordered"></use></svg
-            ><span class="tab-label">Board</span><span class="count" data-count="board"></span>
-          </button>
-          <button role="tab" type="button" id="tab-projects" aria-controls="view-projects" data-view="projects" hidden>
-            <svg class="icon" aria-hidden="true"><use href="#bot"></use></svg><span class="tab-label">Projects</span
-            ><span class="count" data-count="projects"></span>
+        <div class="tabs" id="tabs">
+          <div class="tab-list" role="tablist" aria-label="Sections">
+            <button role="tab" type="button" id="tab-overview" aria-controls="view-overview" data-view="overview">
+              <svg class="icon" aria-hidden="true"><use href="#chart-pie"></use></svg
+              ><span class="tab-label">Overview</span>
+            </button>
+            <button role="tab" type="button" id="tab-positions" aria-controls="view-positions" data-view="positions">
+              <svg class="icon" aria-hidden="true"><use href="#coins"></use></svg
+              ><span class="tab-label">Positions</span><span class="count" data-count="positions"></span>
+            </button>
+            <button role="tab" type="button" id="tab-signals" aria-controls="view-signals" data-view="signals">
+              <svg class="icon" aria-hidden="true"><use href="#activity"></use></svg
+              ><span class="tab-label">Signals</span><span class="count" data-count="signals"></span>
+            </button>
+            <button role="tab" type="button" id="tab-defi" aria-controls="view-defi" data-view="defi">
+              <svg class="icon" aria-hidden="true"><use href="#layers"></use></svg><span class="tab-label">DeFi</span
+              ><span class="count" data-count="defi"></span>
+            </button>
+            <button role="tab" type="button" id="tab-accounts" aria-controls="view-accounts" data-view="accounts">
+              <svg class="icon" aria-hidden="true"><use href="#wallet"></use></svg
+              ><span class="tab-label">Accounts</span><span class="count" data-count="accounts"></span>
+            </button>
+            <button role="tab" type="button" id="tab-board" aria-controls="view-board" data-view="board" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#list-ordered"></use></svg
+              ><span class="tab-label">Board</span><span class="count" data-count="board"></span>
+            </button>
+            <button
+              role="tab"
+              type="button"
+              id="tab-projects"
+              aria-controls="view-projects"
+              data-view="projects"
+              hidden
+            >
+              <svg class="icon" aria-hidden="true"><use href="#bot"></use></svg><span class="tab-label">Projects</span
+              ><span class="count" data-count="projects"></span>
+            </button>
+          </div>
+          <button class="more-tab" type="button" id="more-tab" popovertarget="more-views" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#ellipsis"></use></svg><span class="tab-label">More</span>
           </button>
         </div>
       </nav>
+      <div class="popover more-views" id="more-views" popover="auto" role="group" aria-label="More sections"></div>
       <div class="top-actions">
         <span class="top-worth num" id="top-worth" aria-hidden="true"></span>
         <button class="icon-button" id="open-account" type="button" aria-label="Settings" title="Settings">

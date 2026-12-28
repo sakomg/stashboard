@@ -1,3 +1,4 @@
+import { h } from '/common/ui.js';
 import { defiGroups } from './defi.js';
 import { resizeHistory } from './overview.js';
 import { $, DUST_USD, busy, state, viewing } from './state.js';
@@ -12,16 +13,43 @@ const TITLES = {
   projects: 'Projects',
 };
 const VIEWS = Object.keys(TITLES);
+const PHONE_SLOTS = 5;
+const PHONE_FIRST = ['overview', 'positions', 'signals', 'accounts'];
 const allTabs = () => [...document.querySelectorAll('[role="tab"]')];
 const tabs = () => allTabs().filter((tab) => !tab.hidden);
 
-function placeLens() {
+const folded = () => tabs().filter((tab) => tab.classList.contains('folded'));
+const reachable = () => tabs().filter((tab) => tab.getClientRects().length > 0);
+
+function arrangeTabs() {
   const shown = tabs();
-  const { style } = $('views').firstElementChild;
-  style.setProperty('--tabs', shown.length);
-  style.setProperty(
-    '--at',
-    shown.findIndex((tab) => tab.dataset.view === state.view),
+  const crowded = shown.length > PHONE_SLOTS;
+  for (const tab of allTabs()) tab.classList.toggle('folded', crowded && !PHONE_FIRST.includes(tab.dataset.view));
+  $('more-tab').hidden = !crowded;
+  const slots = shown.filter((tab) => !tab.classList.contains('folded'));
+  const open = shown.find((tab) => tab.dataset.view === state.view);
+  const { style } = $('tabs');
+  style.setProperty('--tabs', slots.length + (crowded ? 1 : 0));
+  style.setProperty('--at', open?.classList.contains('folded') ? slots.length : slots.indexOf(open));
+}
+
+function fillMore() {
+  $('more-views').replaceChildren(
+    ...folded().map((tab) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          'aria-current': tab.dataset.view === state.view && 'page',
+          onclick: () => switchView(tab.dataset.view),
+        },
+        [...tab.children].map((part) => {
+          const copy = part.cloneNode(true);
+          copy.removeAttribute('data-count');
+          return copy;
+        }),
+      ),
+    ),
   );
 }
 
@@ -35,7 +63,7 @@ function showView(id, focus = false) {
     if (on && focus) tab.focus();
   }
   document.body.dataset.view = state.view;
-  placeLens();
+  arrangeTabs();
   $('page-title').textContent = TITLES[state.view];
   for (const view of VIEWS) $(`view-${view}`).hidden = view !== state.view;
   if (state.view === 'overview') resizeHistory();
@@ -63,7 +91,7 @@ export function renderCounts() {
   $('tab-board').hidden = !board?.others;
   $('tab-projects').hidden = Boolean(viewing) || !data.projects;
   if (tabs().every((tab) => tab.dataset.view !== state.view)) showView('overview');
-  placeLens();
+  arrangeTabs();
 }
 
 const REMEMBERED = 'stashboard.view';
@@ -88,7 +116,7 @@ export function switchView(view, focus = false) {
 for (const tab of allTabs()) {
   tab.addEventListener('click', () => switchView(tab.dataset.view));
   tab.addEventListener('keydown', (e) => {
-    const list = tabs();
+    const list = reachable();
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!step) return;
     e.preventDefault();
@@ -96,6 +124,15 @@ for (const tab of allTabs()) {
     switchView(next.dataset.view, true);
   });
 }
+$('more-tab').addEventListener('keydown', (e) => {
+  const next = { ArrowRight: 0, ArrowLeft: -1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  switchView(reachable().at(next).dataset.view, true);
+});
+$('more-views').addEventListener('beforetoggle', (e) => {
+  if (e.newState === 'open') fillMore();
+});
 document.addEventListener(
   'click',
   (e) => {
