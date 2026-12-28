@@ -51,6 +51,10 @@ main > section {
   min-width: 0;
 }
 
+.tab-list {
+  display: contents;
+}
+
 .tabs button {
   position: relative;
   flex: none;
@@ -65,6 +69,10 @@ main > section {
   color: var(--slate);
   cursor: pointer;
   transition: color 0.15s;
+}
+
+.tabs .more-tab {
+  display: none;
 }
 
 .tabs button:hover,
@@ -1203,6 +1211,10 @@ tr[aria-expanded='true'] .chevron {
   font: 500 16px/1.4 var(--display);
 }
 
+.guide-head .help {
+  margin-right: -3px;
+}
+
 .guide-head b {
   font-weight: 600;
   color: var(--bone);
@@ -1709,7 +1721,16 @@ body[data-viewing] .more-chip {
     color: #c3d0cb;
   }
 
-  .tabs button[aria-selected='true'] {
+  .tabs .folded {
+    display: none;
+  }
+
+  .tabs .more-tab {
+    display: flex;
+  }
+
+  .tabs button[aria-selected='true'],
+  .tabs:has(.folded[aria-selected='true']) .more-tab {
     color: var(--bone);
   }
 
@@ -1729,7 +1750,8 @@ body[data-viewing] .more-chip {
     transform: scale(0.88);
   }
 
-  .tabs button[aria-selected='true'] .icon {
+  .tabs button[aria-selected='true'] .icon,
+  .tabs:has(.folded[aria-selected='true']) .more-tab .icon {
     color: var(--amber);
   }
 
@@ -1750,6 +1772,59 @@ body[data-viewing] .more-chip {
     border-radius: 50%;
     background: currentColor;
     font-size: 0;
+  }
+
+  .tabs:has(.folded .count.warn:not(:empty)) .more-tab::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: calc(50% + 9px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+
+  .more-views {
+    right: max(12px, calc(50% - 240px));
+    bottom: calc(70px + var(--float));
+    min-width: 200px;
+    padding: 6px;
+    border-radius: 20px;
+  }
+
+  .more-views button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    font: 500 15px/1 var(--body);
+    color: var(--bone);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .more-views button:active,
+  .more-views button[aria-current] {
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .more-views button[aria-current] .icon {
+    color: var(--amber);
+  }
+
+  .more-views button:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: -2px;
+  }
+
+  .more-views .count {
+    margin-left: auto;
   }
 
   .page-head {

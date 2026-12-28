@@ -46,11 +46,6 @@
   border-bottom: 0;
 }
 
-#projects .table-wrap + p {
-  margin-top: 16px;
-  font-size: 13.5px;
-}
-
 .project-note {
   margin-top: 3px;
   font-size: 13px;

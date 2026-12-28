@@ -33,6 +33,8 @@ There are five views, and a sixth when friends share the server:
   an exchange takes a new API key when the old one expired or was turned off, and keeps the exchange's history.
 - **Board**: everyone's portfolio on this server, without names. See [Board](#board).
 
+On a phone, when there are more than five views, DeFi, Board and Projects are under **More**.
+
 **Settings** (top right) has the name you sign in with, whether you are on the board, notifications and your
 shared links, and for the admin the people, the update schedule and a backup. The door next to it signs out.
 

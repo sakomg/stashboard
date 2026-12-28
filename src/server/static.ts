@@ -150,6 +150,7 @@ const ICONS = [
   'activity',
   'layers',
   'bot',
+  'ellipsis',
   'arrow-down-left',
   'arrow-up-right',
   'arrow-right-left',
