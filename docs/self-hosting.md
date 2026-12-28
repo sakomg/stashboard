@@ -155,36 +155,20 @@ trading and grid bots have no API, so a warning on the account names them with t
 
 ## Projects
 
-Everyone can add their own bots and services in the Projects tab, see [the guide](guide.md#projects). Each one reports
-to Stashboard, so Stashboard holds no key that reaches them. The admin's can also be kept in `config.json`, which adds a
-logo by address, a share, and an id of your choice. Add them there, with a token of your own for each
-(`openssl rand -hex 32`), and run `./install.sh`:
+Everyone adds their own bots and services in the Projects tab, see [the guide](guide.md#projects). Each one reports to
+Stashboard, so Stashboard holds no key that reaches them.
+
+For messages about the admin's projects in Telegram, add this to `config.json` and run `./install.sh`:
 
 ```json
-"projects": [
-  { "id": "my-bot", "name": "My bot", "url": "https://bot.example.com", "token": "…" }
-],
 "telegram": { "botToken": "…", "chatId": "…" }
 ```
 
-The tab shows the image named as `"logo": "https://…"` here, or else the `logo` the project sends in its report, or
-else the icon of the site at `url`. Without any, the first letters of the name stand in. A site behind a password has
-no icon Stashboard can read, so such a project sends its own.
+A `projects` list in `config.json`, from before projects were added on the page, is moved in at the next start with the
+same ids and tokens, and can then be deleted from the file.
 
-If you run a project with partners, add your part of it as `"share": 0.5`: the tab then counts that part of the
-project's `own` figures as yours.
-
-The project then sends a report once a minute. Everything in it is optional, and amounts are in dollars. `day`,
-`month` and `quarter` are realized profit over 24 hours, 30 and 90 days. `logo` is a small image as a data URI, such as
-`data:image/svg+xml;base64,…`, and the whole report is at most 16 KB:
-
-```sh
-curl https://your-host/api/projects/my-bot/report \
-  -H 'Authorization: Bearer THE_TOKEN' -H 'Content-Type: application/json' \
-  -d '{ "problem": null, "lastTradeAt": "2026-12-27T11:32:00Z",
-        "day": { "total": 12.5, "own": 8 }, "month": { "total": 310, "own": 190 },
-        "quarter": { "total": 870, "own": 540 }, "capital": { "total": 5000, "own": 3000 } }'
-```
+The tab shows the logo a project sends in its report. For the admin's projects without one it takes the icon of the
+site they link to. Without any, the first letters of the name stand in.
 
 With `telegram` set, a message about the admin's projects comes when one has not reported for five minutes, when a `problem` lasts five
 minutes, and when it works again. Make the bot with [@BotFather](https://t.me/BotFather) and press Start in it first.

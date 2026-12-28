@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from 'fastify';
+import { ADMIN_ID, importProjects, vaultKey } from '../storage/index.ts';
 import { registerAccess } from './access.ts';
 import { createCollection, type Collection } from './collection.ts';
 import type { Context } from './context.ts';
@@ -21,6 +22,7 @@ export function createApp(ctx: Context): {
   projects: ProjectWatch;
 } {
   const app = Fastify({ logger: { level: 'warn' }, trustProxy: process.env.TRUST_PROXY === '1' });
+  importProjects(ctx.db, vaultKey(), ADMIN_ID, ctx.config.projects);
   const files = staticFiles(ctx.root);
   const collection = createCollection(ctx, app.log);
   const lots = createLotSync(ctx, collection, app.log);

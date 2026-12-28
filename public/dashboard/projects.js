@@ -24,6 +24,11 @@ const checkUrl = (value) => {
     : 'Enter a link that starts with https://, or leave it empty.';
 };
 
+const percentOf = (value) => Number(value.trim().replace(',', '.').replace(/\s*%$/, ''));
+
+const checkShare = (value) =>
+  !value.trim() || (percentOf(value) > 0 && percentOf(value) <= 100) ? null : 'Enter a share above 0 and up to 100%.';
+
 const signed = (n) => {
   const sign = n > 0 ? '+' : '';
   return h('span', { class: n > 0 ? 'up' : n < 0 ? 'down' : 'muted' }, `${sign}${money(n)}`);
@@ -77,19 +82,19 @@ const projectRow = (row) =>
           h('span', { title: exactTime(row.report.lastTradeAt) }, `last trade ${ago(row.report.lastTradeAt)}`),
         ],
       ),
-      row.own &&
-        h(
-          'div',
-          { class: 'project-note project-actions' },
-          h('button', { class: 'link', type: 'button', onclick: () => openConnect(row) }, 'Connect'),
-          h('button', { class: 'link', type: 'button', onclick: () => openRemoveProject(row) }, 'Remove'),
-        ),
+      h(
+        'div',
+        { class: 'project-note project-actions' },
+        h('button', { class: 'link', type: 'button', onclick: () => openConnect(row) }, 'Connect'),
+        h('button', { class: 'link', type: 'button', onclick: () => openProject(row) }, 'Edit'),
+        h('button', { class: 'link', type: 'button', onclick: () => openRemoveProject(row) }, 'Remove'),
+      ),
     ),
     ...figures((key) => row.report?.[key]),
   );
 
 const addButton = (cls = '') =>
-  h('button', { class: `button ${cls}`, type: 'button', onclick: openAddProject }, icon('plus'), 'Add project');
+  h('button', { class: `button ${cls}`, type: 'button', onclick: () => openProject() }, icon('plus'), 'Add project');
 
 const introduction = () =>
   h(
@@ -142,30 +147,48 @@ function renderProjects() {
   );
 }
 
-const addForm = $('project-form');
+const projectForm = $('project-form');
+let editing = null;
 
-function openAddProject() {
-  addForm.reset();
+function openProject(row = null) {
+  editing = row;
+  projectForm.reset();
+  if (row) {
+    projectForm.projectName.value = row.name;
+    projectForm.projectUrl.value = row.url ?? '';
+    projectForm.projectShare.value = row.share === 1 ? '' : String(Number((row.share * 100).toFixed(4)));
+  }
   setError('project-error', null);
+  $('project-title').textContent = row ? `Edit ${row.name}` : 'Add project';
+  $('project-submit').textContent = row ? 'Save' : 'Add project';
   $('project-dialog').showModal();
 }
 
-addForm.addEventListener('submit', async (event) => {
+projectForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const checks = [
     ['projectName', checkFilled('Enter a name for the project.')],
     ['projectName', checkLength(40, 'a name')],
     ['projectUrl', checkUrl],
+    ['projectShare', checkShare],
   ];
-  if (!validate(addForm, checks, (message) => setError('project-error', message))) return;
+  if (!validate(projectForm, checks, (message) => setError('project-error', message))) return;
+  const row = editing;
+  const share = projectForm.projectShare.value;
+  const body = JSON.stringify({
+    name: projectForm.projectName.value,
+    url: projectForm.projectUrl.value,
+    share: share.trim() ? percentOf(share) / 100 : 1,
+  });
   let added;
-  const done = await submitDialog(addForm, 'project-error', async () => {
-    const body = { name: addForm.projectName.value, url: addForm.projectUrl.value };
-    added = await api('/api/projects', { method: 'POST', body: JSON.stringify(body) });
+  const done = await submitDialog(projectForm, 'project-error', async () => {
+    if (row) await api(`/api/projects/${row.id}`, { method: 'PATCH', body });
+    else added = await api('/api/projects', { method: 'POST', body });
   });
   if (!done) return;
   loadProjects();
-  openConnect(added);
+  if (row) showDone('Project saved');
+  else openConnect(added);
 });
 
 let guide = '';

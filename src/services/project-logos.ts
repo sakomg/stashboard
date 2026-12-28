@@ -1,7 +1,12 @@
 import { createHash } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { Project } from '../lib/config.ts';
 import { downloadImage, dropLogo, logoVersions, sniffImage, storeLogo } from './logos.ts';
+
+interface Pictured {
+  id: string;
+  url: string | null;
+  logo: string | null;
+}
 
 const KIND = 'project';
 const REPORTED = 'report:';
@@ -31,7 +36,7 @@ export function iconLinks(html: string, page: string): string[] {
   return icons.sort((a, b) => b.rank - a.rank).map((i) => i.url);
 }
 
-async function candidates({ url, logo }: Project): Promise<string[]> {
+async function candidates(url: string, logo: string | null): Promise<string[]> {
   if (logo) return [logo];
   let linked: string[] = [];
   let page = url;
@@ -43,17 +48,18 @@ async function candidates({ url, logo }: Project): Promise<string[]> {
   return [...new Set([...linked, ...USUAL_PLACES.map((path) => new URL(path, page).href)])];
 }
 
-export async function fetchProjectLogos(db: DatabaseSync, projects: Project[], now = Date.now()): Promise<void> {
+export async function fetchProjectLogos(db: DatabaseSync, projects: Pictured[], now = Date.now()): Promise<void> {
   const known = logoVersions(db, KIND);
   await Promise.all(
     projects.map(async (project) => {
       const origin = project.logo ?? project.url;
+      if (!origin) return;
       const saved = known.get(project.id);
       if (!project.logo && saved?.name?.startsWith(REPORTED)) return;
       const same = saved?.name === origin;
       const age = now - Date.parse(saved?.triedAt ?? '');
       if (same && age < (saved?.version ? REFRESH_MS : RETRY_MS)) return;
-      for (const url of await candidates(project)) {
+      for (const url of await candidates(origin, project.logo)) {
         const image = await downloadImage(url).catch(() => null);
         if (!image) continue;
         storeLogo(db, { kind: KIND, key: project.id, name: origin, url }, image, now);
@@ -66,7 +72,7 @@ export async function fetchProjectLogos(db: DatabaseSync, projects: Project[], n
 
 export function keepReportedLogo(
   db: DatabaseSync,
-  project: Pick<Project, 'id' | 'logo'>,
+  project: Pick<Pictured, 'id' | 'logo'>,
   bytes: Buffer,
   now = Date.now(),
 ): void {

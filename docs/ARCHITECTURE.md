@@ -782,13 +782,15 @@ open. It is Web Push, sent by the server itself: no third-party service and no n
 ## Projects
 
 Everyone can follow their own bots and services, which report to `POST /api/projects/:id/report` with a bearer token.
-A person adds theirs on the page, and those listed in `config.json` belong to the admin. Reports are pushed rather than pulled so that taking over Stashboard gives no way into the projects.
+A person adds theirs on the page. Reports are pushed rather than pulled so that taking over Stashboard gives no way into the projects.
 
 - **Access.** The report route needs no session, only the project's token, checked by its SHA-256 digest. A body is at most 16 KB and `domain/projects.ts` keeps only the fields it knows. Each person
   reads only their own projects and logos, and the admin does not see anyone else's. The list never carries a token.
 - **Adding one.** `projects` holds the token's hash, which opens the report route, and the token sealed with the vault
   key, so its owner can copy the instructions again from `/api/projects/:id/token`. An id is `p-` and 16 random
-  characters. A person has at most 20. Removing a project, or the person, removes its report and logo.
+  characters. Projects listed in `config.json` become the admin's at start, with their id, token, share and logo, so
+  nothing changes for the projects themselves. The ids moved in are remembered in `settings`, so one changed or removed on
+  the page does not come back, and later changes to its entry in the file have no effect. A person has at most 20. Removing a project, or the person, removes its report and logo.
 - **Instructions.** `public/dashboard/project-guide.js` writes the text a person pastes into a coding agent: the
   address, the token, every field, when to send and how to check. A change to `domain/projects.ts` has to be made there
   too.
@@ -801,8 +803,8 @@ A person adds theirs on the page, and those listed in `config.json` belong to th
   the owner's devices, and a project whose owner has none is not watched. An alert is noted after it was delivered, so a failed one is tried again, and a project is called back only on a
   fresh report without a problem.
 - **Logos.** A project's logo is the image named as `logo` in `config.json`, else the one in its report, else the icon
-  of its site. The site is opened only for projects in `config.json`: a link typed on the page must not make the server
-  open anything. A report carries the image itself as a data URI, not an address, so a project cannot make the server
+  of its site. The site is opened only for the admin's projects: a link a friend typed must not make the server open
+  anything. A report carries the image itself as a data URI, not an address, so a project cannot make the server
   open anything, and a site behind a password needs no exception. It is written only when it changed, and one that is
   not an image is ignored, since the health in the report matters more. For the site, `services/project-logos.ts`
   opens `url` and takes the sharpest icon the page names, then the usual places (`/apple-touch-icon.png`,
@@ -810,7 +812,7 @@ A person adds theirs on the page, and those listed in `config.json` belong to th
   one while the site is down. A project's logo is served only to the person it belongs to.
 - **Figures.** `own` is the owner's share and `total` the whole project, with clients. The page shows `own` first and
   `total` under it when they differ, and falls back to `total` when a project has no split. A project run with partners
-  has a `share` in `config.json`: `ownedBy` takes that part of `own` (or of `total` without a split) when the page reads
+  has a `share`: `ownedBy` takes that part of `own` (or of `total` without a split) when the page reads
   it, so the stored report stays as it came and a changed share needs no change in the project.
 
 ## Telegram mini app
@@ -1123,7 +1125,7 @@ and `PRAGMA user_version` records how many have run.
 | `zerion_cache`       | The last Zerion answer per wallet and kind of read                                                             |
 | `push_subscriptions` | Each device that gets notifications: its push service URL, its keys and whose it is                            |
 | `notified`           | Per person and topic, the start of the episode they were last notified of                                      |
-| `projects`           | Projects people added: whose, name, link, and the token hashed and sealed                                      |
+| `projects`           | Projects people added: whose, name, link, share, logo, and the token hashed and sealed                         |
 | `basis_lots`         | Trade records; a sync rewrites what the source says, never `skipped`, `set_price` or `note`                    |
 | `basis_sync`         | Per account and source: the cursor, the last good sync, the last error, whether that pass failed, if caught up |
 

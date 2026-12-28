@@ -8,7 +8,15 @@ import { notifyPeople, pushSubject, type NotifyOptions } from '../services/notif
 import { refreshPriceHistories, runSignals } from '../services/signals.ts';
 import { wantedLogos } from '../services/view.ts';
 import { fetchChains, seedZerionDayLimit, zerionDayUsedUp, zerionQuota } from '../sources/zerion.ts';
-import { currentState, getSetting, listSnapshots, listWallets, setSetting } from '../storage/index.ts';
+import {
+  ADMIN_ID,
+  currentState,
+  getSetting,
+  listProjects,
+  listSnapshots,
+  listWallets,
+  setSetting,
+} from '../storage/index.ts';
 import type { Context } from './context.ts';
 
 interface Progress {
@@ -145,7 +153,7 @@ export function createCollection(ctx: Context, log: FastifyBaseLogger): Collecti
 
   const refreshLogos = async (): Promise<void> => {
     try {
-      if (!ctx.demo) await fetchProjectLogos(db, config.projects);
+      if (!ctx.demo) await fetchProjectLogos(db, listProjects(db, ADMIN_ID));
       const chainsAt = Number(getSetting(db, 'zerion_chains_at') ?? 0);
       if (config.zerion.apiKey && Date.now() - chainsAt > 7 * 24 * 60 * 60_000) {
         noteLogos(db, await fetchChains(config.zerion.apiKey));

@@ -14,6 +14,7 @@ import {
   addUser,
   claimAdmin,
   createSession,
+  importProjects,
   openDb,
   reportOf,
   vaultKey,
@@ -84,7 +85,7 @@ function withFriend() {
   const friend = addUser(db, { name: 'Mila', passwordHash: 'x', totpSecret: 'JBSWY3DPEHPK3PXP', totpStep: 0 }).id;
   const as = (userId: number) => {
     const headers = { cookie: `stashboard_session=${createSession(db, userId, 60_000)}` };
-    return (method: 'GET' | 'POST' | 'DELETE', url: string, payload?: object) =>
+    return (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, payload?: object) =>
       app.inject({ method, url, headers, ...(payload && { payload }) });
   };
   return { app, db, report, read, friend, admin: as(ADMIN_ID), mila: as(friend) };
@@ -111,7 +112,6 @@ test('a friend adds a project, connects it with its token and removes it, and no
   assert.equal(seen.json()[0].name, 'Grid');
   assert.equal(seen.json()[0].url, null);
   assert.equal(seen.json()[0].status, 'ok');
-  assert.equal(seen.json()[0].own, true);
   assert.ok(!seen.body.includes(token));
   assert.equal((await mila('GET', `/logo/project/${id}`)).statusCode, 200);
 
@@ -122,7 +122,12 @@ test('a friend adds a project, connects it with its token and removes it, and no
   assert.equal((await admin('GET', `/logo/project/${id}`)).statusCode, 404);
   assert.equal((await admin('GET', `/api/projects/${id}/token`)).statusCode, 404);
   assert.equal((await admin('DELETE', `/api/projects/${id}`)).statusCode, 404);
-  assert.equal((await admin('GET', '/api/projects/bot/token')).statusCode, 404);
+  assert.equal((await admin('PATCH', `/api/projects/${id}`, { name: 'Mine' })).statusCode, 404);
+  assert.equal((await mila('PATCH', `/api/projects/${id}`, { name: 'Grid', share: 2 })).statusCode, 400);
+  assert.equal((await mila('PATCH', `/api/projects/${id}`, { name: 'Grid 2', share: 0.5 })).statusCode, 200);
+  const [changed] = (await mila('GET', '/api/projects')).json();
+  assert.deepEqual([changed.name, changed.report.day.own], ['Grid 2', 2.5]);
+  assert.equal((await admin('GET', '/api/projects/bot/token')).json().token, TOKEN);
 
   assert.equal((await mila('DELETE', `/api/projects/${id}`)).statusCode, 200);
   assert.equal((await report(id, token, {})).statusCode, 401);
@@ -153,10 +158,11 @@ test('removing a person removes their projects and reports', async () => {
 test('alerts go to Telegram for the admin, and to the devices of a friend who turned them on', async () => {
   const db = openDb(folder());
   const friend = addUser(db, { name: 'Mila', passwordHash: 'x', totpSecret: 'JBSWY3DPEHPK3PXP', totpStep: 0 }).id;
-  const own = addProject(db, vaultKey(), { userId: ADMIN_ID, name: 'Own', url: null });
-  const theirs = addProject(db, vaultKey(), { userId: friend, name: 'Theirs', url: null });
+  importProjects(db, vaultKey(), ADMIN_ID, configWith({ projects: [BOT] }).projects);
+  const own = addProject(db, vaultKey(), { userId: ADMIN_ID, name: 'Own', url: null, share: 1 });
+  const theirs = addProject(db, vaultKey(), { userId: friend, name: 'Theirs', url: null, share: 1 });
   const ids = (extra: object) =>
-    watchedProjects(createContext({ config: configWith({ projects: [BOT], ...extra }), db, env: {} })).map((p) => p.id);
+    watchedProjects(createContext({ config: configWith(extra), db, env: {} })).map((p) => p.id);
   const telegram = { botToken: 'x', chatId: '42' };
   assert.deepEqual(ids({}), []);
   assert.deepEqual(ids({ telegram }), ['bot', own]);

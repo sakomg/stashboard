@@ -4,9 +4,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { parseReport } from '../../src/domain/projects.ts';
-import { projectFor, projectsView, watchProjects } from '../../src/services/projects.ts';
-import { openDb, saveReport } from '../../src/storage/index.ts';
+import { projectsView, watchProjects } from '../../src/services/projects.ts';
+import {
+  ADMIN_ID,
+  changeProject,
+  importProjects,
+  listProjects,
+  openDb,
+  projectFor,
+  projectToken,
+  removeProject,
+  saveReport,
+} from '../../src/storage/index.ts';
 
+const KEY = Buffer.alloc(32, 1);
 const MINUTE = 60_000;
 const START = Date.parse('2026-12-27T12:00:00Z');
 const BOT = {
@@ -16,7 +27,6 @@ const BOT = {
   logo: null,
   token: 'a'.repeat(32),
   share: 1,
-  own: false,
 };
 
 function setup() {
@@ -44,10 +54,32 @@ function setup() {
 
 test('only the token of the project opens it', () => {
   const { db } = setup();
-  assert.equal(projectFor(db, [BOT], 'bot', BOT.token), BOT);
-  assert.equal(projectFor(db, [BOT], 'bot', 'b'.repeat(32)), null);
-  assert.equal(projectFor(db, [BOT], 'other', BOT.token), null);
-  assert.equal(projectFor(db, [BOT], 'other', ''), null);
+  importProjects(db, KEY, ADMIN_ID, [BOT]);
+  assert.deepEqual({ ...projectFor(db, 'bot', BOT.token) }, { id: 'bot', logo: null });
+  assert.equal(projectFor(db, 'bot', 'b'.repeat(32)), null);
+  assert.equal(projectFor(db, 'other', BOT.token), null);
+  assert.equal(projectFor(db, 'other', ''), null);
+});
+
+test('projects in the config move in once, with their id, token, share and logo, and stay changed or removed', () => {
+  const { db } = setup();
+  const shared = { ...BOT, id: 'shared', share: 0.5, logo: 'https://bot.example/logo.svg' };
+  saveReport(db, 'shared', parseReport({ capital: { total: 100 } }));
+  importProjects(db, KEY, ADMIN_ID, [BOT, shared]);
+  assert.equal(projectToken(db, KEY, ADMIN_ID, 'shared'), BOT.token);
+  assert.deepEqual(projectFor(db, 'shared', BOT.token)?.logo, shared.logo);
+  assert.equal(projectsView(db, listProjects(db, ADMIN_ID))[1]?.report?.capital.own, 50);
+
+  changeProject(db, ADMIN_ID, 'shared', { name: 'Renamed', url: null, share: 0.25 });
+  removeProject(db, ADMIN_ID, 'bot');
+  importProjects(db, KEY, ADMIN_ID, [BOT, shared, { ...BOT, id: 'later' }]);
+  assert.deepEqual(
+    listProjects(db, ADMIN_ID).map((p) => [p.id, p.name, p.share]),
+    [
+      ['shared', 'Renamed', 0.25],
+      ['later', 'Bot', 1],
+    ],
+  );
 });
 
 test('silence is told once, and so is the return', async () => {
@@ -102,7 +134,7 @@ test('a project that never reported waits without an alarm', async () => {
   await watch(60);
   assert.deepEqual(sent, []);
   assert.deepEqual(projectsView(db, [BOT]), [
-    { id: 'bot', name: 'Bot', url: BOT.url, own: false, logo: null, status: 'waiting', receivedAt: null, report: null },
+    { id: 'bot', name: 'Bot', url: BOT.url, share: 1, logo: null, status: 'waiting', receivedAt: null, report: null },
   ]);
 });
 

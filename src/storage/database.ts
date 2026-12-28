@@ -275,6 +275,8 @@ const MIGRATIONS = [
      created_at TEXT NOT NULL
    );
    CREATE INDEX projects_by_user ON projects (user_id);`,
+  `ALTER TABLE projects ADD COLUMN share REAL NOT NULL DEFAULT 1;
+   ALTER TABLE projects ADD COLUMN logo TEXT;`,
 ];
 
 export function migrate(db: DatabaseSync, target = MIGRATIONS.length): void {
