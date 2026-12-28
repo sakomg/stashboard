@@ -9,6 +9,6 @@ export function heatBadge(signal) {
     'span',
     { class: `heat ${signal.zone}`, title: `Heat ${signal.score.toFixed(0)} of 100, from ${signal.pair}` },
     h('b', { class: 'num' }, signal.score.toFixed(0)),
-    ZONES[signal.zone],
+    h('span', { class: 'zone' }, ZONES[signal.zone]),
   );
 }

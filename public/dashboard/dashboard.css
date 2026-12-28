@@ -776,6 +776,13 @@ th[aria-sort] button {
   font-weight: 600;
 }
 
+.asset .ticker {
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .asset button.category {
   font-weight: 400;
   padding: 2px 8px 2px 6px;
@@ -1955,6 +1962,10 @@ body[data-viewing] .more-chip {
     gap: 8px;
   }
 
+  .asset .ticker {
+    max-width: 52px;
+  }
+
   .share-cell {
     display: inline;
   }
@@ -2089,6 +2100,22 @@ body[data-viewing] .more-chip {
 }
 
 @media (max-width: 374px) {
+  .positions th .help {
+    display: none;
+  }
+
+  .positions .heat {
+    position: relative;
+  }
+
+  .positions .heat .zone {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .views {
     padding-inline: 8px;
   }

@@ -92,6 +92,8 @@ export function renderPositions() {
               'button',
               {
                 type: 'button',
+                class: 'ticker',
+                title: a.key.length > 6 ? a.key : null,
                 'aria-label': `${a.key}: ${open ? 'hide' : 'show'} where it is held`,
                 onclick: (e) => {
                   e.stopPropagation();
