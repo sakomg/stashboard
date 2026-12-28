@@ -13,6 +13,8 @@
   first time asks for the password and code, and Settings can disconnect it.
 - On a phone and in Telegram the tabs are a floating glass capsule, and no label is cut by the rounded corners of the
   screen. There are five at most: DeFi, Board and Projects move under **More** when they do not fit.
+- A new name for an account is kept while the page refreshes, and shows as soon as it is saved.
+- An account that could not be read since it was added says so, instead of a broken date and $0.
 - Projects are for everyone. Add your own bots and services in the Projects tab and copy ready instructions for a
   coding agent. Each person sees only their own, and is notified when one goes silent or has a problem. Projects listed in `config.json` are moved in and can
   be edited on the page.

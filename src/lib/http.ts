@@ -37,6 +37,9 @@ async function request<T>(
         await sleep(1000 * attempt);
         continue;
       }
+      if (err instanceof Error && err.name === 'TimeoutError') {
+        throw new Error(`${host} → no answer in ${timeoutMs / 1000} s`);
+      }
       const cause = err instanceof Error ? ((err.cause as Error | undefined)?.message ?? err.message) : String(err);
       throw new Error(`${host} → no response: ${cause}`);
     }
