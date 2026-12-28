@@ -15,6 +15,7 @@
   screen. There are five at most: DeFi, Board and Projects move under **More** when they do not fit.
 - A new name for an account is kept while the page refreshes, and shows as soon as it is saved.
 - An account that could not be read since it was added says so, instead of a broken date and $0.
+- On a DeFi card the total stays at the right edge, and the network is set apart from the accounts.
 - On a phone each project is a block of its own, with every figure on the screen and nothing to scroll sideways.
 - Projects are for everyone. Add your own bots and services in the Projects tab and copy ready instructions for a
   coding agent. Each person sees only their own, and is notified when one goes silent or has a problem. Projects listed in `config.json` are moved in and can
