@@ -221,7 +221,7 @@ function sourceChip(s, step) {
     : s.status === null
       ? ['problem', 'clock', 'Not read yet']
       : s.stale
-        ? ['problem', 'triangle-alert', 'Out of date']
+        ? ['problem', 'triangle-alert', s.collectedAt ? 'Out of date' : 'Could not be read yet']
         : isOld(s)
           ? ['aged', 'clock', `Some balances are from ${ago(s.oldestRead)}`]
           : null;
