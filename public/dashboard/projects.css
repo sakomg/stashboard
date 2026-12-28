@@ -14,7 +14,7 @@
   padding-right: 0;
 }
 
-.projects-table a {
+.project-name {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -33,7 +33,7 @@
   margin-left: 38px;
 }
 
-.projects-table a:hover {
+a.project-name:hover {
   color: var(--amber);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -58,14 +58,103 @@
   color: var(--amber);
 }
 
+.project-actions {
+  display: flex;
+  gap: 14px;
+}
+
+.project-actions .link {
+  font-size: 13px;
+}
+
+.projects-add {
+  margin-top: 20px;
+}
+
+.projects-intro {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: 640px;
+  margin-top: 20px;
+  color: var(--slate);
+}
+
+.projects-intro h2 {
+  color: var(--bone);
+}
+
+.code {
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border-radius: 12px;
+  background: var(--surface);
+  font:
+    400 13px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--bone);
+}
+
+.connect {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 24px 28px 28px;
+}
+
+.connect > * {
+  min-width: 0;
+}
+
+.connect .code {
+  background: var(--ink);
+}
+
+.connect .label {
+  margin-bottom: 5px;
+  font-size: 13px;
+  color: var(--slate);
+}
+
+.connect .address {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.connect summary {
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.connect details .code {
+  max-height: 260px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 640px) {
+  .connect {
+    padding: 20px;
+  }
+
+  .code {
+    padding: 12px;
+    font-size: 11px;
+  }
+
   .projects-table .logo {
     width: 22px;
     height: 22px;
     border-radius: 6px;
   }
 
-  .projects-table a {
+  .project-name {
     gap: 8px;
   }
 

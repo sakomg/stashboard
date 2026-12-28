@@ -1,5 +1,7 @@
+import { createHash, randomBytes } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { parseReport, type ProjectReport, type ReportedProject, type Trouble } from '../domain/projects.ts';
+import { seal, unseal } from './vault.ts';
 
 interface Row {
   received_at: string;
@@ -35,4 +37,55 @@ export function reportOf(db: DatabaseSync, id: string): (ReportedProject & { ale
 
 export function noteAlerted(db: DatabaseSync, id: string, trouble: Trouble | null): void {
   db.prepare('UPDATE project_reports SET alerted = ? WHERE id = ?').run(trouble && JSON.stringify(trouble), id);
+}
+
+interface OwnProject {
+  id: string;
+  userId: number;
+  name: string;
+  url: string | null;
+}
+
+const COLUMNS = 'SELECT id, user_id AS userId, name, url FROM projects';
+const hashOf = (token: string): string => createHash('sha256').update(token).digest('hex');
+
+export function addProject(
+  db: DatabaseSync,
+  key: Buffer,
+  { userId, name, url }: Omit<OwnProject, 'id'>,
+  now = new Date(),
+): string {
+  const id = `p-${randomBytes(8).toString('hex')}`;
+  const token = randomBytes(32).toString('hex');
+  db.prepare(
+    'INSERT INTO projects (id, user_id, name, url, token_hash, sealed, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+  ).run(id, userId, name, url, hashOf(token), seal(key, token), now.toISOString());
+  return id;
+}
+
+export function listProjects(db: DatabaseSync, owner: number | 'all'): OwnProject[] {
+  return (owner === 'all'
+    ? db.prepare(`${COLUMNS} ORDER BY rowid`).all()
+    : db.prepare(`${COLUMNS} WHERE user_id = ? ORDER BY rowid`).all(owner)) as unknown as OwnProject[];
+}
+
+export function projectOwner(db: DatabaseSync, id: string): number | null {
+  const row = db.prepare('SELECT user_id FROM projects WHERE id = ?').get(id) as { user_id: number } | undefined;
+  return row?.user_id ?? null;
+}
+
+export function projectOpens(db: DatabaseSync, id: string, token: string): boolean {
+  return Boolean(db.prepare('SELECT 1 FROM projects WHERE id = ? AND token_hash = ?').get(id, hashOf(token)));
+}
+
+export function projectToken(db: DatabaseSync, key: Buffer, userId: number, id: string): string | null {
+  const row = db.prepare('SELECT sealed FROM projects WHERE id = ? AND user_id = ?').get(id, userId) as
+    { sealed: string } | undefined;
+  return row ? unseal<string>(key, row.sealed) : null;
+}
+
+export function removeProject(db: DatabaseSync, userId: number, id: string): boolean {
+  if (db.prepare('DELETE FROM projects WHERE id = ? AND user_id = ?').run(id, userId).changes === 0) return false;
+  db.prepare('DELETE FROM project_reports WHERE id = ?').run(id);
+  return true;
 }

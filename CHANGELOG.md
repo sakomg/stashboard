@@ -13,6 +13,8 @@
   first time asks for the password and code, and Settings can disconnect it.
 - On a phone and in Telegram the tabs are a floating glass capsule, and no label is cut by the rounded corners of the
   screen. There are five at most: DeFi, Board and Projects move under **More** when they do not fit.
+- Projects are for everyone. Add your own bots and services in the Projects tab and copy ready instructions for a
+  coding agent. Each person sees only their own, and is notified when one goes silent or has a problem.
 - Projects have a logo: the image named as `logo` in `config.json`, the one they send with their report, or the icon of
   their site.
 - The overview lists six accounts instead of ten, and the largest positions with their value and 24-hour change.

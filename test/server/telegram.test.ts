@@ -149,5 +149,5 @@ test('a Telegram account moves to the person who signs in with it last', async (
   await send('POST', '/api/login', { name: 'Mila', password: PASSWORD, code, launch: launchData(7) });
   assert.equal((await send('GET', '/api/progress', undefined, first)).statusCode, 401);
   const opened = cookieOf(await send('POST', '/api/telegram/login', { launch: launchData(7) }));
-  assert.equal((await send('GET', '/api/projects', undefined, opened)).statusCode, 403);
+  assert.equal((await send('GET', '/api/users', undefined, opened)).statusCode, 403);
 });

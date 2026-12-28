@@ -13,7 +13,7 @@ spins while it is being read, and shows a warning when it is out of date. With m
 ones fold into a **more** row that opens the Accounts view, but an account that is not read yet or out of date always
 keeps its row. **Add wallet or exchange** is under the list and in the Accounts view.
 
-There are five views, and a sixth when friends share the server:
+There are six views, and a seventh when friends share the server:
 
 - **Overview**: the history of the net worth, as one line or split by category, allocation as a strip with a legend,
   grouped by category, asset, chain, account or kind, and the largest positions.
@@ -32,6 +32,7 @@ There are five views, and a sixth when friends share the server:
 - **Accounts**: every wallet and exchange, with its status and warnings, to rename or remove. The key button of
   an exchange takes a new API key when the old one expired or was turned off, and keeps the exchange's history.
 - **Board**: everyone's portfolio on this server, without names. See [Board](#board).
+- **Projects**: your own bots and services. See [Projects](#projects).
 
 On a phone, when there are more than five views, DeFi, Board and Projects are under **More**.
 
@@ -151,10 +152,18 @@ inside Telegram, ends that. Notifications and backups need a browser.
 
 ## Projects
 
-If the server watches your own bots, the admin has a Projects tab: whether each one works, when it last traded,
-its realized profit over 24 hours, 30 and 90 days, and its capital. The large figure is your own share, the small
-one the whole project. The name opens the project's own dashboard. [Self-hosting](self-hosting.md#projects) says
-how to add one.
+The Projects tab follows your own bots and services: whether each one works, when it last traded, its realized profit
+over 24 hours, 30 and 90 days, and its capital. The large figure is your own share, the small one the whole project.
+Only you see your projects.
+
+**Add project** takes a name and, if you like, a link that opens from it. **Copy for an agent** then copies everything a
+coding agent needs to connect the project: the address, a secret token, each field and when to send it. The project
+sends a small JSON report once a minute, and nothing connects to the project itself. **Connect** under its name shows
+the same again, and **Remove** stops accepting its reports.
+
+With notifications on in Settings, you hear when a project has been silent or has had a problem for five minutes, and
+when it works again. The admin can also list projects in `config.json`, see
+[Self-hosting](self-hosting.md#projects).
 
 ## Free-tier limits
 

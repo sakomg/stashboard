@@ -6,7 +6,18 @@ import { test } from 'node:test';
 import { loadConfig } from '../../src/lib/config.ts';
 import { createApp } from '../../src/server/app.ts';
 import { createContext } from '../../src/server/context.ts';
-import { ADMIN_ID, addUser, claimAdmin, createSession, openDb } from '../../src/storage/index.ts';
+import { watchedProjects } from '../../src/server/project-watch.ts';
+import {
+  ADMIN_ID,
+  addProject,
+  addSubscription,
+  addUser,
+  claimAdmin,
+  createSession,
+  openDb,
+  reportOf,
+  vaultKey,
+} from '../../src/storage/index.ts';
 
 const folder = (): string => mkdtempSync(join(tmpdir(), 'stashboard-test-'));
 process.env.DATA_DIR = folder();
@@ -66,11 +77,92 @@ test('a wrong token, an unknown project and a malformed report are refused', asy
   assert.equal((await report('bot', TOKEN, { problem: 'x'.repeat(17_000) })).statusCode, 413);
 });
 
-test('friends and strangers do not see projects', async () => {
-  const { app, db, read } = server();
-  const friend = addUser(db, { name: 'Mila', passwordHash: 'x', totpSecret: 'JBSWY3DPEHPK3PXP', totpStep: 0 });
-  assert.equal((await read(friend.id)).statusCode, 403);
+const LOGO = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>').toString('base64')}`;
+
+function withFriend() {
+  const { app, db, report, read } = server();
+  const friend = addUser(db, { name: 'Mila', passwordHash: 'x', totpSecret: 'JBSWY3DPEHPK3PXP', totpStep: 0 }).id;
+  const as = (userId: number) => {
+    const headers = { cookie: `stashboard_session=${createSession(db, userId, 60_000)}` };
+    return (method: 'GET' | 'POST' | 'DELETE', url: string, payload?: object) =>
+      app.inject({ method, url, headers, ...(payload && { payload }) });
+  };
+  return { app, db, report, read, friend, admin: as(ADMIN_ID), mila: as(friend) };
+}
+
+test('strangers see no projects, and a friend does not see the admin’s', async () => {
+  const { app, read, friend, report, mila } = withFriend();
+  await report('bot', TOKEN, { logo: LOGO });
   assert.equal((await app.inject({ url: '/api/projects' })).statusCode, 401);
+  assert.deepEqual((await read(friend)).json(), []);
+  assert.equal((await mila('GET', '/logo/project/bot')).statusCode, 404);
+});
+
+test('a friend adds a project, connects it with its token and removes it, and nobody else sees it', async () => {
+  const { db, report, admin, mila } = withFriend();
+  const { id } = (await mila('POST', '/api/projects', { name: ' Grid ', url: '' })).json();
+  const { token } = (await mila('GET', `/api/projects/${id}/token`)).json();
+  assert.equal((await report(id, TOKEN, {})).statusCode, 401);
+  assert.equal((await report('bot', token, {})).statusCode, 401);
+  assert.equal((await report(id, token, { day: { total: 5 }, logo: LOGO })).statusCode, 200);
+
+  const seen = await mila('GET', '/api/projects');
+  assert.equal(seen.json().length, 1);
+  assert.equal(seen.json()[0].name, 'Grid');
+  assert.equal(seen.json()[0].url, null);
+  assert.equal(seen.json()[0].status, 'ok');
+  assert.equal(seen.json()[0].own, true);
+  assert.ok(!seen.body.includes(token));
+  assert.equal((await mila('GET', `/logo/project/${id}`)).statusCode, 200);
+
+  assert.deepEqual(
+    (await admin('GET', '/api/projects')).json().map((p: { id: string }) => p.id),
+    ['bot'],
+  );
+  assert.equal((await admin('GET', `/logo/project/${id}`)).statusCode, 404);
+  assert.equal((await admin('GET', `/api/projects/${id}/token`)).statusCode, 404);
+  assert.equal((await admin('DELETE', `/api/projects/${id}`)).statusCode, 404);
+  assert.equal((await admin('GET', '/api/projects/bot/token')).statusCode, 404);
+
+  assert.equal((await mila('DELETE', `/api/projects/${id}`)).statusCode, 200);
+  assert.equal((await report(id, token, {})).statusCode, 401);
+  assert.equal(reportOf(db, id), null);
+  assert.equal((await mila('GET', `/logo/project/${id}`)).statusCode, 404);
+});
+
+test('a project needs a name, a web link or none, and there are at most 20', async () => {
+  const { mila } = withFriend();
+  for (const body of [{}, { name: ' ' }, { name: 'x'.repeat(41) }, { name: 'Bot', url: 'javascript:alert(1)' }]) {
+    assert.equal((await mila('POST', '/api/projects', body)).statusCode, 400);
+  }
+  for (let i = 0; i < 20; i++)
+    assert.equal((await mila('POST', '/api/projects', { name: `Bot ${i}` })).statusCode, 200);
+  assert.equal((await mila('POST', '/api/projects', { name: 'One more' })).statusCode, 409);
+});
+
+test('removing a person removes their projects and reports', async () => {
+  const { db, report, friend, admin, mila } = withFriend();
+  const { id } = (await mila('POST', '/api/projects', { name: 'Grid' })).json();
+  const { token } = (await mila('GET', `/api/projects/${id}/token`)).json();
+  await report(id, token, {});
+  assert.equal((await admin('DELETE', `/api/users/${friend}`)).statusCode, 200);
+  assert.equal((await report(id, token, {})).statusCode, 401);
+  assert.equal(reportOf(db, id), null);
+});
+
+test('alerts go to Telegram for the admin, and to the devices of a friend who turned them on', async () => {
+  const db = openDb(folder());
+  const friend = addUser(db, { name: 'Mila', passwordHash: 'x', totpSecret: 'JBSWY3DPEHPK3PXP', totpStep: 0 }).id;
+  const own = addProject(db, vaultKey(), { userId: ADMIN_ID, name: 'Own', url: null });
+  const theirs = addProject(db, vaultKey(), { userId: friend, name: 'Theirs', url: null });
+  const ids = (extra: object) =>
+    watchedProjects(createContext({ config: configWith({ projects: [BOT], ...extra }), db, env: {} })).map((p) => p.id);
+  const telegram = { botToken: 'x', chatId: '42' };
+  assert.deepEqual(ids({}), []);
+  assert.deepEqual(ids({ telegram }), ['bot', own]);
+  addSubscription(db, friend, { endpoint: 'https://push.example/1', p256dh: 'x', auth: 'x' });
+  assert.deepEqual(ids({ telegram }), ['bot', own, theirs]);
+  assert.deepEqual(ids({}), [theirs]);
 });
 
 test('the config refuses short tokens, repeated ids, a wrong share and half a Telegram chat', () => {

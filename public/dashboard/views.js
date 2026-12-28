@@ -79,17 +79,20 @@ export function renderCounts() {
   set('positions', String(data.assets.filter((a) => Math.abs(a.value) >= DUST_USD).length || ''));
   const hot = data.assets.filter((a) => a.signal?.zone === 'overheated' && Math.abs(a.value) >= DUST_USD).length;
   set('signals', hot ? `${hot} hot` : '', hot ? 'hot' : '');
+  const nothing = data.sources.length === 0;
+  $('tab-positions').hidden = nothing;
+  $('tab-signals').hidden = nothing;
   const defi = defiGroups(data.holdings).length;
   set('defi', String(defi || ''));
   $('tab-defi').hidden = defi === 0;
   if (defi === 0 && state.view === 'defi') showView('overview');
   const troubled = data.sources.filter((s) => s.stale || (s.status === null && !busy())).length;
   set('accounts', troubled ? `${troubled} !` : String(data.sources.length), troubled ? 'warn' : '');
-  $('tab-accounts').hidden = Boolean(viewing);
+  $('tab-accounts').hidden = nothing || Boolean(viewing);
   const board = state.board;
   set('board', board?.open ? String(board.rows.length) : '');
-  $('tab-board').hidden = !board?.others;
-  $('tab-projects').hidden = Boolean(viewing) || !data.projects;
+  $('tab-board').hidden = nothing || !board?.others;
+  $('tab-projects').hidden = Boolean(viewing);
   if (tabs().every((tab) => tab.dataset.view !== state.view)) showView('overview');
   arrangeTabs();
 }

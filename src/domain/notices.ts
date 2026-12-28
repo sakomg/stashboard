@@ -50,8 +50,13 @@ export function accountsMessage(accounts: AccountItem[]): Message {
   };
 }
 
+export function projectMessage(id: string, text: string): Message {
+  const [title = '', ...rest] = text.split('\n');
+  return { title, body: rest.join('\n'), tag: `project-${id}` };
+}
+
 export const WELCOME: Message = {
   title: 'Notifications are on',
-  body: 'This device hears when a holding turns overheated or cold, or an account stops updating.',
+  body: 'This device hears when a holding turns overheated or cold, or an account or project stops reporting.',
   tag: 'welcome',
 };
