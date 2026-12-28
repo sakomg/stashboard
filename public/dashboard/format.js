@@ -9,12 +9,24 @@ export const usd = (n) =>
   `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const usdRound = (n) =>
   `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-const quantity = (n) => n.toLocaleString('en-US', { maximumSignificantDigits: 6 });
+const SUBSCRIPT = '₀₁₂₃₄₅₆₇₈₉';
+function tiny(n) {
+  const [digits, exponent] = Math.abs(n).toExponential(3).split('e-');
+  const zeros = [...String(Number(exponent) - 1)].map((d) => SUBSCRIPT[d]).join('');
+  return `${n < 0 ? '−' : ''}0.0${zeros}${digits.replace('.', '').replace(/0+$/, '')}`;
+}
+const isTiny = (n) => n !== 0 && Math.abs(n) < 0.0001;
+function quantity(n) {
+  if (isTiny(n)) return tiny(n);
+  if (Math.abs(n) >= 1e15) return n.toExponential(2).replace('e+', 'e');
+  if (Math.abs(n) >= 1e9) return n.toLocaleString('en-US', { notation: 'compact', maximumSignificantDigits: 4 });
+  return n.toLocaleString('en-US', { maximumSignificantDigits: 6 });
+}
 const priceDigits = (n) =>
   n === 0 || Math.abs(n) >= 1
     ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
     : { minimumSignificantDigits: 4, maximumSignificantDigits: 4 };
-export const price = (n) => (n == null ? '—' : `$${n.toLocaleString('en-US', priceDigits(n))}`);
+export const price = (n) => (n == null ? '—' : `$${isTiny(n) ? tiny(n) : n.toLocaleString('en-US', priceDigits(n))}`);
 export const signedRound = (n) => `${Math.round(n) > 0 ? '+' : ''}${usdRound(Math.round(n) || 0)}`;
 export const exactTime = (time) =>
   new Date(time).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -41,7 +53,7 @@ export function change(n) {
   return h(
     'span',
     { class: `num ${n > 0 ? 'up' : n < 0 ? 'down' : 'muted'}` },
-    `${sign}${Math.abs(n * 100).toFixed(1)}%`,
+    `${sign}${Math.abs(n * 100).toFixed(Math.abs(n) >= 1 ? 0 : 1)}%`,
   );
 }
 
