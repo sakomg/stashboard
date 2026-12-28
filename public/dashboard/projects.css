@@ -6,6 +6,7 @@
 
 .projects-table .left {
   padding-left: 0;
+  overflow-wrap: anywhere;
   text-align: left;
 }
 
@@ -139,7 +140,108 @@ a.project-name:hover {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
+  .projects-table,
+  .projects-table tbody,
+  .projects-table tfoot {
+    display: block;
+  }
+
+  .projects-table thead {
+    display: none;
+  }
+
+  .projects-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 10px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .projects-table tbody tr:first-child {
+    border-top: 1px solid var(--line);
+  }
+
+  .projects-table tfoot tr {
+    border-bottom: 0;
+  }
+
+  .projects-table td,
+  .projects-table th {
+    padding: 0;
+    border: 0;
+    font-size: 15px;
+    text-align: left;
+  }
+
+  .projects-table .left {
+    display: contents;
+  }
+
+  .projects-table .left > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .projects-table tfoot .left {
+    display: block;
+    grid-column: 1 / -1;
+  }
+
+  .projects-table .project-name {
+    justify-self: start;
+    font-size: 16px;
+  }
+
+  .projects-table .left .project-note {
+    margin: -6px 0 0;
+  }
+
+  .projects-table [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 3px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--slate);
+  }
+
+  .projects-table [data-label='Capital'],
+  .projects-table [data-label='Capital'] > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+
+  .projects-table [data-label='Capital'] {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .projects-table [data-label='Capital']::before,
+  .projects-table [data-label='Capital'] .project-note {
+    margin: 0;
+  }
+
+  .projects-table .left .project-actions {
+    order: 1;
+    gap: 0 24px;
+    margin: -4px 0 -10px;
+  }
+
+  .project-actions .link {
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  .projects-add .button,
+  .projects-intro .button {
+    width: 100%;
+  }
+
   .connect {
     padding: 20px;
   }
@@ -147,24 +249,19 @@ a.project-name:hover {
   .code {
     padding: 12px;
     font-size: 11px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 374px) {
+  .projects-table td,
+  .projects-table th {
+    font-size: 13px;
   }
 
-  .projects-table .logo {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-  }
-
-  .project-name {
-    gap: 8px;
-  }
-
-  .projects-table .left .project-note {
-    margin-left: 0;
-  }
-
-  .projects-table th,
-  .projects-table td {
-    padding-inline: 6px;
+  .projects-table .project-note {
+    font-size: 12px;
+    white-space: normal;
   }
 }

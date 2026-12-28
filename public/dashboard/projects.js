@@ -52,10 +52,10 @@ function sum(rows, key) {
 }
 
 const figures = (read) => [
-  h('td', { class: 'num' }, figure(read('day'), signed)),
-  h('td', { class: 'num' }, figure(read('month'), signed)),
-  h('td', { class: 'num' }, figure(read('quarter'), signed)),
-  h('td', { class: 'num' }, figure(read('capital'), plain)),
+  h('td', { class: 'num', 'data-label': '24 hours' }, figure(read('day'), signed)),
+  h('td', { class: 'num', 'data-label': '30 days' }, figure(read('month'), signed)),
+  h('td', { class: 'num', 'data-label': '90 days' }, figure(read('quarter'), signed)),
+  h('td', { class: 'num', 'data-label': 'Capital' }, figure(read('capital'), plain)),
 ];
 
 const projectName = (row) => {

@@ -810,6 +810,8 @@ A person adds theirs on the page. Reports are pushed rather than pulled so that 
   opens `url` and takes the sharpest icon the page names, then the usual places (`/apple-touch-icon.png`,
   `/favicon.svg`, `/favicon.ico`), asks again after a week, or after six hours when none was found, and keeps the old
   one while the site is down. A project's logo is served only to the person it belongs to.
+- **On a phone** the table becomes a list by styles alone: the name and status across the screen, the three periods side
+  by side, the capital on its own line. The column names come from `data-label` on the cells.
 - **Figures.** `own` is the owner's share and `total` the whole project, with clients. The page shows `own` first and
   `total` under it when they differ, and falls back to `total` when a project has no split. A project run with partners
   has a `share`: `ownedBy` takes that part of `own` (or of `total` without a split) when the page reads
