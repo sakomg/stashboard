@@ -5,7 +5,7 @@ import { watchProjects, type Watched } from '../services/projects.ts';
 import { sendTelegram } from '../sources/telegram.ts';
 import { ADMIN_ID, listProjects, subscribedPeople } from '../storage/index.ts';
 import type { Context } from './context.ts';
-import { miniAppUrl } from './mini-app.ts';
+import { alertButtonUrl } from './mini-app.ts';
 
 const CHECK_MS = 30_000;
 
@@ -15,7 +15,7 @@ export interface ProjectWatch {
 
 export function watchedProjects(ctx: Context): Watched[] {
   const { telegram, domain } = ctx.config;
-  const viaTelegram = telegram && ((text: string) => sendTelegram(telegram, text, miniAppUrl(ctx, 'projects')));
+  const viaTelegram = telegram && ((text: string) => sendTelegram(telegram, text, alertButtonUrl(ctx, 'projects')));
   const listening = new Set(subscribedPeople(ctx.db));
   return listProjects(ctx.db, 'all').flatMap(({ id, name, userId }) => {
     if (viaTelegram && userId === ADMIN_ID) return [{ id, name, send: viaTelegram }];

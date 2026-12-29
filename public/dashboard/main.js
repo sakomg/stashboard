@@ -20,6 +20,7 @@ import { renderAccountPanel } from './settings.js';
 import { renderSignals } from './signals.js';
 import { $, actions, apiBase, firstRead, hasBalances, state, viewing } from './state.js';
 import { renderSummary, renderUpdating } from './summary.js';
+import { renderTelegramInvite } from './telegram.js';
 import { renderCounts } from './views.js';
 
 let progressTimer;
@@ -86,6 +87,7 @@ async function renderAll() {
   renderSignals();
   renderDefi();
   renderBoard();
+  renderTelegramInvite();
   if (state.data.holdings.length > 0) {
     renderAllocation();
     await renderHistory();

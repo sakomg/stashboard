@@ -533,6 +533,43 @@ body:not([data-view='accounts']) #add-account {
   font-size: 16px;
 }
 
+.side .telegram-invite {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+}
+
+.telegram-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--teal) 14%, transparent);
+  color: var(--teal);
+}
+
+.side .telegram-invite h2 {
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.telegram-invite p {
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  color: var(--slate);
+}
+
+.telegram-invite .link {
+  color: var(--bone);
+  font-size: 13.5px;
+}
+
+.telegram-invite .icon-button {
+  margin: -8px -10px 0 0;
+}
+
 .sources {
   flex: 1;
   display: flex;
@@ -1677,6 +1714,11 @@ body[data-viewing] .more-chip {
 
   .side section + section {
     border-top: 0;
+  }
+
+  .side .telegram-invite {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
   }
 }
 

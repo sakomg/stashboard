@@ -20,6 +20,7 @@ export interface Context {
   learned: Learned;
   resolve: (symbol: string) => Asset;
   resolveFor: (userId: number) => (symbol: string) => Asset;
+  bot: string | null;
   auth: { claimed: boolean; setupCode: string | null };
 }
 
@@ -52,6 +53,7 @@ export function createContext({
     learned,
     resolve: createResolver(rules, learned),
     resolveFor: (userId) => createResolver(rules, { manual: manualCategories(db, userId), auto: learned.auto }),
+    bot: null,
     auth: { claimed, setupCode: claimed ? null : base32Encode(randomBytes(8)).slice(0, 12) },
   };
 }

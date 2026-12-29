@@ -221,6 +221,25 @@
                   </div>
                 </dl>
               </section>
+              <section class="telegram-invite" id="telegram-invite" aria-labelledby="telegram-invite-title" hidden>
+                <span class="telegram-mark"
+                  ><svg class="icon" aria-hidden="true"><use href="#send"></use></svg
+                ></span>
+                <div>
+                  <h2 id="telegram-invite-title">Stashboard in Telegram</h2>
+                  <p>Sign in once, open in one tap.</p>
+                  <a class="link" id="telegram-invite-open" target="_blank" rel="noopener noreferrer">Open the bot</a>
+                </div>
+                <button
+                  class="icon-button"
+                  id="telegram-invite-close"
+                  type="button"
+                  aria-label="Hide Stashboard in Telegram"
+                  title="Hide"
+                >
+                  <svg class="icon" aria-hidden="true"><use href="#x"></use></svg>
+                </button>
+              </section>
             </aside>
           </div>
         </div>
@@ -566,7 +585,10 @@
 
         <section aria-labelledby="telegram-title" id="telegram" hidden>
           <h3 id="telegram-title">Telegram</h3>
-          <p class="muted">Your Telegram account opens this dashboard without a password.</p>
+          <p class="muted" id="telegram-text"></p>
+          <a class="button" id="telegram-open" target="_blank" rel="noopener noreferrer" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#send"></use></svg>Open the bot
+          </a>
           <button class="button" id="telegram-disconnect" type="button">Disconnect</button>
           <p class="form-error" id="telegram-error" role="alert" hidden></p>
         </section>

@@ -8,7 +8,7 @@ import { hashPassword, telegramUser, totpCode } from '../../src/auth/index.ts';
 import { loadConfig } from '../../src/lib/config.ts';
 import { createApp } from '../../src/server/app.ts';
 import { createContext } from '../../src/server/context.ts';
-import { miniAppUrl, offerMiniApp } from '../../src/server/mini-app.ts';
+import { alertButtonUrl, offerMiniApp } from '../../src/server/mini-app.ts';
 import { ADMIN_ID, addUser, claimAdmin, clearCredentials, openDb } from '../../src/storage/index.ts';
 
 const folder = (): string => mkdtempSync(join(tmpdir(), 'stashboard-test-'));
@@ -115,29 +115,48 @@ test('without a bot nothing is accepted', async () => {
   assert.equal((await send('POST', '/api/telegram/login', { launch: launchData(7) })).statusCode, 401);
 });
 
-test('the button in the chat is offered only to a private chat', async (t) => {
+test('everyone who opens the bot gets the menu button, and only a private chat a button under alerts', async (t) => {
   const calls: { url: string; body: unknown }[] = [];
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
     calls.push({ url, body: JSON.parse(String(init.body)) });
-    return new Response('{"ok":true}');
+    return new Response(url.endsWith('/getMe') ? '{"ok":true,"result":{"username":"stash_bot"}}' : '{"ok":true}');
   });
-  const { ctx, app } = server();
+  const { ctx, app, send, signIn } = server();
+  const cookie = cookieOf(await signIn());
+  const shownBot = async () => (await send('GET', '/api/portfolio', undefined, cookie)).json().bot;
+  assert.equal(await shownBot(), null);
+  calls.length = 0;
   await offerMiniApp(ctx, app.log);
-  assert.deepEqual(calls, [
-    {
-      url: `https://api.telegram.org/bot${BOT}/setChatMenuButton`,
-      body: {
-        chat_id: 42,
-        menu_button: { type: 'web_app', text: 'Stashboard', web_app: { url: 'https://stash.example/telegram' } },
-      },
-    },
-  ]);
-  assert.equal(miniAppUrl(ctx, 'projects'), 'https://stash.example/telegram?view=projects');
+  const url = `https://api.telegram.org/bot${BOT}/setChatMenuButton`;
+  const forEveryone = {
+    url,
+    body: { menu_button: { type: 'web_app', text: 'Stashboard', web_app: { url: 'https://stash.example/telegram' } } },
+  };
+  const askedName = { url: `https://api.telegram.org/bot${BOT}/getMe`, body: {} };
+  assert.deepEqual(calls, [forEveryone, askedName, { url, body: { chat_id: 42, menu_button: { type: 'default' } } }]);
+  assert.equal(alertButtonUrl(ctx, 'projects'), 'https://stash.example/telegram?view=projects');
+  calls.length = 3;
+  assert.equal(await shownBot(), 'stash_bot');
+  calls.length = 3;
   const group = server({ botToken: BOT, chatId: '-100' });
   await offerMiniApp(group.ctx, group.app.log);
   await offerMiniApp({ ...ctx, demo: true }, app.log);
-  assert.equal(calls.length, 1);
-  assert.equal(miniAppUrl(group.ctx), null);
+  assert.deepEqual(calls.slice(3), [forEveryone, askedName]);
+  assert.equal(alertButtonUrl(group.ctx, 'projects'), null);
+});
+
+test('each person links their own Telegram account and opens their own portfolio', async () => {
+  const { db, send, signIn } = server();
+  const secret = 'KRSXG5CTMVRXEZLU';
+  addUser(db, { name: 'Mila', passwordHash, totpSecret: secret, totpStep: 0 });
+  await signIn(launchData(42));
+  const code = totpCode(secret, Math.floor(Date.now() / STEP_MS));
+  await send('POST', '/api/login', { name: 'Mila', password: PASSWORD, code, launch: launchData(7) });
+  const nameFor = async (id: number) => {
+    const opened = cookieOf(await send('POST', '/api/telegram/login', { launch: launchData(id) }));
+    return (await send('GET', '/api/portfolio', undefined, opened)).json().me.name;
+  };
+  assert.deepEqual([await nameFor(42), await nameFor(7)], ['admin', 'Mila']);
 });
 
 test('a Telegram account moves to the person who signs in with it last', async () => {

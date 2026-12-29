@@ -840,8 +840,13 @@ goes on to the usual page.
   no swipe down to close while scrolling, and links that open in the browser.
 - **Where it works.** The phone and desktop apps. Telegram in a browser shows mini apps in a frame, and
   `frame-ancestors 'none'` and the `SameSite=Strict` cookie refuse that on purpose.
-- **The button.** At start the server sets the bot's menu button for the chat in `config.json`, and alerts carry a
-  button that opens Projects. Telegram allows both in a private chat only, so a group gets neither.
+- **The buttons.** At start the server sets the bot's default menu button, so everyone who opens the bot has it, not
+  only the chat in `config.json`. A stranger who finds the bot learns the address and gets the same sign-in page as in a browser. A
+  button set for one chat hides the default, so the one earlier versions set for that chat is cleared. Alerts carry a
+  button that opens Projects, which Telegram allows in a private chat only, so a group gets alerts without it.
+- **Finding the bot.** The server asks Telegram for the bot's name at start, and only after the menu button is set, so
+  the page never links to a bot that cannot open it. The overview ends its side column with the link and Settings
+  repeats it, both only until the account is linked. Closing the one in the overview is remembered in that browser.
 
 ## Security
 
