@@ -844,6 +844,12 @@ goes on to the usual page.
   only the chat in `config.json`. A stranger who finds the bot learns the address and gets the same sign-in page as in a browser. A
   button set for one chat hides the default, so the one earlier versions set for that chat is cleared. Alerts carry a
   button that opens Projects, which Telegram allows in a private chat only, so a group gets alerts without it.
+- **The short update.** Every three days each linked person gets one silent message of at most two lines: the change
+  of the portfolio with deposits and withdrawals left out, as on the page, and the holding that rose and the one that
+  fell the most among those worth 1% or more. Like notifications it never has amounts. It goes out between 9:00 and
+  18:00 UTC and counts calendar days, so the time of day does not drift. The first comes three days after linking.
+  Without a comparison over three days, or a balance read within the last day, it waits rather than say something
+  wrong. Someone the bot cannot write to is tried again three days later. `users` holds the switch and the last time.
 - **Finding the bot.** The server asks Telegram for the bot's name at start, and only after the menu button is set, so
   the page never links to a bot that cannot open it. The overview ends its side column with the link and Settings
   repeats it, both only until the account is linked. Closing the one in the overview is remembered in that browser.
@@ -1112,33 +1118,33 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
 One SQLite file, `DATA_DIR/stashboard.db`. Each migration in `src/storage/database.ts` upgrades the schema by one version,
 and `PRAGMA user_version` records how many have run.
 
-| Table                | Holds                                                                                                          |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `users`              | People: name, password hash, TOTP secret and last step, admin, hidden amounts, on board, board key and name    |
-| `invites`            | Invite and reset tokens, hashed and sealed, who made them, whose sign-in a reset is for, and their expiry      |
-| `accounts`           | Each person's wallets and exchanges; an exchange is an account like any wallet                                 |
-| `snapshots`          | One row per collection run                                                                                     |
-| `snapshot_accounts`  | Each account's result in a run: ok with warnings and reported total, or error                                  |
-| `holdings`           | Positions per account and run; `read_at` when it comes from an earlier answer                                  |
-| `signals`            | Market readings and heat score per asset, with the Binance market used or CoinGecko                            |
-| `price_changes`      | Each asset's latest price change over 24 hours, 7 and 30 days, from the signals run                            |
-| `price_histories`    | A year of daily closes from CoinGecko per token without a Binance market, and when they were fetched           |
-| `token_contracts`    | The contract of each token on each chain, as Zerion or the Hedera reader names it                              |
-| `heat_seen`          | Per person and asset, the start of the overheated episode they dismissed                                       |
-| `sessions`           | Hashes of session tokens, whose they are, their expiry, and whether Telegram opened them                       |
-| `telegram_links`     | The Telegram account that opens each person's dashboard                                                        |
-| `settings`           | Last update and signals run, Zerion's daily allowance, when the chain list was fetched, the sealed VAPID keys  |
-| `logos`              | Where each logo comes from, its stored file, and when it was last tried                                        |
-| `asset_categories`   | Categories looked up, with the coin's tags                                                                     |
-| `user_categories`    | Categories each person chose by hand                                                                           |
-| `exchange_keys`      | Per exchange account: the last four characters of its API key, and the sealed key, secret, passphrase and host |
-| `shares`             | Shared links: token, whose, when made, when they expire, and the frozen snapshot                               |
-| `zerion_cache`       | The last Zerion answer per wallet and kind of read                                                             |
-| `push_subscriptions` | Each device that gets notifications: its push service URL, its keys and whose it is                            |
-| `notified`           | Per person and topic, the start of the episode they were last notified of                                      |
-| `projects`           | Projects people added: whose, name, link, share, logo, and the token hashed and sealed                         |
-| `basis_lots`         | Trade records; a sync rewrites what the source says, never `skipped`, `set_price` or `note`                    |
-| `basis_sync`         | Per account and source: the cursor, the last good sync, the last error, whether that pass failed, if caught up |
+| Table                | Holds                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`              | People: name, password hash, TOTP secret and last step, admin, hidden amounts, on board, board key and name, short update and its last time |
+| `invites`            | Invite and reset tokens, hashed and sealed, who made them, whose sign-in a reset is for, and their expiry                                   |
+| `accounts`           | Each person's wallets and exchanges; an exchange is an account like any wallet                                                              |
+| `snapshots`          | One row per collection run                                                                                                                  |
+| `snapshot_accounts`  | Each account's result in a run: ok with warnings and reported total, or error                                                               |
+| `holdings`           | Positions per account and run; `read_at` when it comes from an earlier answer                                                               |
+| `signals`            | Market readings and heat score per asset, with the Binance market used or CoinGecko                                                         |
+| `price_changes`      | Each asset's latest price change over 24 hours, 7 and 30 days, from the signals run                                                         |
+| `price_histories`    | A year of daily closes from CoinGecko per token without a Binance market, and when they were fetched                                        |
+| `token_contracts`    | The contract of each token on each chain, as Zerion or the Hedera reader names it                                                           |
+| `heat_seen`          | Per person and asset, the start of the overheated episode they dismissed                                                                    |
+| `sessions`           | Hashes of session tokens, whose they are, their expiry, and whether Telegram opened them                                                    |
+| `telegram_links`     | The Telegram account that opens each person's dashboard                                                                                     |
+| `settings`           | Last update and signals run, Zerion's daily allowance, when the chain list was fetched, the sealed VAPID keys                               |
+| `logos`              | Where each logo comes from, its stored file, and when it was last tried                                                                     |
+| `asset_categories`   | Categories looked up, with the coin's tags                                                                                                  |
+| `user_categories`    | Categories each person chose by hand                                                                                                        |
+| `exchange_keys`      | Per exchange account: the last four characters of its API key, and the sealed key, secret, passphrase and host                              |
+| `shares`             | Shared links: token, whose, when made, when they expire, and the frozen snapshot                                                            |
+| `zerion_cache`       | The last Zerion answer per wallet and kind of read                                                                                          |
+| `push_subscriptions` | Each device that gets notifications: its push service URL, its keys and whose it is                                                         |
+| `notified`           | Per person and topic, the start of the episode they were last notified of                                                                   |
+| `projects`           | Projects people added: whose, name, link, share, logo, and the token hashed and sealed                                                      |
+| `basis_lots`         | Trade records; a sync rewrites what the source says, never `skipped`, `set_price` or `note`                                                 |
+| `basis_sync`         | Per account and source: the cursor, the last good sync, the last error, whether that pass failed, if caught up                              |
 
 A snapshot holds one person's reads in a run, or one account read on its own, and `snapshot_accounts` says
 which accounts. Runs before per-person snapshots hold everyone's reads in one. Migration 11 brought people in: the single owner and their hidden-amounts setting became person 1,

@@ -540,6 +540,10 @@ body:not([data-view='accounts']) #add-account {
   align-items: start;
 }
 
+#telegram-digest {
+  margin-bottom: 16px;
+}
+
 .telegram-mark {
   display: grid;
   place-items: center;

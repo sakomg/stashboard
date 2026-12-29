@@ -12,6 +12,7 @@
 - The dashboard opens inside Telegram from the bot's menu button, for everyone with an account on the server, and
   project alerts have a button that opens it. The overview and Settings link to the bot until it is connected. The
   first time asks for the password and code, and Settings can disconnect it.
+- The bot sends a short, silent update every three days: how the portfolio moved, in percent. Settings turns it off.
 - While the dashboard opens, the bars of the logo move on an empty page. Tabs, buttons and settings appear only once
   the server has said what the person may see.
 - On a phone and in Telegram the tabs are a floating glass capsule, and no label is cut by the rounded corners of the

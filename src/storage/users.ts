@@ -11,6 +11,7 @@ interface User {
   admin: boolean;
   hideAmounts: boolean;
   onBoard: boolean;
+  digest: boolean;
   createdAt: string;
 }
 
@@ -30,6 +31,7 @@ interface UserRow {
   admin: number;
   hide_amounts: number;
   on_board: number;
+  digest: number;
   board_key: string | null;
   board_name: string | null;
   created_at: string;
@@ -52,6 +54,7 @@ const toUser = (r: UserRow): User => ({
   admin: r.admin === 1,
   hideAmounts: r.hide_amounts === 1,
   onBoard: r.on_board === 1,
+  digest: r.digest === 1,
   createdAt: r.created_at,
 });
 
@@ -150,6 +153,10 @@ export function setHideAmounts(db: DatabaseSync, id: number, hide: boolean): voi
 
 export function setOnBoard(db: DatabaseSync, id: number, on: boolean): void {
   db.prepare('UPDATE users SET on_board = ? WHERE id = ?').run(on ? 1 : 0, id);
+}
+
+export function setDigest(db: DatabaseSync, id: number, on: boolean): void {
+  db.prepare('UPDATE users SET digest = ? WHERE id = ?').run(on ? 1 : 0, id);
 }
 
 interface BoardMember {

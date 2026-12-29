@@ -9,6 +9,7 @@ import { loadConfig } from '../../src/lib/config.ts';
 import { createApp } from '../../src/server/app.ts';
 import { createContext } from '../../src/server/context.ts';
 import { alertButtonUrl, offerMiniApp } from '../../src/server/mini-app.ts';
+import { sendTelegram } from '../../src/sources/telegram.ts';
 import { ADMIN_ID, addUser, claimAdmin, clearCredentials, openDb } from '../../src/storage/index.ts';
 
 const folder = (): string => mkdtempSync(join(tmpdir(), 'stashboard-test-'));
@@ -169,4 +170,18 @@ test('a Telegram account moves to the person who signs in with it last', async (
   assert.equal((await send('GET', '/api/progress', undefined, first)).statusCode, 401);
   const opened = cookieOf(await send('POST', '/api/telegram/login', { launch: launchData(7) }));
   assert.equal((await send('GET', '/api/users', undefined, opened)).statusCode, 403);
+});
+
+test('a quiet message makes no sound, and an alert does', async (t) => {
+  const bodies: Record<string, unknown>[] = [];
+  t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
+    bodies.push(JSON.parse(String(init.body)));
+    return new Response('{"ok":true}');
+  });
+  await sendTelegram({ botToken: BOT, chatId: '7' }, 'Hi', null, true);
+  await sendTelegram({ botToken: BOT, chatId: '7' }, 'Hi', null);
+  assert.deepEqual(
+    bodies.map((b) => b.disable_notification),
+    [true, undefined],
+  );
 });
