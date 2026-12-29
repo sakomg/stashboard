@@ -65,11 +65,11 @@ Open `https://your-host/setup` and:
 2. choose the name you will sign in with and a password of at least 12 characters;
 3. scan the QR code with an authenticator app (any TOTP app works) and enter one code.
 
-From then on every page needs a sign-in. Sessions last 30 days. You are the admin: under People in Settings you
+From then on every page needs a sign-in. Sessions last 30 days. You are the admin: under Admin in Settings you
 can invite friends, each with their own accounts, reset their sign-in and remove them.
 
 A server set up before people came in keeps its account as the admin's, with the name `admin`: sign in with
-that name, the same password and the same authenticator, then change the name at the top of Settings.
+that name, the same password and the same authenticator, then change the name under General in Settings.
 
 ## 5. Add your accounts
 
@@ -220,7 +220,7 @@ site disappears the next time Caddy restarts.
 
 Once a day the app copies the database to `backups/` inside its data volume and keeps the last 14. That covers
 a bad update or a damaged file, not a lost server, so take a copy off the machine now and then. The admin can
-download a fresh one from the dashboard: **Download backup** under Server in Settings, with your password and an
+download a fresh one from the dashboard: **Download backup** under Admin in Settings, with your password and an
 authenticator code. Exchange keys in it are encrypted with `secret.key`, which never changes, so copy it off the
 server once. From the server itself, the backups and the key are:
 
@@ -306,7 +306,7 @@ and accounts are kept. Until then friends cannot sign in either:
 docker compose run --rm stashboard src/cli/auth-reset.ts && docker compose restart stashboard
 ```
 
-**A friend forgot their password or lost their authenticator.** Press the key next to their name under People
+**A friend forgot their password or lost their authenticator.** Press the key next to their name under Admin
 in Settings. It copies a reset link that works once, for 7 days. On it they choose a new password and add the
 authenticator again, under the same name. Their accounts and history stay, and every device they were signed
 in on is signed out.

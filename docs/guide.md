@@ -36,8 +36,9 @@ There are six views, and a seventh when friends share the server:
 
 On a phone, when there are more than five views, DeFi, Board and Projects are under **More**.
 
-**Settings** (top right) has the name you sign in with, whether you are on the board, notifications and your
-shared links, and for the admin the people, the update schedule and a backup. The door next to it signs out.
+**Settings** (top right) has a tab for each category. **General** has the name you sign in with and, from December to
+February, the winter theme. **Alerts** has notifications and Telegram. **Sharing** has the board and your shared links.
+The admin also has **Admin**, with the people, the update schedule and a backup. The door next to Settings signs out.
 
 Balances update on their own, as often as Zerion's free allowance lets them (see
 [Free-tier limits](#free-tier-limits)). The button next to the update time asks for one now. While it is greyed
@@ -117,7 +118,7 @@ tokens you hold.
 
 **Share** in Allocation makes a picture of the allocation to copy, download or send, grouped any way the
 strip can be. It can also make a link: a snapshot anyone with the link can open without signing in, for 1, 7
-or 30 days. Amounts are left out unless you tick **Show amounts**. Settings lists the links and turns them
+or 30 days. Amounts are left out unless you tick **Show amounts**. Sharing in Settings lists the links and turns them
 off.
 
 ## History
@@ -148,7 +149,7 @@ opens once three people with accounts are on it, so nobody can tell whose the on
 
 If the server has a Telegram bot, the overview and Settings link to it until you connect. Press Start in the bot, and
 the button next to the message field opens your dashboard there. The first time, sign in as usual. After that your
-Telegram account is enough. **Disconnect** under Telegram in Settings, or signing out inside Telegram, ends that.
+Telegram account is enough. **Disconnect** under Alerts in Settings, or signing out inside Telegram, ends that.
 Notifications and backups need a browser.
 
 Once connected, the bot sends a short update every three days, without a sound: how the portfolio moved, and which
@@ -189,13 +190,13 @@ the dashboard says how old it is.
 ## Signing in
 
 The first account is created on the first visit with the setup code the server prints: a name, a password and
-an authenticator app. Its owner is the admin. Anyone can change the name they sign in with: the pencil next to it at the top
-of Settings. Five wrong attempts from one address lock it out for 15 minutes,
+an authenticator app. Its owner is the admin. Anyone can change the name they sign in with: the pencil next to it under
+General in Settings. Five wrong attempts from one address lock it out for 15 minutes,
 and each authenticator code works once. To reset it, see [troubleshooting](self-hosting.md#troubleshooting).
 
 ## Friends
 
-The admin can let friends keep their own portfolio on the same server: _Invite someone_ under People in
+The admin can let friends keep their own portfolio on the same server: _Invite someone_ under Admin in
 Settings copies a link that works once, for 7 days. Until it is used, the copy button on its row copies it
 again. The friend opens it, picks a name and a password and adds
 an authenticator, and from then on signs in like anyone else. Each person sees only their own accounts,

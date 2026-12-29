@@ -1018,12 +1018,14 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   long list of small wallets does not stretch the panel. An account that is not read yet or out of date keeps its
   row whatever its size, since it needs a look, and a new account, worth nothing until read, would otherwise vanish
   the moment it is added.
-- **Settings panel.** The Settings button in the header opens a panel from the right with who is signed in, the
-  board switch, notifications, the shared links (copy, open, turn off), and for the admin the people (invite,
-  reset, remove, pending links) and Server: the update schedule, the Zerion requests left today and the backup.
+- **Settings panel.** The Settings button in the header opens a panel from the right with a tab per category. General has
+  who is signed in and the winter theme, Alerts the notifications and Telegram, Sharing the board switch and the
+  shared links (copy, open, turn off). Admin is there for the admin only: the people (invite, reset, remove, pending
+  links) and Server with the update schedule, the Zerion requests left today and the backup. The panel opens on General.
   It holds nothing the dashboard already shows: hiding amounts is the eye by the net worth, and the last update
   and whether Update now works are on the summary and the button. A section with nothing in it is left out, so
-  the board switch shows once someone else is on the server and Shared links once there is one. A new invite or reset link is copied at once, and a pending one can be
+  the board switch shows once someone else is on the server. Shared links stays, and says how to make one, so that
+  Sharing is never empty. A new invite or reset link is copied at once, and a pending one can be
   copied again from its row, which for a reset names the person. The lists that grow with use (shared links, people, pending invites) carry their count in
   the heading and show the first few rows, three links, four people, two invites, with _Show all_ for the
   rest. A list one row longer than that shows the row instead of a button that would reveal just one. They
@@ -1038,6 +1040,10 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   Shares, changes, prices and heat stay. The eye next to the net worth flips the same setting. It is about a
   screen being seen, not a security boundary: the API still returns amounts to the signed-in person. The share
   dialog starts with amounts off while they are hidden.
+
+- **Winter theme.** Snow falls from December to February (`snow.js`) unless the person turned it off (`winter` in
+  `users`) or the system asks for less motion. It starts once the portfolio has loaded, so it never flashes for
+  someone who has it off. The switch in Settings is there only while snow can fall.
 
 - **Views.** Overview, Positions, Signals, DeFi, Accounts, Board and Projects share one tab bar. The DeFi tab is left
   out while there is no DeFi position worth a dollar, and the overview opens instead when it was the one open. The

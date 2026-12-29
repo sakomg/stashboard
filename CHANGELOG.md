@@ -44,6 +44,8 @@
   work, the last trade, profit over 24 hours, 30 and 90 days, and capital. A Telegram message comes when one goes
   silent or has a problem for five minutes, and when it is back. `watchdog.sh` watches Stashboard itself from
   another server.
+- Settings are split into tabs: General, Alerts, Sharing, and Admin for the admin.
+- **Winter theme** in Settings turns the falling snow off and on, on every device you use.
 - From December to February, snow falls behind the top of the page, unless the system asks for less motion.
 - Positions show the average cost of each asset from your trades and transfers on EVM, Solana, TON and Hedera
   wallets and Bybit. Selecting it opens every record: leave one out, set its price, or add one by hand. Coins the

@@ -441,15 +441,17 @@ test('the board needs a session, and leaving it takes true or false', async () =
   assert.equal((await call(app, 'GET', '/api/board/AAAAAAAA/portfolio', admin)).statusCode, 404);
   assert.equal((await call(app, 'GET', '/api/board/AAAAAAAA/history', admin)).statusCode, 404);
   assert.equal((await call(app, 'GET', '/api/board', admin)).json().onBoard, true);
-  for (const payload of [{}, { onBoard: 'no' }, { hideAmounts: 1 }, { digest: 'no' }]) {
+  for (const payload of [{}, { onBoard: 'no' }, { hideAmounts: 1 }, { digest: 'no' }, { winter: 1 }]) {
     assert.equal((await call(app, 'PUT', '/api/preferences', admin, payload)).statusCode, 400);
   }
   const left = await call(app, 'PUT', '/api/preferences', admin, { onBoard: false });
-  assert.deepEqual(left.json(), { hideAmounts: false, onBoard: false, digest: true });
+  assert.deepEqual(left.json(), { hideAmounts: false, onBoard: false, digest: true, winter: true });
   const quiet = await call(app, 'PUT', '/api/preferences', admin, { digest: false });
   assert.equal(quiet.json().digest, false);
   assert.equal((await call(app, 'GET', '/api/portfolio', admin)).json().preferences.digest, false);
   assert.equal((await call(app, 'GET', '/api/board', admin)).json().onBoard, false);
+  assert.equal((await call(app, 'PUT', '/api/preferences', admin, { winter: false })).json().winter, false);
+  assert.equal((await call(app, 'GET', '/api/portfolio', admin)).json().preferences.winter, false);
 });
 
 test('looking through someone else’s board changes nothing of theirs', async () => {

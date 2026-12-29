@@ -560,83 +560,112 @@
             <svg class="icon" aria-hidden="true"><use href="#x"></use></svg>
           </button>
         </header>
-        <div class="me" id="me" hidden></div>
-        <p class="muted session-text" id="session-text" hidden>
-          Sign-in is off: this dashboard is open on this machine only.
-        </p>
+        <div class="segmented settings-tabs" id="settings-tabs" role="group" aria-label="Settings category">
+          <button type="button" data-tab="general" aria-pressed="true">General</button>
+          <button type="button" data-tab="alerts" aria-pressed="false">Alerts</button>
+          <button type="button" data-tab="sharing" aria-pressed="false">Sharing</button>
+          <button type="button" data-tab="admin" aria-pressed="false" hidden>Admin</button>
+        </div>
 
-        <section aria-labelledby="privacy-title" id="privacy-settings" hidden>
-          <h3 id="privacy-title">Privacy</h3>
-          <label class="switch">
-            <input type="checkbox" id="on-board" role="switch" />
-            <span class="track" aria-hidden="true"></span>
-            <span>
-              <b>Show me on the board</b>
-              <small>Others see your portfolio without your name.</small>
-            </span>
-          </label>
-        </section>
+        <div class="settings-tab" data-panel="general">
+          <div class="me" id="me" hidden></div>
+          <p class="muted session-text" id="session-text" hidden>
+            Sign-in is off: this dashboard is open on this machine only.
+          </p>
 
-        <section aria-labelledby="notify-title">
-          <h3 id="notify-title">Notifications</h3>
-          <label class="switch">
-            <input type="checkbox" id="notify-device" role="switch" />
-            <span class="track" aria-hidden="true"></span>
-            <span>
-              <b>Notify me on this device</b>
-              <small id="notify-text">Overheated and cold holdings, and accounts that stop updating.</small>
-            </span>
-          </label>
-          <p class="form-error" id="notify-error" role="alert" hidden></p>
-        </section>
+          <section aria-labelledby="appearance-title" id="appearance" hidden>
+            <h3 id="appearance-title">Appearance</h3>
+            <label class="switch">
+              <input type="checkbox" id="winter" role="switch" />
+              <span class="track" aria-hidden="true"></span>
+              <span>
+                <b>Winter theme</b>
+                <small>Falling snow until the end of February.</small>
+              </span>
+            </label>
+            <p class="form-error" id="winter-error" role="alert" hidden></p>
+          </section>
+        </div>
 
-        <section aria-labelledby="telegram-title" id="telegram" hidden>
-          <h3 id="telegram-title">Telegram</h3>
-          <p class="muted" id="telegram-text"></p>
-          <a class="button" id="telegram-open" target="_blank" rel="noopener noreferrer" hidden>
-            <svg class="icon" aria-hidden="true"><use href="#send"></use></svg>Open the bot
-          </a>
-          <label class="switch" id="telegram-digest" hidden>
-            <input type="checkbox" role="switch" />
-            <span class="track" aria-hidden="true"></span>
-            <span>
-              <b>Short update every 3 days</b>
-              <small>How your portfolio moved, without amounts or sound.</small>
-            </span>
-          </label>
-          <button class="button" id="telegram-disconnect" type="button">Disconnect</button>
-          <p class="form-error" id="telegram-error" role="alert" hidden></p>
-        </section>
+        <div class="settings-tab" data-panel="alerts" hidden>
+          <section aria-labelledby="notify-title">
+            <h3 id="notify-title">Notifications</h3>
+            <label class="switch">
+              <input type="checkbox" id="notify-device" role="switch" />
+              <span class="track" aria-hidden="true"></span>
+              <span>
+                <b>Notify me on this device</b>
+                <small id="notify-text">Overheated and cold holdings, and accounts that stop updating.</small>
+              </span>
+            </label>
+            <p class="form-error" id="notify-error" role="alert" hidden></p>
+          </section>
 
-        <section aria-labelledby="links-title" id="shared-links" hidden>
-          <h3 id="links-title">Shared links<span class="count" id="share-links-count"></span></h3>
-          <ul class="links" id="share-links"></ul>
-          <button class="link more" id="share-links-more" type="button" aria-controls="share-links" hidden></button>
-        </section>
+          <section aria-labelledby="telegram-title" id="telegram" hidden>
+            <h3 id="telegram-title">Telegram</h3>
+            <p class="muted" id="telegram-text"></p>
+            <a class="button" id="telegram-open" target="_blank" rel="noopener noreferrer" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#send"></use></svg>Open the bot
+            </a>
+            <label class="switch" id="telegram-digest" hidden>
+              <input type="checkbox" role="switch" />
+              <span class="track" aria-hidden="true"></span>
+              <span>
+                <b>Short update every 3 days</b>
+                <small>How your portfolio moved, without amounts or sound.</small>
+              </span>
+            </label>
+            <button class="button" id="telegram-disconnect" type="button">Disconnect</button>
+            <p class="form-error" id="telegram-error" role="alert" hidden></p>
+          </section>
+        </div>
 
-        <section aria-labelledby="people-title" id="people" hidden>
-          <h3 id="people-title">People<span class="count" id="people-list-count"></span></h3>
-          <p class="muted">Each person sees only their own accounts, and the board without names.</p>
-          <ul class="links compact" id="people-list"></ul>
-          <button class="link more" id="people-list-more" type="button" aria-controls="people-list" hidden></button>
-          <ul class="links compact" id="invite-list" aria-label="Pending links"></ul>
-          <button class="link more" id="invite-list-more" type="button" aria-controls="invite-list" hidden></button>
-          <button class="button" id="invite" type="button">
-            <svg class="icon" aria-hidden="true"><use href="#user-plus"></use></svg>Invite someone
-          </button>
-          <p class="invite-status" id="invite-status" role="status" hidden></p>
-          <p class="form-error" id="people-error" role="alert" hidden></p>
-        </section>
+        <div class="settings-tab" data-panel="sharing" hidden>
+          <section aria-labelledby="board-title" id="board-settings" hidden>
+            <h3 id="board-title">Board</h3>
+            <label class="switch">
+              <input type="checkbox" id="on-board" role="switch" />
+              <span class="track" aria-hidden="true"></span>
+              <span>
+                <b>Show me on the board</b>
+                <small>Others see your portfolio without your name.</small>
+              </span>
+            </label>
+          </section>
 
-        <section aria-labelledby="server-title" id="server" hidden>
-          <h3 id="server-title">Server</h3>
-          <dl class="panel-facts" id="server-facts"></dl>
-          <p class="muted">A backup has everyone's accounts and history in one file.</p>
-          <button class="button" id="backup-open" type="button">
-            <svg class="icon" aria-hidden="true"><use href="#download"></use></svg>Download backup
-          </button>
-          <p class="form-error" id="backup-error" role="alert" hidden></p>
-        </section>
+          <section aria-labelledby="links-title">
+            <h3 id="links-title">Shared links<span class="count" id="share-links-count"></span></h3>
+            <p class="muted" id="share-links-empty" hidden>No links yet. <b>Share</b> in Allocation makes one.</p>
+            <ul class="links" id="share-links"></ul>
+            <button class="link more" id="share-links-more" type="button" aria-controls="share-links" hidden></button>
+          </section>
+        </div>
+
+        <div class="settings-tab" data-panel="admin" hidden>
+          <section aria-labelledby="people-title" id="people" hidden>
+            <h3 id="people-title">People<span class="count" id="people-list-count"></span></h3>
+            <p class="muted">Each person sees only their own accounts, and the board without names.</p>
+            <ul class="links compact" id="people-list"></ul>
+            <button class="link more" id="people-list-more" type="button" aria-controls="people-list" hidden></button>
+            <ul class="links compact" id="invite-list" aria-label="Pending links"></ul>
+            <button class="link more" id="invite-list-more" type="button" aria-controls="invite-list" hidden></button>
+            <button class="button" id="invite" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#user-plus"></use></svg>Invite someone
+            </button>
+            <p class="invite-status" id="invite-status" role="status" hidden></p>
+            <p class="form-error" id="people-error" role="alert" hidden></p>
+          </section>
+
+          <section aria-labelledby="server-title">
+            <h3 id="server-title">Server</h3>
+            <dl class="panel-facts" id="server-facts"></dl>
+            <p class="muted">A backup has everyone's accounts and history in one file.</p>
+            <button class="button" id="backup-open" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#download"></use></svg>Download backup
+            </button>
+            <p class="form-error" id="backup-error" role="alert" hidden></p>
+          </section>
+        </div>
       </div>
     </dialog>
 
