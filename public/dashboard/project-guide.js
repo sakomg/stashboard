@@ -14,16 +14,26 @@ export const agentGuide = ({ id, name, token }) => `# Report the health and resu
 Stashboard is a dashboard. It never connects to this project: the project sends it a small JSON report once a minute.
 Add that to this codebase, following its existing language, structure and conventions.
 
-## If the project already reports to Stashboard
+## Recipients
 
-Search the codebase and its settings for "stashboard" first. A project can have several participants, each with their own
-address and token. If reports are already sent, this address is one more recipient:
+A project can have several participants, each with their own address and token. Keep all of them in one list from the
+start, even for one person. Use the environment or the project's existing secret store, for example:
 
-- Add it next to the existing ones. Never replace, reuse or remove an address or token that is already there.
-- If only one recipient is supported, turn that into one list for everyone and move the existing recipient into it, in
-  the deployed settings too, before the new version starts. Do not keep two ways to set a recipient.
+STASHBOARD_REPORTS="address|token, address|token"
+
+The entry to add:
+
+${reportUrl(id)}|${token}
+
+Search the codebase and its settings for "stashboard" first, since the project may already report to someone:
+
+- If there is a list, add this entry to it. Never replace, reuse or remove an entry that is already there.
+- If there is a single address and token, turn them into the list and move them into it, in the deployed settings too,
+  before the new version starts. Do not keep two ways to set a recipient.
 - Collect the figures once and send the same report to everyone, each with their own token.
 - Send to each one independently, so that a failure or a wrong token of one does not stop the others.
+
+The token is a secret that only allows sending reports for this project. Do not commit or log it.
 
 ## Request
 
@@ -31,9 +41,7 @@ POST ${reportUrl(id)}
 Authorization: Bearer ${token}
 Content-Type: application/json
 
-The token is a secret that only allows sending reports for this project. Keep it in an environment variable or the
-project's existing secret store, for example STASHBOARD_TOKEN, with the address in STASHBOARD_URL. Do not commit or log
-it. Send from the server side: requests from a web page on another site are refused.
+Send from the server side: requests from a web page on another site are refused.
 
 ## Body
 
@@ -52,7 +60,9 @@ Every field is optional and may be null. Each report replaces the previous one, 
 | logo | string or null | Small image as a data URI, such as "data:image/svg+xml;base64,...". PNG, JPEG, WebP, GIF, ICO or SVG. |
 
 day, month, quarter and capital have the same shape: { "total": number or null, "own": number or null }.
-- total is the whole project, own is the part that belongs to the owner. Without partners or clients, send only total.
+- total is the whole project, own is the part that belongs to all its participants together, without clients. Without
+  clients, send only total.
+- Do not divide own between the participants. Each one sets their share in Stashboard, which applies it to own.
 - Amounts are plain JSON numbers in US dollars, not strings. A loss is negative. Convert other currencies first.
 - The periods are rolling windows that end now, not calendar days or months.
 - Profit is realized only, after fees. Leave out unrealized profit, deposits and withdrawals.
