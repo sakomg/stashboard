@@ -22,6 +22,8 @@
 - Projects are for everyone. Add your own bots and services in the Projects tab and copy ready instructions for a
   coding agent. Each person sees only their own, and is notified when one goes silent or has a problem. Projects listed in `config.json` are moved in and can
   be edited on the page.
+- Several people can follow the same project, each with their own entry, share and token. The instructions for a coding
+  agent ask for one list of recipients, and to add to it instead of replacing anyone.
 - Projects have a logo: the image named as `logo` in `config.json`, the one they send with their report, or the icon of
   their site.
 - The overview lists six accounts instead of ten, and the largest positions with their value and 24-hour change.
