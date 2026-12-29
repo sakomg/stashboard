@@ -1,7 +1,9 @@
 import { h, icon, iconButton } from '/common/ui.js';
 import { api } from './api.js';
 import { setOnBoard } from './board.js';
+import { setError } from './dialogs.js';
 import { showBanner, showDone } from './feedback.js';
+import { canSnow, renderSnow } from './snow.js';
 import { $, actions, state } from './state.js';
 import { renderTelegramSettings } from './telegram.js';
 
@@ -18,7 +20,30 @@ async function setHideAmounts(hide) {
 $('privacy').addEventListener('click', () => setHideAmounts(!state.hideAmounts));
 $('on-board').addEventListener('change', (event) => setOnBoard(event.target.checked));
 
+$('winter').addEventListener('change', async ({ target }) => {
+  const on = target.checked;
+  setError('winter-error', null);
+  renderSnow(on);
+  try {
+    await api('/api/preferences', { method: 'PUT', body: JSON.stringify({ winter: on }) });
+    state.data.preferences.winter = on;
+  } catch (err) {
+    target.checked = !on;
+    renderSnow(!on);
+    setError('winter-error', err.message);
+  }
+});
+
 export const shareUrl = (token) => `${location.origin}/s/${token}`;
+
+const tabs = [...$('settings-tabs').children];
+
+function openTab(name) {
+  for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.tab === name));
+  for (const panel of document.querySelectorAll('.settings-tab')) panel.hidden = panel.dataset.panel !== name;
+}
+
+for (const tab of tabs) tab.addEventListener('click', () => openTab(tab.dataset.tab));
 
 const unfolded = new Set();
 
@@ -50,11 +75,11 @@ async function renderShareLinks() {
   try {
     links = await api('/api/shares');
   } catch (err) {
-    $('shared-links').hidden = false;
+    $('share-links-empty').hidden = true;
     fillList(list, [h('li', { class: 'muted' }, err.message)], 3, 0);
     return;
   }
-  $('shared-links').hidden = links.length === 0;
+  $('share-links-empty').hidden = links.length > 0;
   fillList(
     list,
     links.map((link) =>
@@ -114,9 +139,11 @@ export function renderAccountPanel() {
   const { data } = state;
   const z = data.zerion;
   $('on-board').checked = state.board?.onBoard ?? false;
-  $('privacy-settings').hidden = !state.board?.others;
+  $('appearance').hidden = !canSnow();
+  $('winter').checked = data.preferences.winter;
+  $('board-settings').hidden = !state.board?.others;
   $('session-text').hidden = data.loginEnabled;
-  $('server').hidden = !data.me?.admin;
+  tabs.find((tab) => tab.dataset.tab === 'admin').hidden = !data.me?.admin;
   renderTelegramSettings();
   const fact = (term, description) => h('div', {}, h('dt', {}, term), h('dd', {}, description));
   const every = (minutes) =>
@@ -129,6 +156,7 @@ export function renderAccountPanel() {
 
 $('open-account').addEventListener('click', () => {
   unfolded.clear();
+  openTab('general');
   renderAccountPanel();
   renderShareLinks();
   $('account').showModal();

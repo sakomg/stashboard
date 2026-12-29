@@ -279,6 +279,7 @@ const MIGRATIONS = [
    ALTER TABLE projects ADD COLUMN logo TEXT;`,
   `ALTER TABLE users ADD COLUMN digest INTEGER NOT NULL DEFAULT 1;
    ALTER TABLE users ADD COLUMN digest_at TEXT;`,
+  `ALTER TABLE users ADD COLUMN winter INTEGER NOT NULL DEFAULT 1;`,
 ];
 
 export function migrate(db: DatabaseSync, target = MIGRATIONS.length): void {

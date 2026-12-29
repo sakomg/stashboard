@@ -152,4 +152,11 @@ function snowfall() {
   return layer;
 }
 
-if (WINTER.includes(new Date().getMonth())) document.body.prepend(snowfall());
+export const canSnow = () =>
+  WINTER.includes(new Date().getMonth()) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function renderSnow(on) {
+  const layer = document.querySelector('.snow');
+  if (!on || !canSnow()) layer?.remove();
+  else if (!layer) document.body.prepend(snowfall());
+}

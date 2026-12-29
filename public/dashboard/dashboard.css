@@ -1149,6 +1149,20 @@ tr[aria-expanded='true'] .chevron {
   font-size: 13.5px;
 }
 
+.settings-tabs {
+  margin-bottom: 20px;
+  background: var(--ink);
+}
+
+.settings-tabs button {
+  flex: 1 1 auto;
+}
+
+.settings-tab > section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .session-text {
   margin: 0 0 16px;
   font-size: 13.5px;

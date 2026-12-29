@@ -14,6 +14,7 @@ import {
   setHideAmounts,
   setOnBoard,
   telegramLinked,
+  setWinter,
 } from '../../storage/index.ts';
 import { progressFor, type Collection } from '../collection.ts';
 import type { Context } from '../context.ts';
@@ -40,7 +41,11 @@ export function registerDashboardRoutes(
       fearGreed: await fearGreed(),
       demo: ctx.demo,
       heat: { weights: ctx.config.heat.weights, zones: ctx.config.heat.zones },
-      preferences: { hideAmounts: me?.hideAmounts ?? false, digest: me?.digest ?? false },
+      preferences: {
+        hideAmounts: me?.hideAmounts ?? false,
+        digest: me?.digest ?? false,
+        winter: me?.winter ?? true,
+      },
       collectEveryMinutes: collection.everyMinutes,
       loginEnabled: ctx.auth.claimed,
       me: me && { name: me.name, admin: me.admin },
@@ -111,19 +116,25 @@ export function registerDashboardRoutes(
 
   app.get('/api/board', async (request) => boardView(ctx.db, request.userId, ctx.resolveFor));
 
-  app.put<{ Body: { hideAmounts?: unknown; onBoard?: unknown; digest?: unknown } }>(
+  app.put<{ Body: { hideAmounts?: unknown; onBoard?: unknown; digest?: unknown; winter?: unknown } }>(
     '/api/preferences',
     async (request, reply) => {
-      const { hideAmounts, onBoard, digest } = request.body ?? {};
-      const given = [hideAmounts, onBoard, digest].filter((v) => v !== undefined);
+      const { hideAmounts, onBoard, digest, winter } = request.body ?? {};
+      const given = [hideAmounts, onBoard, digest, winter].filter((v) => v !== undefined);
       if (given.length === 0 || given.some((v) => typeof v !== 'boolean')) {
-        return reply.code(400).send({ error: 'hideAmounts, onBoard and digest must be true or false' });
+        return reply.code(400).send({ error: 'hideAmounts, onBoard, digest and winter must be true or false' });
       }
       if (typeof hideAmounts === 'boolean') setHideAmounts(ctx.db, request.userId, hideAmounts);
       if (typeof onBoard === 'boolean') setOnBoard(ctx.db, request.userId, onBoard);
       if (typeof digest === 'boolean') setDigest(ctx.db, request.userId, digest);
+      if (typeof winter === 'boolean') setWinter(ctx.db, request.userId, winter);
       const me = getUser(ctx.db, request.userId);
-      return { hideAmounts: me?.hideAmounts ?? false, onBoard: me?.onBoard ?? false, digest: me?.digest ?? false };
+      return {
+        hideAmounts: me?.hideAmounts ?? false,
+        onBoard: me?.onBoard ?? false,
+        digest: me?.digest ?? false,
+        winter: me?.winter ?? true,
+      };
     },
   );
 
