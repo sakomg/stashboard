@@ -146,9 +146,10 @@ opens once three people with accounts are on it, so nobody can tell whose the on
 
 ## In Telegram
 
-If the server has a Telegram bot, the button next to the message field opens the dashboard there. The first time, sign
-in as usual. After that your Telegram account is enough. **Disconnect** under Telegram in Settings, or signing out
-inside Telegram, ends that. Notifications and backups need a browser.
+If the server has a Telegram bot, the overview and Settings link to it until you connect. Press Start in the bot, and
+the button next to the message field opens your dashboard there. The first time, sign in as usual. After that your
+Telegram account is enough. **Disconnect** under Telegram in Settings, or signing out inside Telegram, ends that.
+Notifications and backups need a browser.
 
 ## Projects
 

@@ -173,10 +173,12 @@ site they link to. Without any, the first letters of the name stand in.
 With `telegram` set, a message about the admin's projects comes when one has not reported for five minutes, when a `problem` lasts five
 minutes, and when it works again. Make the bot with [@BotFather](https://t.me/BotFather) and press Start in it first.
 
-The same bot opens the dashboard inside Telegram, on a phone or in the desktop app. When `chatId` is your private chat
-and `domain` is set, a **Stashboard** button appears next to the message field after a restart. Sign in once with your
-password and code, and that Telegram account opens the dashboard without them from then on. Anyone who can use your
-Telegram can then see your portfolio, so give Telegram a passcode. **Disconnect** in Settings takes it back.
+The same bot opens the dashboard inside Telegram, on a phone or in the desktop app, for everyone with an account on
+your server. When `domain` is set, a **Stashboard** button appears next to the message field after a restart. The
+dashboard links to the bot for everyone who has not connected it. Each person signs in once with their own name,
+password and code, and their Telegram account opens their own dashboard without them from then on. Anyone who can use
+your Telegram can then see your portfolio, so give Telegram a passcode. **Disconnect** in Settings takes it back. A
+stranger who finds the bot sees the address of your server and its sign-in page, and nothing more.
 
 Stashboard cannot tell you that its own server is down. [`watchdog.sh`](../watchdog.sh) does that from another
 server: run it every minute with `STASHBOARD_URL`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in the environment. It

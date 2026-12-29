@@ -1,10 +1,9 @@
 import { h, icon, iconButton } from '/common/ui.js';
-import { inTelegram } from '/common/telegram.js';
 import { api } from './api.js';
 import { setOnBoard } from './board.js';
-import { setError } from './dialogs.js';
 import { showBanner, showDone } from './feedback.js';
 import { $, actions, state } from './state.js';
+import { renderTelegramSettings } from './telegram.js';
 
 async function setHideAmounts(hide) {
   state.hideAmounts = hide;
@@ -118,7 +117,7 @@ export function renderAccountPanel() {
   $('privacy-settings').hidden = !state.board?.others;
   $('session-text').hidden = data.loginEnabled;
   $('server').hidden = !data.me?.admin;
-  $('telegram').hidden = !data.telegram;
+  renderTelegramSettings();
   const fact = (term, description) => h('div', {}, h('dt', {}, term), h('dd', {}, description));
   const every = (minutes) =>
     minutes < 120 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
@@ -127,23 +126,6 @@ export function renderAccountPanel() {
     ...(z?.dayLimit != null ? [fact('Zerion', `${z.dayRemaining ?? '?'} of ${z.dayLimit} requests left today`)] : []),
   );
 }
-
-$('telegram-disconnect').addEventListener('click', async () => {
-  setError('telegram-error', null);
-  try {
-    await api('/api/telegram', { method: 'DELETE' });
-  } catch (err) {
-    setError('telegram-error', err.message);
-    return;
-  }
-  if (inTelegram) {
-    location.replace('/login');
-    return;
-  }
-  state.data.telegram = false;
-  renderAccountPanel();
-  showDone('Telegram disconnected');
-});
 
 $('open-account').addEventListener('click', () => {
   unfolded.clear();

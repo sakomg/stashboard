@@ -154,6 +154,7 @@ const ICONS = [
   'arrow-down-left',
   'arrow-up-right',
   'arrow-right-left',
+  'send',
 ];
 
 const LOGO_POLICY = "sandbox; default-src 'none'; style-src 'unsafe-inline'";

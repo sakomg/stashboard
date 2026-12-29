@@ -23,9 +23,18 @@ export async function sendTelegram(
   });
 }
 
-export async function setMenuButton({ botToken, chatId }: TelegramChat, miniApp: string): Promise<void> {
+export async function botName(botToken: string): Promise<string | null> {
+  const { result } = (await call(botToken, 'getMe', {})) as { result?: { username?: unknown } };
+  const name = result?.username;
+  return typeof name === 'string' && /^\w+$/.test(name) ? name : null;
+}
+
+export async function setMenuButton(botToken: string, miniApp: string): Promise<void> {
   await call(botToken, 'setChatMenuButton', {
-    chat_id: Number(chatId),
     menu_button: { type: 'web_app', text: 'Stashboard', web_app: { url: miniApp } },
   });
+}
+
+export async function clearChatMenuButton({ botToken, chatId }: TelegramChat): Promise<void> {
+  await call(botToken, 'setChatMenuButton', { chat_id: Number(chatId), menu_button: { type: 'default' } });
 }

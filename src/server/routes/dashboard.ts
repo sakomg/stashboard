@@ -33,6 +33,7 @@ export function registerDashboardRoutes(
     const me = getUser(ctx.db, userId);
     return {
       telegram: telegramLinked(ctx.db, userId),
+      bot: ctx.bot,
       build,
       categories: ctx.categories,
       fearGreed: await fearGreed(),
