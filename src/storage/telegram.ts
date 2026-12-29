@@ -32,3 +32,22 @@ export function unlinkTelegram(db: DatabaseSync, userId: number): void {
   db.prepare('DELETE FROM telegram_links WHERE user_id = ?').run(userId);
   db.prepare('DELETE FROM sessions WHERE user_id = ? AND telegram = 1').run(userId);
 }
+
+interface DigestReader {
+  userId: number;
+  telegramId: number;
+  since: string;
+}
+
+export function digestReaders(db: DatabaseSync): DigestReader[] {
+  return db
+    .prepare(
+      `SELECT l.user_id AS userId, l.telegram_id AS telegramId, COALESCE(u.digest_at, l.linked_at) AS since
+         FROM telegram_links l JOIN users u ON u.id = l.user_id WHERE u.digest = 1 ORDER BY l.user_id`,
+    )
+    .all() as unknown as DigestReader[];
+}
+
+export function noteDigest(db: DatabaseSync, userId: number, now: Date): void {
+  db.prepare('UPDATE users SET digest_at = ? WHERE id = ?').run(now.toISOString(), userId);
+}

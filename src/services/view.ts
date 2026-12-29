@@ -20,6 +20,7 @@ import { EXCHANGE_KINDS, exchangeHints, isExchange } from './exchanges.ts';
 import { STABLECOINS_CATEGORY, STOCKS_CATEGORY } from '../domain/assets.ts';
 import { COINGECKO_EXCHANGES, logoIndex, type Wanted } from './logos.ts';
 import { averageEntries, buildPortfolio, coveredSince, estimateChange } from '../domain/portfolio.ts';
+import type { Moves } from '../domain/digest.ts';
 import {
   baseIndex,
   covers,
@@ -39,6 +40,44 @@ const short = (a: string): string => (a.length > 12 ? `${a.slice(0, 6)}…${a.sl
 const valueOf = (s: AccountState): number => s.holdings.reduce((sum, h) => sum + h.value, 0);
 const ratio = (now: number, then: number | undefined): number | null =>
   then === undefined || then === 0 ? null : now / then - 1;
+
+function changeOver(
+  steps: ReturnType<typeof moneySteps>,
+  snapshots: Snapshot[],
+  since: number,
+): { change: number; amount: number } | null {
+  const base = baseIndex(steps, since);
+  if (base < 0 || !covers(snapshots[base]!, snapshots.at(-1)!)) return null;
+  const period = periodSince(steps, base);
+  return period?.change == null ? null : { change: period.change, amount: period.market };
+}
+
+export function movesOver(
+  db: DatabaseSync,
+  userId: number,
+  resolve: (symbol: string) => Asset,
+  days: number,
+  now = new Date(),
+): Moves | null {
+  const since = now.getTime() - days * DAY_MS;
+  const { snapshots } = walk(db, userId, resolve);
+  const latest = snapshots.at(-1);
+  if (!latest || now.getTime() - latest.time > DAY_MS) return null;
+  const whole = changeOver(moneySteps(snapshots, recordsOf(db, userId, resolve)), snapshots, since);
+  const snapshot = snapshotAt(db, new Date(since));
+  if (!whole || !snapshot) return null;
+  const then = new Map(
+    buildPortfolio(currentState(db, userId, snapshot.id), resolve).assets.map((a) => [a.key, a.price]),
+  );
+  const { assets } = buildPortfolio(currentState(db, userId), resolve);
+  return {
+    change: whole.change,
+    assets: assets.flatMap((a) => {
+      const change = a.price === null ? null : ratio(a.price, then.get(a.key) ?? undefined);
+      return change === null || a.category === STABLECOINS_CATEGORY ? [] : [{ key: a.key, share: a.heldShare, change }];
+    }),
+  };
+}
 
 export function portfolioView(db: DatabaseSync, userId: number, resolve: (symbol: string) => Asset, now = new Date()) {
   const states = currentState(db, userId);
@@ -64,12 +103,7 @@ export function portfolioView(db: DatabaseSync, userId: number, resolve: (symbol
   const hints = exchangeHints(db);
   const { entries, snapshots } = walk(db, userId, resolve);
   const steps = moneySteps(snapshots, recordsOf(db, userId, resolve));
-  const changeSince = (days: number): { change: number; amount: number } | null => {
-    const base = baseIndex(steps, now.getTime() - days * DAY_MS);
-    if (base < 0 || !covers(snapshots[base]!, snapshots.at(-1)!)) return null;
-    const period = periodSince(steps, base);
-    return period?.change == null ? null : { change: period.change, amount: period.market };
-  };
+  const changeSince = (days: number) => changeOver(steps, snapshots, now.getTime() - days * DAY_MS);
   const changes = {
     d1: changeSince(1),
     d7: changeSince(7),

@@ -441,11 +441,14 @@ test('the board needs a session, and leaving it takes true or false', async () =
   assert.equal((await call(app, 'GET', '/api/board/AAAAAAAA/portfolio', admin)).statusCode, 404);
   assert.equal((await call(app, 'GET', '/api/board/AAAAAAAA/history', admin)).statusCode, 404);
   assert.equal((await call(app, 'GET', '/api/board', admin)).json().onBoard, true);
-  for (const payload of [{}, { onBoard: 'no' }, { hideAmounts: 1 }]) {
+  for (const payload of [{}, { onBoard: 'no' }, { hideAmounts: 1 }, { digest: 'no' }]) {
     assert.equal((await call(app, 'PUT', '/api/preferences', admin, payload)).statusCode, 400);
   }
   const left = await call(app, 'PUT', '/api/preferences', admin, { onBoard: false });
-  assert.deepEqual(left.json(), { hideAmounts: false, onBoard: false });
+  assert.deepEqual(left.json(), { hideAmounts: false, onBoard: false, digest: true });
+  const quiet = await call(app, 'PUT', '/api/preferences', admin, { digest: false });
+  assert.equal(quiet.json().digest, false);
+  assert.equal((await call(app, 'GET', '/api/portfolio', admin)).json().preferences.digest, false);
   assert.equal((await call(app, 'GET', '/api/board', admin)).json().onBoard, false);
 });
 

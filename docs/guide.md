@@ -151,6 +151,10 @@ the button next to the message field opens your dashboard there. The first time,
 Telegram account is enough. **Disconnect** under Telegram in Settings, or signing out inside Telegram, ends that.
 Notifications and backups need a browser.
 
+Once connected, the bot sends a short update every three days, without a sound: how the portfolio moved, and which
+holding rose and fell the most. It has percentages only, never amounts. **Short update every 3 days** in Settings turns
+it off.
+
 ## Projects
 
 The Projects tab follows your own bots and services: whether each one works, when it last traded, its realized profit
