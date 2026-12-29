@@ -1435,6 +1435,21 @@ tr[aria-expanded='true'] .chevron {
   font-weight: 600;
 }
 
+body:not([data-state='loading']) > .loader,
+body[data-state='loading'] > .snow {
+  display: none;
+}
+
+body[data-state='loading'] {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+body[data-state='loading'] > :is(.top, main, .foot) {
+  opacity: 0;
+  visibility: hidden;
+}
+
 body:not([data-state='empty']) #welcome,
 body:not([data-view='overview']) #welcome,
 body[data-state='empty'] .status,
@@ -1448,6 +1463,10 @@ body[data-state='ready'] #content,
 body[data-state='empty'] #welcome,
 body[data-state='reading'] #content {
   animation: appear 0.35s ease-out both;
+}
+
+body:not([data-state='loading']) > :is(.top, .foot) {
+  animation: appear 0.35s ease-out;
 }
 
 @keyframes appear {
@@ -2196,6 +2215,7 @@ body[data-viewing] .more-chip {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body[data-state] > :is(.top, .foot),
   body[data-state] #content,
   body[data-state] #welcome,
   .dialog[open],

@@ -935,9 +935,10 @@ No build step: plain HTML, CSS and ES modules. ECharts and the font are served f
   Commissioner, latin and cyrillic, with tabular figures in tables. Controls are 40 pixels high, 44 on a touch
   screen.
 - **Loading, empty and first read.** The page has four states, set on `<body data-state>`:
-  - `loading`, before the first answer: every block already holds a skeleton of its own shape in the HTML (the
-    net worth, the facts, the chart, the strip, legend, largest positions, account rows, table rows, cards), so the layout
-    does not jump when data arrives and the skeleton shows even before the script has loaded;
+  - `loading`, before the first answer: only the mark on an empty page, its bars sliding (`common/loader.js`). What a
+    person may see, which tabs they have and whether they are the admin all come with that answer, so nothing is drawn
+    that would have to be taken away again. The page the bot opens shows the same mark in the same place, so opening
+    from Telegram looks like one wait. A first load that fails says why there, with a button to try again;
   - `empty`, with no account yet: the numbers and every tab but Overview and Projects are hidden and an onboarding screen offers _Add a wallet_
     or _Add an exchange_ (each opens the dialog in that mode);
   - `reading`, while the first update of a new setup runs: skeletons stay where balances will go, the line

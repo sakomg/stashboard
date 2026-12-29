@@ -46,7 +46,7 @@ test('every dashboard module is loaded from main.js', () => {
 });
 
 test('every name a page module imports is exported where it points', () => {
-  for (const folder of ['dashboard', 'share', 'login', 'setup', 'join', 'reset']) {
+  for (const folder of ['dashboard', 'share', 'login', 'setup', 'join', 'reset', 'telegram']) {
     const graph = moduleGraph(folder);
     const common = moduleGraph('common');
     for (const [file, { imports }] of graph) {
@@ -140,4 +140,13 @@ test('a tab is found by its id, since the body carries data-view too', () => {
   for (const name of readdirSync(folder).filter((file) => file.endsWith('.js'))) {
     assert.doesNotMatch(readFileSync(new URL(name, folder), 'utf8'), /querySelector\(['"`]\[data-view/, name);
   }
+});
+
+test('both pages that open the dashboard wait behind the same mark', () => {
+  const read = (page: string): string => readFileSync(new URL(page, root), 'utf8');
+  const mark = (page: string): string | undefined =>
+    /<div class="loader" id="loader">[\s\S]*?<\/div>/.exec(read(page))?.[0];
+  assert.ok(mark('dashboard/index.html'));
+  assert.equal(mark('telegram/index.html'), mark('dashboard/index.html'));
+  assert.match(read('dashboard/index.html'), /<body data-state="loading"/);
 });
