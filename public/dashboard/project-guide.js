@@ -20,7 +20,8 @@ Search the codebase and its settings for "stashboard" first. A project can have 
 address and token. If reports are already sent, this address is one more recipient:
 
 - Add it next to the existing ones. Never replace, reuse or remove an address or token that is already there.
-- If only one recipient is supported, extend that to a list and keep the existing settings working.
+- If only one recipient is supported, turn that into one list for everyone and move the existing recipient into it, in
+  the deployed settings too, before the new version starts. Do not keep two ways to set a recipient.
 - Collect the figures once and send the same report to everyone, each with their own token.
 - Send to each one independently, so that a failure or a wrong token of one does not stop the others.
 
