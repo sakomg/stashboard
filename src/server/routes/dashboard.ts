@@ -61,7 +61,7 @@ export function registerDashboardRoutes(
     ),
     ...(await page(request.userId)),
     progress: progressOf(request.userId),
-    zerion: zerionQuota(),
+    zerion: getUser(ctx.db, request.userId)?.admin ? zerionQuota() : null,
     collecting: collection.collecting(ownAccounts(request.userId)),
     update: collection.gate(),
     serverAddress: await ctx.address(),

@@ -1,5 +1,6 @@
+import { showNotOpened } from '/common/loader.js';
 import { h, icon } from '/common/ui.js';
-import { $, actions, state } from './state.js';
+import { $, actions } from './state.js';
 
 export function showTip(event, title, text) {
   const tip = $('tip');
@@ -35,17 +36,16 @@ export function showInfo(text) {
 }
 
 export function showBanner(err) {
+  if (document.body.dataset.state === 'loading') {
+    showNotOpened(err.message);
+    return;
+  }
   $('banner').className = 'banner';
   const banner = $('banner');
   banner.replaceChildren(
     icon('triangle-alert'),
-    h(
-      'span',
-      {},
-      `${state.data ? 'The dashboard could not be refreshed.' : 'The dashboard could not be loaded.'} ${err.message} `,
-    ),
+    h('span', {}, `The dashboard could not be refreshed. ${err.message} `),
     h('button', { class: 'link', type: 'button', onclick: () => actions.load() }, 'Try again'),
   );
   banner.hidden = false;
-  if (!state.data) $('updated').textContent = 'Not loaded';
 }

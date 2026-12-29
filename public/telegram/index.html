@@ -12,19 +12,15 @@
     <link rel="manifest" href="/common/manifest.webmanifest" />
     <link rel="stylesheet" href="/common/base.css" />
     <link rel="stylesheet" href="/common/components.css" />
-    <link rel="stylesheet" href="/common/auth.css" />
+    <link rel="stylesheet" href="/common/loader.css" />
   </head>
-  <body class="login-page">
-    <main class="login">
-      <a class="brand" href="/"
-        ><img src="/logo.svg" alt="" width="28" height="28" /><span>stash</span><span>board</span></a
-      >
-      <form id="opening" novalidate>
-        <h1>Opening…</h1>
-        <p class="form-error" role="alert" hidden></p>
-        <button class="button primary" type="submit" hidden>Try again</button>
-      </form>
-    </main>
+  <body>
+    <div class="loader" id="loader">
+      <span class="loader-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="sr-only" role="status">Opening Stashboard</span>
+      <p class="loader-error" role="alert" hidden></p>
+      <button class="button" type="button" hidden>Try again</button>
+    </div>
     <script type="module" src="/telegram/telegram.js"></script>
   </body>
 </html>

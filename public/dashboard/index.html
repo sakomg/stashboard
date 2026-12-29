@@ -12,12 +12,19 @@
     <link rel="manifest" href="/common/manifest.webmanifest" />
     <link rel="stylesheet" href="/common/base.css" />
     <link rel="stylesheet" href="/common/components.css" />
+    <link rel="stylesheet" href="/common/loader.css" />
     <link rel="stylesheet" href="/dashboard/dashboard.css" />
     <link rel="stylesheet" href="/dashboard/lots.css" />
     <link rel="stylesheet" href="/dashboard/projects.css" />
     <link rel="stylesheet" href="/dashboard/snow.css" />
   </head>
   <body data-state="loading" data-view="overview">
+    <div class="loader" id="loader">
+      <span class="loader-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="sr-only" role="status">Opening Stashboard</span>
+      <p class="loader-error" role="alert" hidden></p>
+      <button class="button" type="button" hidden>Try again</button>
+    </div>
     <header class="top" id="top">
       <a class="brand" href="/" aria-label="Stashboard"
         ><img src="/logo.svg" alt="" width="28" height="28" /><span>stash</span><span>board</span></a

@@ -12,6 +12,8 @@
 - The dashboard opens inside Telegram from the bot's menu button, for everyone with an account on the server, and
   project alerts have a button that opens it. The overview and Settings link to the bot until it is connected. The
   first time asks for the password and code, and Settings can disconnect it.
+- While the dashboard opens, the bars of the logo move on an empty page. Tabs, buttons and settings appear only once
+  the server has said what the person may see.
 - On a phone and in Telegram the tabs are a floating glass capsule, and no label is cut by the rounded corners of the
   screen. There are five at most: DeFi, Board and Projects move under **More** when they do not fit.
 - A new name for an account is kept while the page refreshes, and shows as soon as it is saved.

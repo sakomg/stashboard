@@ -4,6 +4,7 @@ import './settings.js';
 import './share-dialog.js';
 import './snow.js';
 import './views.js';
+import { onTryAgain, showOpening } from '/common/loader.js';
 import { inTelegram, settleInTelegram } from '/common/telegram.js';
 import { h, skeleton } from '/common/ui.js';
 import { renderAccounts } from './accounts.js';
@@ -98,6 +99,7 @@ let loadedAt = 0;
 
 async function load() {
   loadedAt = Date.now();
+  showOpening();
   try {
     const [data, board] = await Promise.all([api(`${apiBase}/portfolio`), viewing ? null : api('/api/board')]);
     state.build ??= data.build;
@@ -162,6 +164,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && Date.now() - loadedAt > 60_000) load();
 });
 
+onTryAgain(load);
 settleInTelegram();
 Object.assign(actions, { load, renderAll, watchProgress });
 load();
