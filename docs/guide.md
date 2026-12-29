@@ -162,6 +162,11 @@ coding agent needs to connect the project: the address, a secret token, each fie
 sends a small JSON report once a minute, and nothing connects to the project itself. **Connect** under its name shows
 the same again, **Edit** changes the name, link and share, and **Remove** stops accepting its reports.
 
+When several people take part in one project, each adds it to their own account with their own name and share, and gets
+their own address and token. The project then sends its report to every address. The copied instructions tell the agent
+to add yours next to those already there. Nobody sees the others' entries, and changing or removing yours does not affect
+them.
+
 With notifications on in Settings, you hear when a project has been silent or has had a problem for five minutes, and
 when it works again. The admin hears it in Telegram when that is
 [set up](self-hosting.md#projects).

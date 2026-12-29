@@ -792,7 +792,9 @@ A person adds theirs on the page. Reports are pushed rather than pulled so that 
   nothing changes for the projects themselves. The ids moved in are remembered in `settings`, so one changed or removed on
   the page does not come back, and later changes to its entry in the file have no effect. A person has at most 20. Removing a project, or the person, removes its report and logo.
 - **Instructions.** `public/dashboard/project-guide.js` writes the text a person pastes into a coding agent: the
-  address, the token, every field, when to send and how to check. A change to `domain/projects.ts` has to be made there
+  address, the token, every field, when to send and how to check. Participants of one project are not linked here: each
+  has their own entry and token, and the project reports to all of them. So the text tells the agent to add a recipient
+  and never to replace one, which would silence someone else's entry. A change to `domain/projects.ts` has to be made there
   too.
 - **What is kept.** `project_reports` holds the last report of each project, when it came, since when it has had a
   problem and the alert that was sent. There is no history. A stored report is read through the same parser, so a

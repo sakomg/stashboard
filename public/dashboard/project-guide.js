@@ -14,6 +14,16 @@ export const agentGuide = ({ id, name, token }) => `# Report the health and resu
 Stashboard is a dashboard. It never connects to this project: the project sends it a small JSON report once a minute.
 Add that to this codebase, following its existing language, structure and conventions.
 
+## If the project already reports to Stashboard
+
+Search the codebase and its settings for "stashboard" first. A project can have several participants, each with their own
+address and token. If reports are already sent, this address is one more recipient:
+
+- Add it next to the existing ones. Never replace, reuse or remove an address or token that is already there.
+- If only one recipient is supported, extend that to a list and keep the existing settings working.
+- Collect the figures once and send the same report to everyone, each with their own token.
+- Send to each one independently, so that a failure or a wrong token of one does not stop the others.
+
 ## Request
 
 POST ${reportUrl(id)}
